@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sand" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kipukit: monster-taming RPG framework for Godot</title>
+<meta name="description" content="Open-source framework for making tile-based monster-taming RPGs in Godot 4.7, with the overworld, battles, saves and editor tools built in. Pre-1.0, MIT licensed.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kipukit: monster-taming RPG framework for Godot">
+<meta property="og:description" content="Make tile-based monster-taming RPGs in Godot 4.7 as content packs, on an engine you never edit.">
+<meta property="og:image" content="https://kipukit.github.io/brand/github_social_preview_1280x640.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="brand/favicon.ico" sizes="any">
+<link rel="icon" href="brand/kipukit_logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0e2a30">
+<!-- <link rel="canonical" href="https://kipukit.github.io/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400..700&family=Figtree:wght@400..600&family=Martian+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #0e2a30; --p-surface: #193238; --p-ink: #f5efe3; --p-muted: #8fd3da;
+  --p-accent: #ff6b4a; --p-accent-ink: #0e2a30; --p-action: #ff6b4a; --p-action-ink: #0e2a30;
+  --p-inv-bg: #f5efe3; --p-inv-surface: #e3e0d5; --p-inv-ink: #12343a; --p-inv-muted: #2a6f78;
+  --p-inv-accent: #0e2a30; --p-inv-accent-ink: #f5efe3; --p-inv-action: #0e2a30; --p-inv-action-ink: #f5efe3;
+  --font-display: "Sora", system-ui, sans-serif;
+  --font-text: "Figtree", system-ui, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --ly-scale: 0.9;
+}
+html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --ground-ink: #12343a; --ground-muted: #2a6f78; --ground-accent: #2a9ba8; }
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/code/fragment.css">
+<link rel="stylesheet" href="assets/moments/liquid-type/moment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+<style>
+  .nav__logo img { display: block; height: 40px; width: auto; }
+  .nav .nav__logo img { margin-left: -3px; }
+  .hero__media > .stage { position: absolute; inset: 0; }
+  .kk-ed { width: 720px; display: grid; grid-template-columns: 216px minmax(0, 1fr); grid-template-rows: auto 1fr; height: 640px; }
+  .kk-ed__bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 16px; border-bottom: 1px solid var(--u-line); background: var(--u-fill); font-size: 13px; color: var(--u-muted); }
+  .kk-ed__bar b { color: var(--u-ink); font-weight: 500; }
+  .kk-tree { margin: 0; padding: 12px 0; list-style: none; border-right: 1px solid var(--u-line); font: 13px/28px var(--ui-mono); color: var(--u-text-2); white-space: nowrap; overflow: hidden; }
+  .kk-tree li { padding-left: calc(16px + var(--d, 0) * 16px); }
+  .kk-tree .is-dir { color: var(--u-ink); }
+  .kk-tree .is-open { background: color-mix(in oklab, var(--u-accent) 12%, transparent); color: var(--u-ink); box-shadow: inset 2px 0 0 var(--u-accent); }
+  .kk-ed .ui-code { width: auto; border: 0; border-radius: 0; box-shadow: none; }
+  .kk-world { width: 100%; padding: 16px; display: grid; gap: 12px; }
+  .kk-world__head { display: flex; justify-content: space-between; font-size: 13px; color: var(--u-muted); }
+  .kk-world__head b { color: var(--u-ink); font-weight: 500; }
+  .kk-world__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .kk-map { position: relative; height: 56px; padding: 6px 8px; border: 1px dashed var(--u-line-2); font: 12px/16px var(--ui-mono); color: var(--u-soft); }
+  .kk-map.is-on { border: 1px solid var(--u-line-2); color: var(--u-text-2); }
+  .kk-map.is-here { border-color: var(--u-accent); color: var(--u-ink); }
+  .kk-map.is-here::after { content: ""; position: absolute; right: 10px; bottom: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--u-accent); }
+  .kk-proj { width: 100%; font: 13px/20px var(--ui-mono); }
+  .kk-proj__group { padding: 12px 16px; display: grid; gap: 6px; }
+  .kk-proj__group + .kk-proj__group { border-top: 1px solid var(--u-line); }
+  .kk-proj__label { font: 500 13px/20px var(--ui-font); color: var(--u-muted); display: flex; align-items: center; gap: 8px; }
+  .kk-proj__label i { width: 8px; height: 8px; border-radius: 50%; background: var(--u-soft); }
+  .kk-proj__group--kept .kk-proj__label i { background: var(--u-accent); }
+  .kk-proj__row { display: flex; justify-content: space-between; gap: 16px; color: var(--u-ink); }
+  .kk-proj__row span:last-child { font-family: var(--ui-font); color: var(--u-muted); }
+  .ly-float__mark { width: 40px; height: 40px; flex: none; }
+  .ly-float__row--mark { justify-content: flex-start; }
+  .kk-list { width: 100%; padding: 16px 0 8px; display: grid; }
+  .kk-list__head { display: flex; justify-content: space-between; padding: 0 16px 12px; font-size: 13px; color: var(--u-muted); border-bottom: 1px solid var(--u-line); }
+  .kk-list__head b { color: var(--u-ink); font-weight: 500; }
+  .kk-list__row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; font-size: 13px; line-height: 20px; color: var(--u-ink); }
+  .kk-list__row + .kk-list__row { border-top: 1px solid var(--u-line); }
+  .kk-list__row span:last-child { font-family: var(--ui-mono); font-size: 12px; color: var(--u-muted); }
+  .kk-list__row.is-on { box-shadow: inset 2px 0 0 var(--u-accent); background: color-mix(in oklab, var(--u-accent) 10%, transparent); }
+  .kk-list__row.is-on span:last-child { color: var(--u-accent-text); }
+  #features .panel { --p-h: 336px; }
+  #packs .mo-lt__type { max-width: none; }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #features { --h: 2; }
+    #packs .mo-lt__type { font-size: 13vw; }
+    .kk-proj { font-size: 14px; line-height: 28px; }
+    .kk-proj__group { padding: 20px 24px; }
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) { #features .panel { --p-h: 264px; } }
+  @media (max-width: 639px) {
+    #features .panel { --p-h: 280px; }
+    .kk-ed { width: 560px; grid-template-columns: minmax(0, 1fr); }
+    .kk-tree { display: none; }
+    .kk-ed__path { display: none; }
+    .hero__media > .ly-float { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><img src="brand/kipukit_horizontal_on_dark.svg" alt="Kipukit" width="107" height="40"></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#features">Framework <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">In the framework</p>
+              <a href="#overworld">Tile maps<span>Streamed as the player walks</span></a>
+              <a href="#battles">Battles<span>Wild and trainer encounters</span></a>
+              <a href="#saves">Saves<span>Slots with your own migrations</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Your game</p>
+              <a href="#packs">Your pack<span>Add or override content by id</span></a>
+              <a href="https://github.com/kipukit/kipukit/blob/main/docs/event_system.md">Event language<span>Actors, dialogue and flags</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#packs">Packs</a></div>
+      <div class="nav__item"><a class="nav__link" href="https://github.com/kipukit/kipukit/tree/main/docs">Docs</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="https://github.com/kipukit">Follow on GitHub</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Pre-1.0 and in development, MIT licence</p>
+        <h1 id="hero-h">Monster-taming RPG framework for Godot</h1>
+        <p class="hero__lead">Kipukit ships the overworld, battles, catching, evolution and save slots for tile-based RPGs in Godot 4.7. You write your game as a content pack and leave the engine as it ships.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="https://github.com/kipukit">Follow on GitHub<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#features">See the framework</a></div>
+      </div>
+      <div class="hero__media span-6 start-7" data-fx="fluted-glass" data-fx-seed="105">
+        <div class="stage stage--fade-br">
+          <div class="at-corner to-edge" style="--ax: 24px; --ay: 56px" data-ui-loop>
+            <div class="ui ui-panel kk-ed" role="img" aria-label="An event script open in the Godot editor, beside the folders of a content pack">
+              <div class="kk-ed__bar"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span><span class="kk-ed__path">content / my_game / data / behaviours / </span><b>starter_gift.tres</b></span></div>
+              <ul class="kk-tree">
+                <li class="is-dir">content/my_game/</li>
+                <li class="is-dir" style="--d: 1">cutscenes/</li>
+                <li class="is-dir" style="--d: 1">data/</li>
+                <li class="is-dir" style="--d: 2">behaviours/</li>
+                <li class="is-open" style="--d: 3">starter_gift.tres</li>
+                <li class="is-dir" style="--d: 2">encounters/</li>
+                <li class="is-dir" style="--d: 2">items/</li>
+                <li class="is-dir" style="--d: 2">monster_species/</li>
+                <li class="is-dir" style="--d: 2">moves/</li>
+                <li class="is-dir" style="--d: 2">trainers/</li>
+                <li class="is-dir" style="--d: 1">maps/</li>
+                <li style="--d: 1">new_game.tres</li>
+                <li style="--d: 1">pack.tres</li>
+                <li style="--d: 1">type_chart.tres</li>
+                <li style="--d: 1">ui_screens.tres</li>
+                <li style="--d: 1">world_data.tres</li>
+              </ul>
+              <div class="ui ui-panel ui-code" data-ui="code">
+                <div class="ui-code__tabs">
+                  <span class="ui-code__tab is-on">interact_source</span>
+                  <span class="ui-code__tab">loop_source</span>
+                  <span class="ui-spacer"></span>
+                </div>
+                <pre class="ui-code__pre"><code><span class="ui-code__ln is-mark" data-n="1"><span class="k">look_player</span></span>
+<span class="ui-code__ln" data-n="2" data-note="Branches on a flag the game keeps."><span class="k">if flag</span> <span class="f">got_starter</span></span>
+<span class="ui-code__ln" data-n="3">    <span class="k">say</span> <span class="n">"Back again?"</span></span>
+<span class="ui-code__ln" data-n="4"><span class="k">else</span></span>
+<span class="ui-code__ln" data-n="5">    <span class="k">say</span> <span class="n">"Take this one."</span></span>
+<span class="ui-code__ln" data-n="6">    <span class="k">set_flag</span> <span class="f">got_starter</span></span>
+<span class="ui-code__ln" data-n="7"><span class="k">end</span></span>
+<span class="ui-code__ln" data-n="8" data-note="Walks the actor two tiles left."><span class="k">move</span> <span class="f">left</span> <span class="n">2</span></span>
+<span class="ui-code__ln" data-n="9"><span class="k">wait</span> <span class="n">0.5</span></span>
+<span class="ui-code__ln" data-n="10"><span class="c"># one statement per line</span></span></code></pre>
+                <div class="ui-code__hint" data-code-hint><span class="ui-dot"></span><span data-code-text>Turns the actor to face the player.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ly-float">
+          <div class="ly-float__row ly-float__row--mark"><img class="ly-float__mark" src="brand/kipukit_logo_animated.svg" alt="" width="40" height="40"><span>Boot splash, yours to replace</span></div>
+          <div class="ly-float__title">Made with Kipukit</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="features" style="--hm: 2" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="features-h">What the Kipukit framework ships</h2>
+        <p>Each one reads its data from your pack and has its own panel in the Godot editor: Database, World, Packs and event scripts.</p>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-4" id="overworld">
+          <h3>Streams Godot tile maps</h3>
+          <p>Tile maps load around the player as they walk, with warps and events painted on tiles.</p>
+          <div class="panel">
+            <div class="stage"><div class="at-center" style="--w: 320px">
+              <div class="ui ui-panel kk-world" role="img" aria-label="A world of nine maps: the player's map and its neighbours are loaded, the rest are not">
+                <div class="kk-world__head"><b>World</b><span>my_game</span></div>
+                <div class="kk-world__grid">
+                  <div class="kk-map">cave</div><div class="kk-map is-on">route_2</div><div class="kk-map">lake</div>
+                  <div class="kk-map is-on">forest</div><div class="kk-map is-here">town</div><div class="kk-map is-on">route_1</div>
+                  <div class="kk-map">beach</div><div class="kk-map is-on">harbour</div><div class="kk-map">tower</div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4" id="battles">
+          <h3>Runs RPG battles from your data</h3>
+          <p>Wild and trainer battles, catching and evolution read species, moves and trainers from your pack.</p>
+          <div class="panel">
+            <div class="stage"><div class="at-center" style="--w: 320px">
+              <div class="ui ui-panel kk-list" role="img" aria-label="The Database panel with the pack's monster species, moves, items, trainers and encounters">
+                <div class="kk-list__head"><b>Database</b><span>my_game</span></div>
+                <div class="kk-list__row is-on"><span>Monster species</span><span>data/monster_species</span></div>
+                <div class="kk-list__row"><span>Moves</span><span>data/moves</span></div>
+                <div class="kk-list__row"><span>Items</span><span>data/items</span></div>
+                <div class="kk-list__row"><span>Trainers</span><span>data/trainers</span></div>
+                <div class="kk-list__row"><span>Encounters</span><span>data/encounters</span></div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4" id="saves">
+          <h3>Upgrades RPG saves between versions</h3>
+          <p>Save slots carry a version, and your game defines the migration from one to the next.</p>
+          <div class="panel">
+            <div class="stage"><div class="at-center" style="--w: 320px">
+              <div class="ui ui-panel kk-list" role="img" aria-label="A save picker with three slots: one current, one being migrated to the new version, one empty">
+                <div class="kk-list__head"><b>Load game</b><span>save_config.tres</span></div>
+                <div class="kk-list__row"><span>Slot 1</span><span>version 3</span></div>
+                <div class="kk-list__row is-on"><span>Slot 2</span><span>version 2 to 3</span></div>
+                <div class="kk-list__row"><span>Slot 3</span><span>empty</span></div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="packs" aria-labelledby="packs-h">
+    <div class="wrap">
+      <div class="section-head" data-moment="liquid-type">
+        <h2 id="packs-h" class="mo-lt__type">Your RPG is a pack</h2>
+      </div>
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <p class="t-lead">Your game lives in content/my_game/ and adds or overrides engine content by id: species, moves, trainers, the type chart, even the title, dialogue, bag and save screens.</p>
+          <p>To update, you replace the engine folders with the ones from the new release. Your pack, project settings and saves stay. It opens in standard Godot 4.7.2 and keeps its docs in the editor, so it works offline.</p>
+        </div>
+        <div class="span-6 start-7">
+          <div class="ui ui-panel kk-proj" role="img" aria-label="The project folders: engine folders are replaced on update, your pack, project settings and saves are kept">
+            <div class="kk-proj__group">
+              <span class="kk-proj__label"><i aria-hidden="true"></i>Replaced on update</span>
+              <div class="kk-proj__row"><span>engine/</span><span>the framework</span></div>
+              <div class="kk-proj__row"><span>content/core/</span><span>base data and art</span></div>
+              <div class="kk-proj__row"><span>addons/</span><span>editor panels</span></div>
+            </div>
+            <div class="kk-proj__group kk-proj__group--kept">
+              <span class="kk-proj__label"><i aria-hidden="true"></i>Kept</span>
+              <div class="kk-proj__row"><span>content/my_game/</span><span>your pack</span></div>
+              <div class="kk-proj__row"><span>project.godot</span><span>your settings</span></div>
+              <div class="kk-proj__row"><span>user://</span><span>your players' saves</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Follow Kipukit on the way to 1.0</h2>
+        <p>There is no release yet. The first zip will open in standard Godot 4.7.2, not the .NET build.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="https://github.com/kipukit">Follow on GitHub<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><img src="brand/kipukit_logo.svg" alt="Kipukit" width="40" height="40" loading="lazy"></a>
+          <p class="footer__lede">Monster-taming RPGs, made in Godot.</p>
+        </div>
+        <div class="span-2 start-9 footer__col"><h3>On this page</h3><ul><li><a href="#features">Framework</a></li><li><a href="#packs">Packs</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Project</h3><ul><li><a href="https://github.com/kipukit/kipukit">Source code</a></li><li><a href="https://github.com/kipukit/kipukit/tree/main/docs">Docs</a></li><li><a href="https://github.com/kipukit/brand">Brand kit</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Kipukit &nbsp; <a href="https://github.com/kipukit/kipukit/blob/main/LICENSE">MIT licence</a></span>
+        <span>Kipukit is not affiliated with or endorsed by the Godot Foundation.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="https://github.com/kipukit">Follow on GitHub</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>
