@@ -110,10 +110,13 @@ function makeScript(root, onChange) {
     const ch = measure.getBoundingClientRect().width / 10;
     const lh = parseFloat(getComputedStyle(area).lineHeight) || 20;
     const pad = parseFloat(getComputedStyle(area).paddingLeft) || 44;
-    pop.style.left = `${Math.min(pad + (line.length - word.length) * ch, Math.max(0, root.clientWidth - 200))}px`;
-    pop.style.top = `${6 + (row + 1) * lh - area.scrollTop}px`;
     pop.innerHTML = items.map((c, k) => `<span role="option" aria-selected="${k === pick}" class="${k === pick ? 'is-on' : ''}"><i class="${flag ? 'is-flag' : ''}"></i>${c}<small>${flag ? 'flag' : CONTROL.has(c) ? 'keyword' : 'command'}</small></span>`).join('');
     pop.hidden = false;
+    const left = pad + (line.length - word.length) * ch - area.scrollLeft;
+    pop.style.left = `${Math.max(0, Math.min(left, root.clientWidth - pop.offsetWidth - 4))}px`;
+    let top = 6 + (row + 1) * lh - area.scrollTop;
+    if (top + pop.offsetHeight > root.clientHeight) top = Math.max(0, top - lh - pop.offsetHeight);
+    pop.style.top = `${top}px`;
   }
   function accept() {
     if (!items.length) return false;
@@ -141,7 +144,7 @@ function makeScript(root, onChange) {
   });
   ['click', 'keyup', 'focus', 'blur'].forEach((t) => area.addEventListener(t, paint));
   area.addEventListener('blur', () => setTimeout(close, 100));
-  area.addEventListener('scroll', () => { pre.scrollTop = area.scrollTop; });
+  area.addEventListener('scroll', () => { pre.scrollTop = area.scrollTop; pre.scrollLeft = area.scrollLeft; });
   area.value = SCRIPT;
   update();
 
@@ -158,6 +161,7 @@ function makeScript(root, onChange) {
     },
     accept() { const ok = accept(); return ok; },
     reset() { area.value = SCRIPT; close(); update(); },
+    refresh() { update(); },
     newline() { area.setRangeText('\n', area.value.length, area.value.length, 'end'); update(); },
     replace(from, to) { area.value = area.value.replace(from, to); close(); update(); },
   };
@@ -192,19 +196,24 @@ function buildLayers() {
     bridge[ROAD - 1][x] = x === RIVER[0] ? TILE.railL : TILE.railR;
     bridge[ROAD + 1][x] = x === RIVER[0] ? TILE.railL : TILE.railR;
   }
-  const kinds = [TILE.treeG, TILE.treeG2, TILE.treeO, TILE.treeG3, TILE.treeO2, TILE.bush, TILE.treeG, TILE.treeO3];
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
-    if (RIVER.includes(x) || y === ROAD || (y === 5 && x === 7)) continue;
-    const edge = y <= 1 || y >= MH - 2 || x >= 18 || x <= 0;
-    const clearing = x >= 1 && x <= 11 && y >= 2 && y <= 9;
+  const blocked = (x, y) => x < 1 || x > MW - 2 || y < 0 || y > MH - 1 || RIVER.includes(x) || y === ROAD
+    || (x === 7 && y === 5) || (x >= 5 && x <= 9 && y >= 1 && y <= 5) || trees[y][x] >= 0;
+  for (let y = 1; y < MH; y++) for (let x = 1; x < MW - 1; x++) {
+    const edge = y <= 2 || y >= MH - 2 || x >= 18 || x <= 1;
+    const clearing = x >= 2 && x <= 11 && y >= 3 && y <= 9;
     const h = (x * 31 + y * 17) % 9;
-    if ((edge && h < 5) || (!clearing && !edge && h < 2)) trees[y][x] = kinds[(x + y * 3) % kinds.length];
-    else if (clearing && h === 0 && (x > 7 || y > 7)) trees[y][x] = (x + y) % 2 ? TILE.shroom : TILE.sprout;
+    const kind = (x * 5 + y * 3) % 6;
+    if ((edge && h < 5) || (!clearing && !edge && h < 2)) {
+      if (kind < 4 && !blocked(x, y) && !blocked(x, y - 1)) {
+        const orange = kind % 2 === 1;
+        trees[y - 1][x] = orange ? TILE.treeO : TILE.treeG;
+        trees[y][x] = orange ? TILE.treeO2 : TILE.treeG2;
+      } else if (!blocked(x, y)) trees[y][x] = kind === 4 ? TILE.treeG3 : kind === 5 ? TILE.bush : TILE.treeO3;
+    } else if (clearing && h === 0 && (x > 7 || y > 7) && !blocked(x, y)) trees[y][x] = (x + y) % 2 ? TILE.shroom : TILE.sprout;
   }
   [[TILE.roofL, TILE.roofM, TILE.roofR], [TILE.eaveL, TILE.eaveM, TILE.eaveR], [TILE.window, TILE.door, TILE.window]]
     .forEach((row, dy) => row.forEach((t, dx) => { house[2 + dy][6 + dx] = t; }));
   trees[5][9] = TILE.sign;
-  for (let y = 2; y <= 4; y++) for (let x = 6; x <= 8; x++) trees[y][x] = -1;
   return [
     { name: 'Ground', h: 0, z: 0, vis: true, col: false, cells: ground },
     { name: 'Path', h: 0, z: 1, vis: true, col: false, cells: path },
@@ -230,7 +239,7 @@ function makeMap(root) {
     <div class="kk-layer" data-k="${k}">
       <button type="button" class="kk-eye" aria-pressed="${l.vis}" aria-label="Show the ${l.name} layer"></button>
       <span class="kk-layer__name">${l.name}</span>
-      <span class="gd-muted">h</span>
+      <span class="gd-muted kk-h">h</span>
       <span class="kk-step"><button type="button" data-dh="-1" aria-label="Lower the ${l.name} layer">−</button><output>${l.h}</output><button type="button" data-dh="1" aria-label="Raise the ${l.name} layer">+</button></span>
       <span class="gd-muted kk-z">z ${l.z}</span>
       <button type="button" class="kk-switch" role="switch" aria-checked="${l.col}" aria-label="Collision for the ${l.name} layer"><span class="kk-switch__label">Collision</span></button>
@@ -251,8 +260,8 @@ function makeMap(root) {
     const w = view.clientWidth;
     const h = view.clientHeight;
     if (!w || !h || !tiles.naturalWidth) return;
-    const cols = Math.ceil(w / (16 * scale)) + 1;
-    const rowsN = Math.min(MH, Math.ceil(h / (16 * scale)) + 1);
+    const cols = Math.min(MW, Math.floor(w / (16 * scale)));
+    const rowsN = Math.min(MH, Math.floor(h / (16 * scale)));
     canvas.width = cols * 16;
     canvas.height = rowsN * 16;
     canvas.style.width = `${cols * 16 * scale}px`;
@@ -260,7 +269,7 @@ function makeMap(root) {
     canvas.style.left = `${Math.floor((w - cols * 16 * scale) / 2)}px`;
     canvas.style.top = `${Math.floor((h - rowsN * 16 * scale) / 2)}px`;
     const camX = Math.max(0, Math.min(MW - cols, Math.round(RIVER[0] + 1 - cols / 2)));
-    const camY = Math.max(0, Math.min(MH - rowsN, Math.round(ROAD - rowsN / 2)));
+    const camY = Math.max(0, Math.min(MH - rowsN, Math.round(ROAD + 0.5 - rowsN / 2)));
     ctx.fillStyle = '#3a3f44';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     const cell = (x, y) => [(x - camX) * 16, (y - camY) * 16];
@@ -277,6 +286,8 @@ function makeMap(root) {
           ctx.fillRect(px + ((x * 5 + y * 3) % 10), py + 4 + ((x + y) % 3) * 4, 4, 1);
           continue;
         }
+        if ((t === TILE.treeO || t === TILE.treeG) && y + 1 >= camY + rowsN) continue;
+        if ((t === TILE.treeO2 || t === TILE.treeG2) && y - 1 < camY) continue;
         if (l.h > 0) {
           ctx.fillStyle = 'rgba(0,0,0,0.35)';
           ctx.fillRect(px + l.h, py + 2 * l.h, 16, 16);
@@ -352,7 +363,7 @@ function tabs(root) {
   });
 }
 
-function demo(root, steps) {
+function demo(root, steps, onStop) {
   const btn = root.querySelector('[data-demo]');
   let stopped = reduce.matches;
   let paused = false;
@@ -360,8 +371,10 @@ function demo(root, steps) {
   if (stopped) { if (btn) btn.hidden = true; return; }
   const stop = (e) => {
     if (e && btn && btn.contains(e.target)) return;
+    if (stopped) return;
     stopped = true;
     if (btn) btn.hidden = true;
+    if (onStop) onStop();
   };
   ['pointerdown', 'keydown'].forEach((t) => root.addEventListener(t, stop, true));
   btn.addEventListener('click', () => {
@@ -392,9 +405,21 @@ function demo(root, steps) {
 function heroEditor(root) {
   tabs(root);
   const diff = document.querySelector('[data-diff]');
-  const script = makeScript(root.querySelector('[data-script]'), (text) => { if (diff) renderDiff(diff, COMMITTED, text); });
+  let busy = false;
+  const show = (text) => { if (diff && !busy) renderDiff(diff, COMMITTED, text); };
+  const script = makeScript(root.querySelector('[data-script]'), show);
   const map = makeMap(root);
   const dock = root.querySelector('[data-dock-tabs]');
+  const typeFade = async (wait) => {
+    busy = true;
+    if (!(await script.type('\nfa', wait))) return false;
+    if (!(await wait(800))) return false;
+    script.accept();
+    if (!(await script.type('out', wait))) return false;
+    busy = false;
+    script.refresh();
+    return true;
+  };
   demo(root, [
     [1200, () => { dock.kkShow('kk-map'); map.set('Bridge', 'vis', false); }],
     [1400, () => map.set('Bridge', 'vis', true)],
@@ -403,12 +428,10 @@ function heroEditor(root) {
     [1400, () => map.set('Bridge', 'h', 1)],
     [1200, () => map.reset()],
     [900, () => dock.kkShow('kk-insp')],
-    [600, (wait) => script.type('\nfa', wait)],
-    [900, () => { script.accept(); }],
-    [300, (wait) => script.type('out', wait)],
-    [800, () => script.replace('"Take this map."', '"Take this map, and the boat key."')],
+    [600, typeFade],
+    [1200, () => script.replace('"Take this map."', '"Take this map, friend."')],
     [2600, () => script.reset()],
-  ]);
+  ], () => { if (busy) { busy = false; script.reset(); } });
 }
 
 const SPECIES = [
