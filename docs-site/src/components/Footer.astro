@@ -1,5 +1,7 @@
 ---
 import Default from "@astrojs/starlight/components/Footer.astro";
+const enginePublic = process.env.ENGINE_PUBLIC === "true";
+const repository = enginePublic ? "https://github.com/kipukit/kipukit" : "https://github.com/kipukit";
 ---
 
 <Default {...Astro.props}><slot /></Default>
@@ -8,5 +10,12 @@ import Default from "@astrojs/starlight/components/Footer.astro";
   <p>
     Kipukit is an independent project. It is not affiliated with or endorsed by the Godot Foundation. Godot is a trademark of its respective owners.
   </p>
-  <p>Kipukit is made for Godot 4.7. <a href="https://github.com/kipukit/kipukit">Source on GitHub</a>.</p>
+  <p>Kipukit is made for Godot 4.7. <a href={repository}>{enginePublic ? "Source on GitHub" : "Kipukit on GitHub"}</a>.</p>
 </div>
+
+<script>
+  const diagrams = [...document.querySelectorAll<HTMLElement>(".mermaid-diagram")];
+  if (diagrams.length) {
+    import("../scripts/mermaid.js").then((module) => module.startMermaid(diagrams));
+  }
+</script>
