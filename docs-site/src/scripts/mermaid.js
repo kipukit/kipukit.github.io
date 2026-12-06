@@ -119,7 +119,9 @@ async function renderAll(diagrams, theme) {
     layout: "dagre",
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
     themeVariables: PALETTES[theme],
-    flowchart: { useMaxWidth: false, defaultRenderer: "dagre-wrapper" },
+    htmlLabels: false,
+    markdownAutoWrap: false,
+    flowchart: { useMaxWidth: false, defaultRenderer: "dagre-wrapper", wrappingWidth: 400 },
     sequence: { useMaxWidth: false },
     state: { useMaxWidth: false },
   });
