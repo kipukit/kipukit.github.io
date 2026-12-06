@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { dropTitle, makeLinkRewriter, readerOrder, titleOf } from "./links.mjs";
 
-function setup() {
+function setup(enginePublic = true) {
   const warnings = [];
   const rewrite = makeLinkRewriter({
     base: "/docs/dev",
@@ -12,6 +12,7 @@ function setup() {
     classByPath: new Map([["engine/core/game.gd", "Game"]]),
     classUrl: (name) => `/docs/dev/reference/${name.toLowerCase()}/`,
     warnings,
+    enginePublic,
   });
   return { rewrite, warnings };
 }
@@ -28,6 +29,21 @@ test("rewrites guide, class, repository and image links", () => {
     [
       "[a](/docs/dev/guides/event_system/#actors) [b](/docs/dev/contributing/) [c](/docs/dev/reference/game/)",
       "[d](https://github.com/kipukit/kipukit/tree/main/engine/core) [e](https://github.com/kipukit/kipukit/blob/main/content/x.tres) [f](/docs/dev/images/guides/a.png) [g](https://x.y) [h](#local)",
+    ].join("\n"),
+  );
+});
+
+test("renders repository paths as plain code while the engine is private", () => {
+  const { rewrite } = setup(false);
+  const source = [
+    "[`engine/core`](../../engine/core) [content/x.tres](../../content/x.tres) [the folder](../../engine/core) [a](event_system.md) [c](../../engine/core/game.gd)",
+    "[![shot](../../art/shot.png)](https://x.y)",
+  ].join("\n");
+  assert.equal(
+    rewrite(source, "docs/guides/composition.md"),
+    [
+      "`engine/core` `content/x.tres` the folder [a](/docs/dev/guides/event_system/) [c](/docs/dev/reference/game/)",
+      "[![shot](../../art/shot.png)](https://x.y)",
     ].join("\n"),
   );
 });

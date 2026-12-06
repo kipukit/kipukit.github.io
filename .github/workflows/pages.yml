@@ -66,6 +66,7 @@ jobs:
         env:
           ENGINE: ${{ github.workspace }}/engine
           DEV_REF: main
+          ENGINE_PUBLIC: "false"
 
       - name: Check links
         run: node docs-site/scripts/check-links.mjs _site

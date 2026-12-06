@@ -106,14 +106,16 @@ export class ReferenceBuilder {
    * @param {Map<string, string[]>} options.builtinChains  Godot ancestry of built-in classes.
    * @param {string} options.base  Site base, e.g. `/docs/dev`.
    * @param {string} options.ref  Git ref used for source links.
+   * @param {boolean} [options.enginePublic]  Link sources to GitHub only when the engine repository is public.
    * @param {(target: string) => string | null} options.tutorialUrl  Maps a res:// tutorial path to a page URL.
    */
-  constructor({ classes, sources, builtinChains, base, ref, tutorialUrl }) {
+  constructor({ classes, sources, builtinChains, base, ref, tutorialUrl, enginePublic = false }) {
     this.classes = classes;
     this.sources = sources;
     this.builtinChains = builtinChains;
     this.base = base;
     this.ref = ref;
+    this.enginePublic = enginePublic;
     this.tutorialUrl = tutorialUrl;
     this.anchors = new Map();
     this.subclasses = new Map();
@@ -235,7 +237,7 @@ export class ReferenceBuilder {
       meta.push(inheritedBy.length > 6 ? `<details><summary><strong>Inherited by</strong> (${inheritedBy.length})</summary>\n\n${list}\n\n</details>` : `**Inherited by:** ${list}`);
     }
     if (source) {
-      meta.push(`**Source:** [\`${source}\`](https://github.com/kipukit/kipukit/blob/${this.ref}/${source})`);
+      meta.push(this.enginePublic ? `**Source:** [\`${source}\`](https://github.com/kipukit/kipukit/blob/${this.ref}/${source})` : `**Source:** \`${source}\``);
     }
     lines.push(meta.join("\n\n"), "");
 

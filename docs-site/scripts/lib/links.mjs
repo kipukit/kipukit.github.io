@@ -14,9 +14,10 @@ const IMAGE_FOLDERS = ["guides", "contributing"];
  * @param {Map<string, string>} context.classByPath  Repo path of a script to its class_name.
  * @param {(className: string) => string} context.classUrl
  * @param {string[]} context.warnings  Collects unresolved targets.
+ * @param {boolean} [context.enginePublic]  When false, repository paths are shown as inline code instead of GitHub links.
  */
 export function makeLinkRewriter(context) {
-  const { base, ref, isDirectory, exists, classByPath, classUrl, warnings } = context;
+  const { base, ref, isDirectory, exists, classByPath, classUrl, warnings, enginePublic = false } = context;
 
   function pageUrl(repoPath) {
     const match = repoPath.match(/^docs\/(guides|contributing)\/(.+)\.md$/);
@@ -51,8 +52,19 @@ export function makeLinkRewriter(context) {
     if (!exists(repoPath)) {
       warnings.push(`${fromFile}: link target not found in the repository: ${target}`);
     }
+    if (!enginePublic) {
+      return null;
+    }
     const kind = isDirectory(repoPath) ? "tree" : "blob";
     return `${GITHUB}/${kind}/${ref}/${repoPath.replace(/\/$/, "")}${hash}`;
+  }
+
+  function plainText(text) {
+    const trimmed = text.trim();
+    if (/^`[^`]*`$/.test(trimmed)) {
+      return trimmed;
+    }
+    return /^[\w./-]+$/.test(trimmed) && /[./]/.test(trimmed) ? `\`${trimmed}\`` : trimmed;
   }
 
   return function rewrite(markdown, fromFile) {
@@ -68,16 +80,17 @@ export function makeLinkRewriter(context) {
           return line;
         }
         return line
-          .split(/(`+[^`]*`+)/)
-          .map((part, index) => {
-            if (index % 2 === 1) {
-              return part;
+          .replace(/(`+[^`]*`+)|(!?)\[((?:[^\[\]`]|`[^`]*`)*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/g, (whole, code, bang, text, target, title) => {
+            if (code) {
+              return whole;
             }
-            return part
-              .replace(/(\]\()([^)\s]+)((?:\s+"[^"]*")?\))/g, (_, open, target, close) => `${open}${rewriteTarget(target, fromFile)}${close}`)
-              .replace(/^(\s{0,3}\[[^\]]+\]:\s+)(\S+)/, (_, open, target) => `${open}${rewriteTarget(target, fromFile)}`);
+            const rewritten = rewriteTarget(target, fromFile);
+            if (rewritten === null) {
+              return bang ? whole : plainText(text);
+            }
+            return `${bang}[${text}](${rewritten}${title})`;
           })
-          .join("");
+          .replace(/^(\s{0,3}\[[^\]]+\]:\s+)(\S+)/, (_, open, target) => `${open}${rewriteTarget(target, fromFile) ?? target}`);
       })
       .join("\n");
   };
