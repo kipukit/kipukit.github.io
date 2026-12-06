@@ -39,10 +39,14 @@ Then open <http://localhost:8000/>.
 `docs-site/scripts/sync-engine.mjs` turns an engine checkout into Starlight content:
 
 - `docs/guides/*.md` and `docs/contributing/*.md` become `/docs/<version>/guides/<name>/` and `/docs/<version>/contributing/<name>/`. The file name is kept as it is (`event_system`, not `event-system`), the `README.md` of each folder becomes the section index, the H1 becomes the page title, and the numbered list of the index sets the sidebar order. Heading anchors follow the GitHub slug rules, so `#anchors` from the editor plugin and from the Markdown keep working.
-- Links are rewritten: other guides map to site pages, `.gd` files with a `class_name` map to their class reference page, everything else in the repository (`.tres` files, folders, scripts without a `class_name`) maps to GitHub at the ref being built. Images in `docs/*/images/` are copied.
+- Links are rewritten: other guides map to site pages, `.gd` files with a `class_name` map to their class reference page, everything else in the repository (`.tres` files, folders, scripts without a `class_name`) maps to GitHub at the ref being built when `ENGINE_PUBLIC=true`. While the engine repository is private (the default, `ENGINE_PUBLIC` unset or `false`) those paths render as inline code without a link, the "Source:" line of the class pages shows the path as plain code, and the header and footer link only to the `kipukit` organization. Images in `docs/*/images/` are copied.
 - The class reference runs `godot --headless --doctool ... --gdscript-docs res://engine`, converts the XML (including Godot's BBCode) to one page per `class_name` class under `/docs/<version>/reference/<classname>/` and builds an index grouped by folder. Private members (leading `_`) are skipped; `@tutorial` links point to the guide pages.
 
 The site expects the engine layout `docs/guides` (with a `README.md` index), `docs/contributing` and sources under `engine/`.
+
+### Diagrams
+
+Fenced ```` ```mermaid ```` blocks in the guides and contributing pages render as diagrams. `src/plugins/remark-mermaid.mjs` turns them into a container that keeps the source as a plain code block (so Expressive Code never frames it), and `src/scripts/mermaid.js` renders them in the browser with the bundled [Mermaid](https://mermaid.js.org) library (MIT, pinned in `package.json`, no CDN). The library is a separate chunk that the footer script imports only on pages that contain a diagram. The palette follows the Starlight theme and is re-applied when the theme is toggled. A diagram that fails to parse stays visible as its source code; wide diagrams scroll horizontally.
 
 ### Versions
 

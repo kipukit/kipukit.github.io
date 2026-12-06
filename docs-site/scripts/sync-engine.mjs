@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeLinkRewriter, dropTitle, readerOrder, titleOf } from "./lib/links.mjs";
+import { wrapMermaidBlocks } from "./lib/mermaid.mjs";
 import { ReferenceBuilder, classSlug, readClass } from "./lib/reference.mjs";
 import { parseXml } from "./lib/xml.mjs";
 
@@ -132,7 +133,7 @@ function syncSection(options, section, rewrite, pages, sectionTitle) {
     const isIndex = file === "README.md";
     const position = order.indexOf(file);
     const title = (titleOf(source) ?? file.replace(/\.md$/, "")).replaceAll("`", "");
-    const body = rewrite(dropTitle(source), `docs/${section}/${file}`);
+    const body = wrapMermaidBlocks(rewrite(dropTitle(source), `docs/${section}/${file}`));
     const sidebar = isIndex ? { order: 0, label: "Overview" } : { order: position >= 0 ? position + 1 : 100 };
     const target = path.join(siteRoot, "src/content/docs", section, isIndex ? "index.md" : file);
     write(target, frontmatter({ title, editUrl: false, sidebar }) + body);
@@ -151,6 +152,7 @@ function syncSection(options, section, rewrite, pages, sectionTitle) {
 function main() {
   const options = parseArguments(process.argv.slice(2));
   const base = `/docs/${options.version}`;
+  const enginePublic = process.env.ENGINE_PUBLIC === "true";
   for (const generated of ["src/content/docs", "src/generated", "public/images"]) {
     fs.rmSync(path.join(siteRoot, generated), { recursive: true, force: true });
   }
@@ -165,6 +167,7 @@ function main() {
     classByPath,
     classUrl: (name) => `${base}/reference/${classSlug(name)}/`,
     warnings,
+    enginePublic,
   });
 
   const pages = new Set();
@@ -184,7 +187,11 @@ function main() {
       builtinChains: builtinChains(options, classes),
       base,
       ref: options.ref,
+      enginePublic,
       tutorialUrl: (target) => {
+        if (/^https?:\/\//.test(target)) {
+          return target;
+        }
         const match = target.match(/^res:\/\/docs\/(guides|contributing)\/(.+)\.md$/);
         if (!match || !pages.has(`${match[1]}/${match[2]}`)) {
           warnings.push(`tutorial link does not resolve: ${target}`);
