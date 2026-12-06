@@ -1,3 +1,11 @@
+node_modules/
+dist/
+_site/
+.astro/
+docs-site/src/content/docs/
+docs-site/src/generated/
+docs-site/public/images/
 .taste-skill/
 shots/
 core.*
+.env

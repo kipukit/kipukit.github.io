@@ -1,0 +1,17 @@
+{
+  "name": "kipukit-docs-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test scripts/lib/*.test.mjs"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.2",
+    "astro": "7.4.14",
+    "github-slugger": "2.0.0",
+    "sharp": "0.35.6"
+  }
+}
