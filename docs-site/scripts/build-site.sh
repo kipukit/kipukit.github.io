@@ -50,7 +50,9 @@ echo "landing: copied $landing files"
 
 build_version() {
   local label="$1" ref="$2" display_ref="$3"
-  local snapshot="$WORK/snapshot-$(echo "$ref" | tr '/' '_')"
+  local commit
+  commit=$(git -C "$ENGINE" rev-parse "$ref^{commit}")
+  local snapshot="$WORK/snapshot-$commit"
   if [ ! -d "$snapshot" ]; then
     mkdir -p "$snapshot"
     git -C "$ENGINE" archive "$ref" | tar -x -C "$snapshot"
