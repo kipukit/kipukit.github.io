@@ -140,7 +140,10 @@ function syncSection(options, section, rewrite, pages, sectionTitle) {
   }
   const imageDir = path.join(dir, "images");
   if (fs.existsSync(imageDir)) {
-    fs.cpSync(imageDir, path.join(siteRoot, "public/images", section), { recursive: true });
+    fs.cpSync(imageDir, path.join(siteRoot, "public/images", section), {
+      recursive: true,
+      filter: (source) => !source.endsWith(".import"),
+    });
   }
   return files.length;
 }
