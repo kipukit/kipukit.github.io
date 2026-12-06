@@ -118,3 +118,31 @@ h4,
 .kipukit-footer a {
   color: var(--sl-color-text-accent);
 }
+
+.mermaid-diagram {
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  max-width: 100%;
+  text-align: center;
+}
+
+.mermaid-diagram > svg {
+  display: inline-block;
+  max-width: none;
+  height: auto;
+}
+
+.mermaid-diagram pre {
+  margin: 0;
+  text-align: left;
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+  background: var(--sl-color-gray-7);
+  font-size: var(--sl-text-code);
+}
+
+.mermaid-diagram:not(.mermaid-rendered):not(.mermaid-failed) pre {
+  opacity: 0.6;
+}
