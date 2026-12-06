@@ -5,5 +5,7 @@ _site/
 docs-site/src/content/docs/
 docs-site/src/generated/
 docs-site/public/images/
+.taste-skill/
+shots/
 core.*
 .env

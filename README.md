@@ -9,7 +9,32 @@ The site is one GitHub Pages deployment with two parts:
 
 Generated content is never committed. `docs-site/src/content/docs`, `docs-site/src/generated`, `docs-site/public/images`, `docs-site/dist` and `_site` are build outputs.
 
-## What is generated
+## Landing page
+
+The landing page has no build step: `index.html`, its stylesheet in `css/`, its script in `js/`, the map tiles in `art/`, the brand files it uses in `brand/` (copied from [kipukit/brand](https://github.com/kipukit/brand)) and the design system files in `assets/`.
+
+To preview only the landing, serve the repository root over HTTP (the page loads ES modules, so opening the file directly does not work):
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000/>.
+
+### Files
+
+| Path | Contents |
+| --- | --- |
+| `index.html` | The page, with its copy and the Godot editor mock-ups |
+| `css/kipukit.css` | The page's own styles, including the Godot editor look |
+| `js/editor.js` | The working panels: map layers drawn on a canvas, the event script editor with suggestions, the live git diff, and the Packs and Database panels, each with an idle demo |
+| `art/tiles.png` | The 25 tiles the map uses, cropped from Kenney's Tiny Town (CC0) |
+| `brand/` | Logo, lockup, animated logo, favicon and social preview from the brand kit |
+| `assets/` | The parts of the design system the page loads: tokens, layout, motion and one moment (MIT, see `assets/LICENSE`) |
+
+## Documentation
+
+### What is generated
 
 `docs-site/scripts/sync-engine.mjs` turns an engine checkout into Starlight content:
 
@@ -19,7 +44,7 @@ Generated content is never committed. `docs-site/src/content/docs`, `docs-site/s
 
 The site expects the engine layout `docs/guides` (with a `README.md` index), `docs/contributing` and sources under `engine/`.
 
-## Versions
+### Versions
 
 Every version is a separate Starlight build with its own base and its own search index:
 
@@ -31,7 +56,7 @@ Every version is a separate Starlight build with its own base and its own search
 
 `/docs/` redirects to `/docs/latest/`. `/docs/versions.json` lists the versions; the selector in the header reads it and switches to the same page of another version, or to that version's index when the page does not exist there.
 
-## Build and preview locally
+### Build and preview locally
 
 Requirements: Node 22, Godot 4.7.2 (headless) and a checkout of the engine with its tags.
 
@@ -42,7 +67,7 @@ node docs-site/scripts/check-links.mjs _site
 python3 -m http.server -d _site 8000
 ```
 
-`build-site.sh` assembles `_site/`: every tracked file at the repository root except `docs-site/`, `.github/`, `README.md` and dot files, plus all documentation versions. It also works while the repository has no landing page yet. Set `WORK` to keep the engine snapshots between runs.
+`build-site.sh` assembles `_site/`: every tracked file at the repository root except `docs-site/`, `.github/`, `README.md` and dot files, plus all documentation versions. Set `WORK` to keep the engine snapshots between runs.
 
 To work on a single version: `node docs-site/scripts/sync-engine.mjs --engine <path> --version dev --ref main`, then `cd docs-site && DOCS_VERSION=dev npx astro dev` (served under `/docs/dev/`). `npm test` runs the unit tests of the generator.
 
@@ -53,6 +78,6 @@ To work on a single version: `node docs-site/scripts/sync-engine.mjs --engine <p
 1. Give the workflow access to the private engine: create an SSH key pair, add the public key as a read-only deploy key of `kipukit/kipukit`, and store the private key in this repository as the Actions secret `ENGINE_DEPLOY_KEY`.
 2. Switch Pages to the workflow: in Settings, Pages, set Source to "GitHub Actions" (it is "Deploy from a branch" today).
 
-To rebuild the site when the engine changes, send `repository_dispatch` with event type `engine-updated` to this repository from the engine's CI (it needs a token with access to this repository).
+The engine's `notify_website.yml` workflow sends `repository_dispatch` with event type `engine-updated` to this repository when `main` changes classes or docs and on every release tag, so the docs rebuild on their own. It authenticates with the engine secret `WEBSITE_DISPATCH_TOKEN`, a fine-grained token owned by the `kipukit` organization with Contents read and write on this repository.
 
 Kipukit is not affiliated with or endorsed by the Godot Foundation.
