@@ -1,0 +1,53 @@
+---
+import Default from "@astrojs/starlight/components/ThemeSelect.astro";
+
+const version = process.env.DOCS_VERSION || "dev";
+---
+
+<div class="kipukit-header-tools">
+  <a class="kipukit-back" href="/">Back to kipukit.github.io</a>
+  <label class="kipukit-version">
+    <span class="sr-only">Documentation version</span>
+    <select class="kipukit-version-select" data-version={version}>
+      <option value={version} selected>{version}</option>
+    </select>
+  </label>
+  <Default {...Astro.props}><slot /></Default>
+</div>
+
+<script>
+  const current = document.querySelector<HTMLSelectElement>(".kipukit-version-select")?.dataset.version ?? "dev";
+  const selects = [...document.querySelectorAll<HTMLSelectElement>(".kipukit-version-select")];
+  const root = `/docs/${current}`;
+
+  fetch("/docs/versions.json")
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data) => {
+      if (!data) return;
+      for (const select of selects) {
+        select.innerHTML = "";
+        for (const entry of data.versions) {
+          const option = document.createElement("option");
+          option.value = entry.label;
+          option.textContent = entry.label === "latest" ? `latest (${data.latest})` : entry.label;
+          option.selected = entry.label === current;
+          select.append(option);
+        }
+      }
+    })
+    .catch(() => {});
+
+  for (const select of selects) {
+    select.addEventListener("change", async () => {
+      const target = select.value;
+      const rest = location.pathname.startsWith(root) ? location.pathname.slice(root.length) : "/";
+      const candidate = `/docs/${target}${rest}`;
+      let destination = `/docs/${target}/`;
+      try {
+        const response = await fetch(candidate, { method: "HEAD" });
+        if (response.ok) destination = candidate + location.hash;
+      } catch {}
+      location.assign(destination);
+    });
+  }
+</script>

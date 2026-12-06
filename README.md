@@ -1,2 +1,58 @@
 # kipukit.github.io
-Kipukit website: a monster-taming RPG framework for Godot
+
+Kipukit website: a monster-taming RPG framework for Godot.
+
+The site is one GitHub Pages deployment with two parts:
+
+- the landing page at `/`: plain static files tracked at the repository root, copied as they are;
+- the documentation at `/docs/`: an [Astro Starlight](https://starlight.astro.build) project in `docs-site/`, generated from the engine repository ([kipukit/kipukit](https://github.com/kipukit/kipukit), private) and built once per version.
+
+Generated content is never committed. `docs-site/src/content/docs`, `docs-site/src/generated`, `docs-site/public/images`, `docs-site/dist` and `_site` are build outputs.
+
+## What is generated
+
+`docs-site/scripts/sync-engine.mjs` turns an engine checkout into Starlight content:
+
+- `docs/guides/*.md` and `docs/contributing/*.md` become `/docs/<version>/guides/<name>/` and `/docs/<version>/contributing/<name>/`. The file name is kept as it is (`event_system`, not `event-system`), the `README.md` of each folder becomes the section index, the H1 becomes the page title, and the numbered list of the index sets the sidebar order. Heading anchors follow the GitHub slug rules, so `#anchors` from the editor plugin and from the Markdown keep working.
+- Links are rewritten: other guides map to site pages, `.gd` files with a `class_name` map to their class reference page, everything else in the repository (`.tres` files, folders, scripts without a `class_name`) maps to GitHub at the ref being built. Images in `docs/*/images/` are copied.
+- The class reference runs `godot --headless --doctool ... --gdscript-docs res://engine`, converts the XML (including Godot's BBCode) to one page per `class_name` class under `/docs/<version>/reference/<classname>/` and builds an index grouped by folder. Private members (leading `_`) are skipped; `@tutorial` links point to the guide pages.
+
+The site expects the engine layout `docs/guides` (with a `README.md` index), `docs/contributing` and sources under `engine/`.
+
+## Versions
+
+Every version is a separate Starlight build with its own base and its own search index:
+
+| Path | Built from |
+| --- | --- |
+| `/docs/dev/` | the engine `main` branch (`DEV_REF`) |
+| `/docs/X.Y.Z/` | the engine tag `vX.Y.Z` (tags without `docs/guides` are skipped) |
+| `/docs/latest/` | the newest stable tag, else the newest prerelease tag, else `dev` |
+
+`/docs/` redirects to `/docs/latest/`. `/docs/versions.json` lists the versions; the selector in the header reads it and switches to the same page of another version, or to that version's index when the page does not exist there.
+
+## Build and preview locally
+
+Requirements: Node 22, Godot 4.7.2 (headless) and a checkout of the engine with its tags.
+
+```sh
+cd docs-site && npm ci && cd ..
+ENGINE=/path/to/kipukit DEV_REF=main GODOT=/path/to/godot docs-site/scripts/build-site.sh
+node docs-site/scripts/check-links.mjs _site
+python3 -m http.server -d _site 8000
+```
+
+`build-site.sh` assembles `_site/`: every tracked file at the repository root except `docs-site/`, `.github/`, `README.md` and dot files, plus all documentation versions. It also works while the repository has no landing page yet. Set `WORK` to keep the engine snapshots between runs.
+
+To work on a single version: `node docs-site/scripts/sync-engine.mjs --engine <path> --version dev --ref main`, then `cd docs-site && DOCS_VERSION=dev npx astro dev` (served under `/docs/dev/`). `npm test` runs the unit tests of the generator.
+
+## Deployment
+
+`.github/workflows/pages.yml` builds on pull requests, pushes to `main`, manual runs and `repository_dispatch` events of type `engine-updated`, and deploys to GitHub Pages from `main` only. Two one-time setup steps are needed before it can work:
+
+1. Give the workflow access to the private engine: create an SSH key pair, add the public key as a read-only deploy key of `kipukit/kipukit`, and store the private key in this repository as the Actions secret `ENGINE_DEPLOY_KEY`.
+2. Switch Pages to the workflow: in Settings, Pages, set Source to "GitHub Actions" (it is "Deploy from a branch" today).
+
+To rebuild the site when the engine changes, send `repository_dispatch` with event type `engine-updated` to this repository from the engine's CI (it needs a token with access to this repository).
+
+Kipukit is not affiliated with or endorsed by the Godot Foundation.

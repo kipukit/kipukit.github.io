@@ -1,0 +1,118 @@
+import path from "node:path";
+
+const GITHUB = "https://github.com/kipukit/kipukit";
+const IMAGE_FOLDERS = ["guides", "contributing"];
+
+/**
+ * Rewrites the links of an engine Markdown file so they work on the site.
+ *
+ * @param {object} context
+ * @param {string} context.base  Site base, e.g. `/docs/dev`.
+ * @param {string} context.ref  Git ref for repository links.
+ * @param {(repoPath: string) => boolean} context.isDirectory
+ * @param {(repoPath: string) => boolean} context.exists
+ * @param {Map<string, string>} context.classByPath  Repo path of a script to its class_name.
+ * @param {(className: string) => string} context.classUrl
+ * @param {string[]} context.warnings  Collects unresolved targets.
+ */
+export function makeLinkRewriter(context) {
+  const { base, ref, isDirectory, exists, classByPath, classUrl, warnings } = context;
+
+  function pageUrl(repoPath) {
+    const match = repoPath.match(/^docs\/(guides|contributing)\/(.+)\.md$/);
+    if (!match) {
+      return null;
+    }
+    const [, section, stem] = match;
+    return stem === "README" ? `${base}/${section}/` : `${base}/${section}/${stem}/`;
+  }
+
+  function rewriteTarget(target, fromFile) {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("#")) {
+      return target;
+    }
+    const hashIndex = target.indexOf("#");
+    const rawPath = hashIndex < 0 ? target : target.slice(0, hashIndex);
+    const hash = hashIndex < 0 ? "" : target.slice(hashIndex);
+    const repoPath = rawPath.startsWith("/") ? rawPath.slice(1) : path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), rawPath));
+
+    const page = pageUrl(repoPath);
+    if (page) {
+      return page + hash;
+    }
+    const image = repoPath.match(/^docs\/(guides|contributing)\/images\/(.+)$/);
+    if (image && IMAGE_FOLDERS.includes(image[1])) {
+      return `${base}/images/${image[1]}/${image[2]}`;
+    }
+    const className = classByPath.get(repoPath);
+    if (className) {
+      return classUrl(className);
+    }
+    if (!exists(repoPath)) {
+      warnings.push(`${fromFile}: link target not found in the repository: ${target}`);
+    }
+    const kind = isDirectory(repoPath) ? "tree" : "blob";
+    return `${GITHUB}/${kind}/${ref}/${repoPath.replace(/\/$/, "")}${hash}`;
+  }
+
+  return function rewrite(markdown, fromFile) {
+    let fenced = false;
+    return markdown
+      .split("\n")
+      .map((line) => {
+        if (/^\s*(```|~~~)/.test(line)) {
+          fenced = !fenced;
+          return line;
+        }
+        if (fenced) {
+          return line;
+        }
+        return line
+          .split(/(`+[^`]*`+)/)
+          .map((part, index) => {
+            if (index % 2 === 1) {
+              return part;
+            }
+            return part
+              .replace(/(\]\()([^)\s]+)((?:\s+"[^"]*")?\))/g, (_, open, target, close) => `${open}${rewriteTarget(target, fromFile)}${close}`)
+              .replace(/^(\s{0,3}\[[^\]]+\]:\s+)(\S+)/, (_, open, target) => `${open}${rewriteTarget(target, fromFile)}`);
+          })
+          .join("");
+      })
+      .join("\n");
+  };
+}
+
+export function readerOrder(readme) {
+  const order = [];
+  for (const match of readme.matchAll(/^\s*\d+\.\s+\[[^\]]*\]\(([^)#\s]+\.md)(?:#[^)\s]*)?\)/gm)) {
+    order.push(match[1].replace(/^\.\//, ""));
+  }
+  return order;
+}
+
+export function titleOf(markdown) {
+  let fenced = false;
+  for (const line of markdown.split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) {
+      fenced = !fenced;
+    } else if (!fenced && /^# /.test(line)) {
+      return line.slice(2).trim();
+    }
+  }
+  return null;
+}
+
+export function dropTitle(markdown) {
+  let fenced = false;
+  const lines = markdown.split("\n");
+  for (let index = 0; index < lines.length; index += 1) {
+    if (/^\s*(```|~~~)/.test(lines[index])) {
+      fenced = !fenced;
+    } else if (!fenced && /^# /.test(lines[index])) {
+      lines.splice(index, 1);
+      break;
+    }
+  }
+  return lines.join("\n").replace(/^\s+/, "");
+}
