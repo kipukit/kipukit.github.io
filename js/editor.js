@@ -443,15 +443,16 @@ const SPECIES = [
   { name: 'Thornback', type: 'Grass', pack: 'my_game', rate: 45 },
   { name: 'Cindercub', type: 'Fire', pack: 'my_game', rate: 45 },
   { name: 'Ripplet', type: 'Water', pack: 'my_game', rate: 45 },
-  { name: 'Glimmoth', type: 'Bug', pack: 'night_market', rate: 90, evo: 'Lanternfin' },
-  { name: 'Lanternfin', type: 'Water', pack: 'night_market', rate: 60 },
+  { name: 'Burrowmole', type: 'Ground', pack: 'underground', rate: 120, evo: 'Drillmole' },
+  { name: 'Drillmole', type: 'Ground', pack: 'underground', rate: 60 },
+  { name: 'Quartzel', type: 'Rock', pack: 'underground', rate: 45 },
 ];
 
 function packsAndDatabase(root) {
   const list = root.querySelector('[data-species]');
   const form = root.querySelector('[data-form]');
   const count = root.querySelector('[data-count]');
-  const active = new Set(['core', 'my_game', 'night_market']);
+  const active = new Set(['core', 'my_game', 'underground']);
   let selected = 'Sproutling';
   function render() {
     const shown = SPECIES.filter((s) => active.has(s.pack)).sort((a, b) => a.name.localeCompare(b.name));
@@ -477,11 +478,11 @@ function packsAndDatabase(root) {
   const toggle = (id, on) => { const b = root.querySelector(`[data-pack="${id}"]`); if (active.has(id) !== on) b.click(); };
   const pick = (name) => { selected = name; render(); };
   demo(root, [
-    [1800, () => pick('Glimmoth')],
-    [1800, () => toggle('night_market', false)],
+    [1800, () => pick('Burrowmole')],
+    [1800, () => toggle('underground', false)],
     [2000, () => pick('Cindercub')],
-    [1800, () => toggle('night_market', true)],
-    [1200, () => pick('Lanternfin')],
+    [1800, () => toggle('underground', true)],
+    [1200, () => pick('Quartzel')],
     [2200, () => pick('Sproutling')],
   ]);
 }

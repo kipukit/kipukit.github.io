@@ -169,7 +169,7 @@
   .kk-vs thead { display: none; }
   .kk-vs tr { display: grid; padding: 12px 0; }
   .kk-vs th, .kk-vs td { padding: 0; }
-  .kk-vs td:nth-child(2)::before { content: "RPG Maker XP: "; color: var(--muted); }
+  .kk-vs td:nth-child(2)::before { content: "Essentials: "; color: var(--muted); }
   .kk-vs td.is-us::before { content: "Kipukit: "; color: var(--muted); font-weight: 400; }
 }
 .kk-vs { margin-top: 48px; }
