@@ -13,7 +13,7 @@
 <link rel="icon" href="brand/favicon.ico" sizes="any">
 <link rel="icon" href="brand/kipukit_logo.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0e2a30">
-<!-- <link rel="canonical" href="https://kipukit.github.io/"> -->
+<link rel="canonical" href="https://kipukit.github.io/">
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -151,7 +151,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
         <div class="span-7 kk-stack">
           <div class="gd" role="img" aria-label="The Godot script editor with a new event command called heal">
             <div class="gd-tabs" aria-hidden="true"><span class="gd-tab is-on">action_heal.gd</span></div>
-            <div class="gd-code kk-static" aria-hidden="true"><span><span class="k">class_name</span> <span class="u">ActionHeal</span></span><span><span class="k">extends</span> <span class="u">EventAction</span></span><span> </span><span><span class="k">func</span> <span class="fn">event_keywords</span><span class="y">()</span> <span class="y">-&gt;</span> <span class="t">Array</span><span class="y">[</span><span class="t">String</span><span class="y">]:</span></span><span>    <span class="f">return</span> <span class="y">[</span><span class="s">"heal"</span><span class="y">]</span></span><span> </span><span><span class="k">func</span> <span class="fn">execute</span><span class="y">(</span>_actor<span class="y">:</span> <span class="u">Entity</span><span class="y">,</span> session<span class="y">:</span> <span class="u">GameSession</span><span class="y">)</span> <span class="y">-&gt;</span> <span class="k">void</span><span class="y">:</span></span><span>    <span class="f">for</span> monster <span class="f">in</span> session<span class="y">.</span>game_state<span class="y">.</span>party<span class="y">.</span><span class="fn">get_monsters</span><span class="y">():</span></span><span>        monster<span class="y">.</span><span class="fn">heal_fully</span><span class="y">()</span></span></div>
+            <div class="gd-code kk-static" aria-hidden="true"><span><span class="k">class_name</span> <span class="u">ActionHeal</span></span><span><span class="k">extends</span> <span class="u">EventAction</span></span><span> </span><span><span class="k">func</span> <span class="fn">event_keywords</span><span class="y">()</span> <span class="y">-&gt;</span> <span class="t">Array</span><span class="y">[</span><span class="t">String</span><span class="y">]:</span></span><span>    <span class="f">return</span> <span class="y">[</span><span class="s">"heal"</span><span class="y">]</span></span><span> </span><span><span class="k">func</span> <span class="fn">execute</span><span class="y">(</span>_actor<span class="y">:</span> <span class="u">Entity</span><span class="y">,</span></span><span>        session<span class="y">:</span> <span class="u">GameSession</span><span class="y">)</span> <span class="y">-&gt;</span> <span class="k">void</span><span class="y">:</span></span><span>    <span class="k">var</span> party <span class="y">=</span> session<span class="y">.</span>game_state<span class="y">.</span>party</span><span>    <span class="f">for</span> monster <span class="f">in</span> party<span class="y">.</span><span class="fn">get_monsters</span><span class="y">():</span></span><span>        monster<span class="y">.</span><span class="fn">heal_fully</span><span class="y">()</span></span></div>
           </div>
           <pre class="gd-term" data-diff aria-live="polite" aria-label="git diff of the Ranger's script"></pre>
         </div>
@@ -238,10 +238,10 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
           <p class="footer__lede">Monster-taming RPGs, made in Godot.</p>
         </div>
         <div class="span-2 start-9 footer__col"><h3>On this page</h3><ul><li><a href="#editor">Editor</a></li><li><a href="#events">Events</a></li><li><a href="#packs">Packs</a></li><li><a href="#compare">Compare</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Project</h3><ul><li><a href="https://github.com/kipukit/kipukit">Source code</a></li><li><a href="https://github.com/kipukit/kipukit/tree/main/docs">Docs</a></li><li><a href="https://github.com/kipukit/brand">Brand kit</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Project</h3><ul><li><a href="https://github.com/kipukit/brand">Brand kit</a></li></ul></div>
       </div>
       <div class="footer__legal">
-        <span>&copy; 2026 Kipukit &nbsp; <a href="https://github.com/kipukit/kipukit/blob/main/LICENSE">MIT licence</a></span>
+        <span>&copy; 2026 Kipukit &nbsp; MIT licence</span>
         <span>Tiles: Kenney (CC0).</span>
         <span>Kipukit is not affiliated with or endorsed by the Godot Foundation.</span>
       </div>
