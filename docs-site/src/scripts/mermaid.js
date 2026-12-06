@@ -91,6 +91,24 @@ function currentTheme() {
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
+const MIN_SCALE = 0.75;
+
+function fit(diagram) {
+  const element = diagram.querySelector("svg");
+  const box = element?.viewBox?.baseVal;
+  if (!box?.width) {
+    return;
+  }
+  element.setAttribute("width", String(box.width));
+  element.setAttribute("height", String(box.height));
+  element.style.maxWidth = "none";
+  if (diagram.clientWidth && box.width > diagram.clientWidth && diagram.clientWidth / box.width >= MIN_SCALE) {
+    element.style.maxWidth = "100%";
+    element.setAttribute("height", String((box.height * diagram.clientWidth) / box.width));
+    element.setAttribute("width", String(diagram.clientWidth));
+  }
+}
+
 let counter = 0;
 
 async function renderAll(diagrams, theme) {
@@ -98,9 +116,10 @@ async function renderAll(diagrams, theme) {
     startOnLoad: false,
     securityLevel: "strict",
     theme: "base",
+    layout: "dagre",
     fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
     themeVariables: PALETTES[theme],
-    flowchart: { useMaxWidth: false },
+    flowchart: { useMaxWidth: false, defaultRenderer: "dagre-wrapper" },
     sequence: { useMaxWidth: false },
     state: { useMaxWidth: false },
   });
@@ -112,6 +131,7 @@ async function renderAll(diagrams, theme) {
     try {
       const { svg } = await mermaid.render(id, source);
       diagram.innerHTML = svg;
+      fit(diagram);
       diagram.classList.remove("mermaid-failed");
       diagram.classList.add("mermaid-rendered");
     } catch {
