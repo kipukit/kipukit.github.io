@@ -189,6 +189,9 @@ function main() {
       ref: options.ref,
       enginePublic,
       tutorialUrl: (target) => {
+        if (/^https?:\/\//.test(target)) {
+          return target;
+        }
         const match = target.match(/^res:\/\/docs\/(guides|contributing)\/(.+)\.md$/);
         if (!match || !pages.has(`${match[1]}/${match[2]}`)) {
           warnings.push(`tutorial link does not resolve: ${target}`);
