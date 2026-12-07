@@ -3,15 +3,16 @@ import { satteri } from "@astrojs/markdown-satteri";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 import { codeBreaks } from "./scripts/lib/code-breaks.mjs";
+import { eventGrammar } from "./scripts/lib/event-grammar.mjs";
 
 const enginePublic = process.env.ENGINE_PUBLIC === "true";
 const version = process.env.DOCS_VERSION || "dev";
 
-function readSidebar() {
+function readGenerated(name, fallback) {
   try {
-    return JSON.parse(readFileSync(new URL("./src/generated/reference-sidebar.json", import.meta.url), "utf8"));
+    return JSON.parse(readFileSync(new URL(`./src/generated/${name}`, import.meta.url), "utf8"));
   } catch {
-    return [];
+    return fallback;
   }
 }
 
@@ -28,6 +29,7 @@ export default defineConfig({
       favicon: "/favicon.ico",
       social: [{ icon: "github", label: "GitHub", href: enginePublic ? "https://github.com/kipukit/kipukit" : "https://github.com/kipukit" }],
       customCss: ["./src/styles/theme.css"],
+      expressiveCode: { shiki: { langs: [eventGrammar(readGenerated("event-keywords.json", null))] } },
       components: {
         ThemeSelect: "./src/components/ThemeSelect.astro",
         Footer: "./src/components/Footer.astro",
@@ -35,7 +37,7 @@ export default defineConfig({
       sidebar: [
         { label: "Guides", items: [{ autogenerate: { directory: "guides" } }] },
         { label: "Contributing", collapsed: true, items: [{ autogenerate: { directory: "contributing" } }] },
-        { label: "Class reference", collapsed: true, items: [{ label: "Overview", link: "/reference/" }, ...readSidebar()] },
+        { label: "Class reference", collapsed: true, items: [{ label: "Overview", link: "/reference/" }, ...readGenerated("reference-sidebar.json", [])] },
       ],
     }),
   ],
