@@ -15,5 +15,5 @@ test("builds keyword rules from the compiler keywords, longest first", () => {
 test("keeps the generic rules when the engine has no compiler", () => {
   const grammar = eventGrammar(null);
   assert.ok(grammar.patterns.some((pattern) => pattern.include === "#string"));
-  assert.ok(!grammar.patterns.some((pattern) => pattern.captures?.[1]?.name === "entity.name.function.event"));
+  assert.ok(!grammar.patterns.some((pattern) => pattern.captures?.[1]?.name === "entity.name.function.kipuscript"));
 });
