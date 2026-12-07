@@ -58,7 +58,7 @@ h4,
 }
 
 .sl-markdown-content code:not(pre code) {
-  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .kipukit-header-tools {
