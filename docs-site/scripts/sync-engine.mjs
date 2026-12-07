@@ -104,6 +104,12 @@ function builtinChains(options, classes) {
   return chains;
 }
 
+function eventKeywords(options) {
+  const result = godot(options, ["-s", path.join(here, "godot", "event_keywords.gd")]);
+  const line = result.stdout.split("\n").find((text) => text.startsWith("EVENT_KEYWORDS "));
+  return line ? JSON.parse(line.slice("EVENT_KEYWORDS ".length)) : null;
+}
+
 function write(file, content) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, content);
@@ -179,8 +185,10 @@ function main() {
 
   let referenceCount = 0;
   let sidebar = [];
+  let keywords = null;
   if (options.reference) {
     const classes = generateXml(options);
+    keywords = eventKeywords(options);
     const builder = new ReferenceBuilder({
       classes,
       sources,
@@ -209,6 +217,7 @@ function main() {
     referenceCount = classes.size;
   }
   write(path.join(siteRoot, "src/generated/reference-sidebar.json"), JSON.stringify(sidebar, null, 2));
+  write(path.join(siteRoot, "src/generated/event-keywords.json"), JSON.stringify(keywords, null, 2));
 
   const actions = [{ text: "Read the guides", link: `${base}/guides/`, icon: "right-arrow", variant: "primary" }];
   if (options.reference) actions.push({ text: "Class reference", link: `${base}/reference/`, variant: "minimal" });
