@@ -129,3 +129,50 @@ export function dropTitle(markdown) {
   }
   return lines.join("\n").replace(/^\s+/, "");
 }
+
+export function splitFrontmatter(markdown) {
+  const match = markdown.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
+  if (!match) return { description: null, body: markdown };
+  const field = match[1].match(/^description:[ \t]*(.+?)[ \t]*$/m);
+  let description = null;
+  if (field) {
+    const raw = field[1];
+    try {
+      description = raw.startsWith('"') ? JSON.parse(raw) : raw.replace(/^'(.*)'$/, "$1");
+    } catch {
+      description = raw;
+    }
+  }
+  return { description: description || null, body: markdown.slice(match[0].length) };
+}
+
+export function firstParagraph(markdown, limit = 160) {
+  let fenced = false;
+  let lines = [];
+  for (const line of markdown.split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) {
+      fenced = !fenced;
+      lines = [];
+    } else if (fenced) {
+      continue;
+    } else if (line.trim() === "") {
+      if (lines.length > 0) break;
+    } else if (/^\s*(#|!\[|\||>|[-*+]\s|\d+\.\s|<|\[[^\]]+\]:)/.test(line)) {
+      if (lines.length > 0) break;
+    } else {
+      lines.push(line.trim());
+    }
+  }
+  const text = lines
+    .join(" ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[`*_]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text) return null;
+  if (text.length <= limit) return text;
+  const sentence = text.slice(0, limit).match(/^.*[.!?](?=\s)/);
+  if (sentence && sentence[0].length >= 70) return sentence[0];
+  const cut = text.slice(0, limit - 1).replace(/\s+\S*$/, "").replace(/[,;:]$/, "");
+  return `${cut}\u2026`;
+}
