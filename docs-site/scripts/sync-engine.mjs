@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { makeLinkRewriter, dropTitle, readerOrder, titleOf } from "./lib/links.mjs";
+import { makeLinkRewriter, dropTitle, firstParagraph, readerOrder, splitFrontmatter, titleOf } from "./lib/links.mjs";
 import { wrapMermaidBlocks } from "./lib/mermaid.mjs";
 import { ReferenceBuilder, classSlug, readClass } from "./lib/reference.mjs";
 import { parseXml } from "./lib/xml.mjs";
@@ -135,14 +135,15 @@ function syncSection(options, section, rewrite, pages, sectionTitle) {
   const order = fs.existsSync(readme) ? readerOrder(fs.readFileSync(readme, "utf8")) : [];
   const files = fs.readdirSync(dir).filter((name) => name.endsWith(".md")).sort();
   for (const file of files) {
-    const source = fs.readFileSync(path.join(dir, file), "utf8");
+    const { description: declared, body: source } = splitFrontmatter(fs.readFileSync(path.join(dir, file), "utf8"));
     const isIndex = file === "README.md";
     const position = order.indexOf(file);
     const title = (titleOf(source) ?? file.replace(/\.md$/, "")).replaceAll("`", "");
     const body = wrapMermaidBlocks(rewrite(dropTitle(source), `docs/${section}/${file}`));
     const sidebar = isIndex ? { order: 0, label: "Overview" } : { order: position >= 0 ? position + 1 : 100 };
     const target = path.join(siteRoot, "src/content/docs", section, isIndex ? "index.md" : file);
-    write(target, frontmatter({ title, editUrl: false, sidebar }) + body);
+    const description = declared ?? firstParagraph(body);
+    write(target, frontmatter({ title, ...(description ? { description } : {}), editUrl: false, sidebar }) + body);
     pages.add(`${section}/${isIndex ? "" : file.replace(/\.md$/, "")}`);
   }
   const imageDir = path.join(dir, "images");
