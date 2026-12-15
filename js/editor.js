@@ -1,5 +1,4 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-// The words the panels show, in the page's language (the page embeds them from its strings file).
 const T = JSON.parse(document.getElementById('kk-strings').textContent);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
 

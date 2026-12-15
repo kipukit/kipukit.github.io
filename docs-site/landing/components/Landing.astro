@@ -1,6 +1,4 @@
 ---
-// The landing page. Every visible word comes from landing/i18n/<locale>.json;
-// code, KipuScript and GDScript stay as they are in every language.
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 import { defaultLocale, locales, strings } from "../lib/i18n.mjs";
 
@@ -12,9 +10,7 @@ const { locale } = Astro.props;
 const t = strings[locale];
 const others = locales.filter((l) => l !== locale);
 const canonical = getAbsoluteLocaleUrl(locale, "");
-// The documentation is English only; say so on the link from other languages.
 const docsLang = locale === "en" ? undefined : "en";
-// The strings js/editor.js shows, embedded as JSON (with < escaped so the block cannot close early).
 const scriptStrings = JSON.stringify({ ...t.demo, ...t.ui }).replace(/</g, "\\u003c");
 ---
 <!doctype html>

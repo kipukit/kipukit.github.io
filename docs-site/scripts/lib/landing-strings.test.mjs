@@ -1,5 +1,3 @@
-// Every landing/i18n/<locale>.json must have the same keys as en.json, with
-// non-empty text, the same {placeholders}, and dialogue the sample script can quote.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";

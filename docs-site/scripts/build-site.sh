@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Assembles _site/: the landing page (build-landing.sh: the static files tracked
-# at the repository root and the page in every language) plus one documentation
-# build per engine version.
+# Assembles _site/: the landing files tracked at the repository root plus one
+# documentation build per engine version.
 #
 # Environment:
 #   ENGINE   path to a git checkout of kipukit/kipukit with its tags (required)

@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Puts the landing page into a site folder: the static files tracked at the
-# repository root (css/, js/, assets/, brand/, art/) copied as they are, plus the
-# pages docs-site/landing.config.mjs renders, one per language (/ and /<locale>/).
-# Needs no engine checkout, so it also serves to preview the landing alone.
-#
-# Usage: build-landing.sh [OUT]   (default: <repo>/_site; existing files are kept)
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

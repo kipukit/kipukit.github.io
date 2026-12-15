@@ -1,4 +1,3 @@
-// The landing copy: one JSON file per language in landing/i18n/.
 const files = import.meta.glob("../i18n/*.json", { eager: true, import: "default" });
 
 export const strings = Object.fromEntries(
