@@ -75,7 +75,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
         <div class="span-7 kk-hero__text">
           <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Free and open source for Godot 4, pre-1.0</p>
           <h1 id="hero-h">Monster-taming RPG framework for Godot</h1>
-          <p class="hero__lead">Kipukit brings the overworld, battles, catching and saves of a monster-taming RPG into the Godot editor. You make your game as a pack and keep every file in git.</p>
+          <p class="hero__lead">Kipukit brings the overworld, battles, catching and saves of a monster-taming RPG into the Godot editor. Maps, events and game data are all edited there, and your game is a pack you keep in git.</p>
           <div class="btn-row"><a class="btn btn--primary" href="https://github.com/kipukit">Follow on GitHub<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#editor">Try the editor</a></div>
         </div>
         <div class="span-4 start-9 kk-hero__logo"><img src="brand/kipukit_logo_animated.svg" alt="" width="256" height="256"></div>
@@ -167,6 +167,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
         <div class="span-6 start-7 stack-4">
           <p class="t-lead">Your game lives in its own folder and adds or replaces engine content by id. Add-ons from other people are packs too: tick one and its monsters join your database.</p>
           <p>Engine updates replace the engine's own folders and leave your packs and saves alone.</p>
+          <p>Species, moves, items and the type chart have their own Database tab in the editor. Pick an entry and change it in a form, and the tab flags broken data, like a species with no type.</p>
         </div>
       </div>
       <div class="gd kk-pd" data-kk-packs role="group" aria-label="A working copy of the Packs panel next to the Database screen">
@@ -212,6 +213,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
             <thead><tr><th scope="col"></th><th scope="col">Essentials on RPG Maker XP</th><th scope="col">Kipukit</th></tr></thead>
             <tbody>
               <tr><th scope="row">Tile layers a map</th><td>3</td><td class="is-us">As many as you add, each at its own height</td></tr>
+              <tr><th scope="row">Game data</th><td>PBS .txt files edited by hand. Some have editors in the Debug menu of the running game</td><td class="is-us">A Database tab in the Godot editor, with a form for each entry and checks for broken data</td></tr>
               <tr><th scope="row">Maps and events</th><td>Binary .rxdata files</td><td class="is-us">Text files: .tscn, .tres, .gd</td></tr>
               <tr><th scope="row">Add-ons</th><td>Plugins that patch the Ruby scripts and can clash</td><td class="is-us">Packs you switch on, and commands it finds by itself</td></tr>
               <tr><th scope="row">Engine</th><td>RPG Maker XP, paid and closed source</td><td class="is-us">Godot 4, free and open source</td></tr>
