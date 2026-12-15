@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Assembles _site/: the landing files tracked at the repository root plus one
-# documentation build per engine version.
+# Assembles _site/: the landing page (build-landing.sh: the static files tracked
+# at the repository root and the page in every language) plus one documentation
+# build per engine version.
 #
 # Environment:
 #   ENGINE   path to a git checkout of kipukit/kipukit with its tags (required)
@@ -37,16 +38,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT/docs"
 touch "$OUT/.nojekyll"
 
-landing=0
-while IFS= read -r -d '' file; do
-  case "$file" in
-    docs-site/* | .github/* | README.md | .* | */.*) continue ;;
-  esac
-  mkdir -p "$OUT/$(dirname "$file")"
-  cp "$repo/$file" "$OUT/$file"
-  landing=$((landing + 1))
-done < <(git -C "$repo" ls-files -z)
-echo "landing: copied $landing files"
+"$here/build-landing.sh" "$OUT"
 
 build_version() {
   local label="$1" ref="$2" display_ref="$3"

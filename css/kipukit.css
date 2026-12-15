@@ -23,6 +23,12 @@
   --gd-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
+/* the language link in the bar: the language's name, or its code where the centred words leave no room for it */
+.kk-lang__code { display: none; }
+@media (min-width: 1024px) and (max-width: 1099px) {
+  .kk-lang__name { display: none; }
+  .kk-lang__code { display: inline; }
+}
 .nav .nav__logo img { display: block; height: 40px; width: auto; margin-left: -3px; }
 .footer .nav__logo img { display: block; height: 48px; width: auto; }
 
@@ -146,6 +152,8 @@
 
 .kk-stack { display: grid; gap: 24px; align-content: start; }
 
+/* "Essentials" is a name: it wraps whole, never with a hyphen (Spanish breaks the heading there at 360) */
+#compare-h { hyphens: manual; -webkit-hyphens: manual; }
 .kk-vs { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 24px; }
 .kk-vs th, .kk-vs td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; font-weight: 400; }
 .kk-vs thead th { color: var(--muted); font-size: 14px; }
