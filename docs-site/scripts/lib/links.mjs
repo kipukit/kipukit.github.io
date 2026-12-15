@@ -2,6 +2,7 @@ import path from "node:path";
 
 const GITHUB = "https://github.com/kipukit/kipukit";
 const IMAGE_FOLDERS = ["guides", "contributing"];
+const BLOCK_START = /^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|\||\[[^\]]+\]:)/;
 
 /**
  * Rewrites the links of an engine Markdown file so they work on the site.
@@ -67,32 +68,50 @@ export function makeLinkRewriter(context) {
     return /^[\w./-]+$/.test(trimmed) && /[./]/.test(trimmed) ? `\`${trimmed}\`` : trimmed;
   }
 
-  return function rewrite(markdown, fromFile) {
-    let fenced = false;
-    return markdown
-      .split("\n")
-      .map((line) => {
-        if (/^\s*(```|~~~)/.test(line)) {
-          fenced = !fenced;
-          return line;
+  function rewriteBlock(block, fromFile) {
+    return block
+      .replace(/(`+[^`]*`+)|(!?)\[((?:[^\[\]`]|`[^`]*`)*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/g, (whole, code, bang, text, target, title) => {
+        if (code) {
+          return whole;
         }
-        if (fenced) {
-          return line;
+        const rewritten = rewriteTarget(target, fromFile);
+        if (rewritten === null) {
+          return bang ? whole : plainText(text);
         }
-        return line
-          .replace(/(`+[^`]*`+)|(!?)\[((?:[^\[\]`]|`[^`]*`)*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/g, (whole, code, bang, text, target, title) => {
-            if (code) {
-              return whole;
-            }
-            const rewritten = rewriteTarget(target, fromFile);
-            if (rewritten === null) {
-              return bang ? whole : plainText(text);
-            }
-            return `${bang}[${text}](${rewritten}${title})`;
-          })
-          .replace(/^(\s{0,3}\[[^\]]+\]:\s+)(\S+)/, (_, open, target) => `${open}${rewriteTarget(target, fromFile) ?? target}`);
+        return `${bang}[${text}](${rewritten}${title})`;
       })
-      .join("\n");
+      .replace(/^([ \t]{0,3}\[[^\]\n]+\]:[ \t]+)(\S+)/gm, (_, open, target) => `${open}${rewriteTarget(target, fromFile) ?? target}`);
+  }
+
+  return function rewrite(markdown, fromFile) {
+    const out = [];
+    let block = [];
+    let fenced = false;
+    const flush = () => {
+      if (block.length > 0) {
+        out.push(rewriteBlock(block.join("\n"), fromFile));
+        block = [];
+      }
+    };
+    for (const line of markdown.split("\n")) {
+      if (/^\s*(```|~~~)/.test(line)) {
+        flush();
+        fenced = !fenced;
+        out.push(line);
+      } else if (fenced) {
+        out.push(line);
+      } else if (line.trim() === "") {
+        flush();
+        out.push(line);
+      } else {
+        if (BLOCK_START.test(line)) {
+          flush();
+        }
+        block.push(line);
+      }
+    }
+    flush();
+    return out.join("\n");
   };
 }
 
