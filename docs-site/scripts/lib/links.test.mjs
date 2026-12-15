@@ -55,6 +55,35 @@ test("leaves code untouched and warns on missing targets", () => {
   assert.equal(warnings.length, 1);
 });
 
+test("rewrites links whose text spans several lines of a paragraph", () => {
+  const { rewrite } = setup(false);
+  assert.equal(
+    rewrite("see the [overworld\nguide](overworld.md)), and more", "docs/guides/event_system.md"),
+    "see the [overworld\nguide](/docs/dev/guides/overworld/)), and more",
+  );
+  assert.equal(
+    rewrite("- see [the\n  guide](overworld.md#map-identity) and ![a\nshot](images/a.png)", "docs/guides/x.md"),
+    "- see [the\n  guide](/docs/dev/guides/overworld/#map-identity) and ![a\nshot](/docs/dev/images/guides/a.png)",
+  );
+  assert.equal(rewrite("[a\n\nb](overworld.md)", "docs/guides/x.md"), "[a\n\nb](overworld.md)");
+});
+
+test("leaves split links inside code untouched", () => {
+  const { rewrite } = setup();
+  const fenced = "```\nthe [overworld\nguide](overworld.md)\n```";
+  assert.equal(rewrite(fenced, "docs/guides/x.md"), fenced);
+  assert.equal(rewrite("`[overworld\nguide](overworld.md)`", "docs/guides/x.md"), "`[overworld\nguide](overworld.md)`");
+  assert.equal(rewrite("`code\nspan` [a](overworld.md)", "docs/guides/x.md"), "`code\nspan` [a](/docs/dev/guides/overworld/)");
+});
+
+test("keeps reference definitions working next to paragraph text", () => {
+  const { rewrite } = setup();
+  assert.equal(
+    rewrite("See [the\nguide][g].\n[g]: overworld.md#top\n[h]: ../../engine/core", "docs/guides/x.md"),
+    "See [the\nguide][g].\n[g]: /docs/dev/guides/overworld/#top\n[h]: https://github.com/kipukit/kipukit/tree/main/engine/core",
+  );
+});
+
 test("reads the reading order, the title and drops the heading", () => {
   assert.deepEqual(readerOrder("1. [A](a.md): x\n2. [B](./b.md#h): y\n- [C](c.md)"), ["a.md", "b.md"]);
   assert.equal(titleOf("```\n# no\n```\n# Real `title`\ntext"), "Real `title`");
