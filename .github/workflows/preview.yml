@@ -1,0 +1,88 @@
+name: Preview
+
+on:
+  workflow_run:
+    workflows: [Pages]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: preview-${{ github.event.workflow_run.head_sha }}
+
+jobs:
+  deploy:
+    name: Deploy preview
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: ${{ vars.PREVIEW_PROJECT || 'kipukit-previews' }}
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Check the preview setup
+        id: setup
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Previews are off: set the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets (see README.md)."
+          fi
+
+      - name: Download the built site
+        if: steps.setup.outputs.ready == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: preview
+          path: preview
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Find the pull request
+        id: pr
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          number="$(head -c 16 preview/number | tr -d '[:space:]')"
+          if ! [[ "$number" =~ ^[0-9]+$ ]]; then
+            echo "::error::The artifact holds no pull request number."
+            exit 1
+          fi
+          head="$(gh api "repos/$REPO/pulls/$number" --jq .head.sha)"
+          if [ "$head" != "$HEAD_SHA" ]; then
+            echo "::notice::Pull request #$number has moved on from $HEAD_SHA; the newer run deploys its own preview."
+            exit 0
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to Cloudflare Pages
+        id: deploy
+        if: steps.pr.outputs.number != ''
+        env:
+          NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          rm -rf preview/site/_worker.js preview/site/_routes.json preview/site/functions
+          mkdir -p "$RUNNER_TEMP/deploy"
+          cd "$RUNNER_TEMP/deploy"
+          npx --yes wrangler@4.169.1 pages deploy "$GITHUB_WORKSPACE/preview/site" --project-name "$PROJECT" --branch "pr-$NUMBER" --commit-hash "$HEAD_SHA" --commit-dirty=true
+          echo "url=https://pr-$NUMBER.$PROJECT.pages.dev/" >> "$GITHUB_OUTPUT"
+
+      - name: Comment on the pull request
+        if: steps.deploy.outputs.url != ''
+        env:
+          NUMBER: ${{ steps.pr.outputs.number }}
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          marker="<!-- kipukit-preview -->"
+          body="$(printf '%s\n**Preview:** %s\n\nBuilt from %s. Open it on a phone to check the pages before merging; it updates with every push.' "$marker" "$URL" "$HEAD_SHA")"
+          existing="$(gh api "repos/$REPO/issues/$NUMBER/comments" --paginate --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)"
+          if [ -n "$existing" ]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$existing" -f body="$body" > /dev/null
+          else
+            gh api --method POST "repos/$REPO/issues/$NUMBER/comments" -f body="$body" > /dev/null
+          fi

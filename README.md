@@ -27,7 +27,9 @@ Then open <http://localhost:8000/>, <http://localhost:8000/es/> and <http://loca
 
 Every word on the page comes from one JSON file per language in `docs-site/landing/i18n/` (`en.json`, `es.json`, `ca.json`): the title, description and social tags, the copy, the table, the aria labels, and the strings the working panels show (the demo button, the dialogue in the sample event script). The page embeds the panel strings as JSON and `js/editor.js` reads them from there. Code, KipuScript commands, flag names and GDScript stay in English in every language, and so do the labels that name editor UI (Map, Layers, Database, Species...) because the Kipukit editor plugins are English only; they are still in the files so they can follow when the plugins are translated.
 
-To add a language, copy `en.json` to `<locale>.json` (for example `fr.json`) and translate it: the config reads the folder, so the page appears at `/<locale>/` with its `lang`, `hreflang` alternates and a link in the language switcher, which lists every other language. `npm test` checks that all the files have the same keys in the same order, the `{placeholders}` of `en.json`, and no empty strings. The documentation stays English; the Docs links point to the same `/docs/` from every language.
+To add a language, copy `en.json` to `<locale>.json` (for example `fr.json`) and translate it: the config reads the folder, so the page appears at `/<locale>/` with its `lang`, `hreflang` alternates and a link in the language switcher, which lists every other language. `npm test` checks that all the files have the same keys in the same order, the `{placeholders}` of `en.json`, and no empty strings. The Docs links point to the same `/docs/` from every language, which opens the guides in the browser's language when they are translated.
+
+`docs-site/landing/lib/maintained.mjs` lists the languages the maintainer keeps up to date (`en`, `es`, `ca`). Any other language shows `footer.community` at the bottom of the page: a note that it is a community translation, linking to [Translating](#translating).
 
 ### Files
 
@@ -55,6 +57,19 @@ To add a language, copy `en.json` to `<locale>.json` (for example `fr.json`) and
 - The class reference runs `godot --headless --doctool ... --gdscript-docs res://engine`, converts the XML (including Godot's BBCode) to one page per `class_name` class under `/docs/<version>/reference/<classname>/` and builds an index grouped by folder. Private members (leading `_`) are skipped; `@tutorial` links point to the guide pages.
 
 The site expects the engine layout `docs/guides` (with a `README.md` index), `docs/contributing` and sources under `engine/`.
+
+### Translated guides
+
+The engine keeps one folder per language next to the English guides: `docs/<lang>/guides/*.md` with the English file names, and `docs/<lang>/glossary.md`, whose front matter gives the language's name (`language`) and the out-of-date note (`outdated_note`). `sync-engine.mjs` finds every `docs/<lang>/` that has a `guides/` folder and turns on [Starlight's i18n](https://starlight.astro.build/guides/i18n/) for that version, with English as the root locale:
+
+| Path | Contents |
+| --- | --- |
+| `/docs/<version>/guides/<name>/` | English |
+| `/docs/<version>/<lang>/guides/<name>/` | the translation, or the English page with Starlight's "not available in your language" notice when the page is not translated yet |
+| `/docs/<version>/<lang>/contributing/`, `/docs/<version>/<lang>/reference/` | the English pages (only the guides are translated) |
+| `/docs/<version>/<lang>/` | the home page, with the translated index's title and description |
+
+The language menu in the header lists English and every language of the version. Links in a translated page stay in its language, images in `docs/<lang>/guides/images/` go to `/docs/<version>/images/<lang>/guides/`, and paths into the English guides keep working. A translation whose `source_hash` front matter is not the git hash of the English file (`git hash-object docs/guides/<name>.md`) starts with a caution aside holding the `outdated_note`, linked to the English page; `sync-engine.mjs` lists those pages. An engine ref without language folders (older tags) builds as before, in English only. The `/docs/` redirect opens `/docs/latest/<lang>/` when the browser prefers a language that the latest version has.
 
 ### Diagrams
 
@@ -87,13 +102,35 @@ python3 -m http.server -d _site 8000
 
 To work on a single version: `node docs-site/scripts/sync-engine.mjs --engine <path> --version dev --ref main`, then `cd docs-site && DOCS_VERSION=dev npx astro dev` (served under `/docs/dev/`). `npm test` runs the unit tests of the generator.
 
+## Translating
+
+Anyone can translate Kipukit into their language, in two separate places:
+
+- **The guides** live in the engine repository. Its page [Translating the guides](https://kipukit.github.io/docs/dev/contributing/translating/) (`docs/contributing/translating.md`) explains how to start a language, what stays in English, the glossary and how to keep a page up to date. Once merged there, the guides appear on this site with the next build.
+- **The landing page** lives here, in one file per language: `docs-site/landing/i18n/<lang>.json` (see [Languages](#languages)). Copy `en.json`, translate the strings, keep the keys and the `{placeholders}`, run `npm test` in `docs-site/`, and open the pull request with the translation template by adding `?template=translation.md` to the address of the page that opens it. A new language shows the community translation note until it is added to `maintained.mjs`.
+
+A landing translation changes only its own file. The **Translations** workflow checks the file against `en.json` and reports whether the pull request touches anything else: "Translation only" as a notice, or a warning with the list of other files. The report never fails the check; it tells the reviewer at a glance what kind of change it is.
+
 ## Deployment
 
-`.github/workflows/pages.yml` builds on pull requests, pushes to `main`, manual runs and `repository_dispatch` events of type `engine-updated`, and deploys to GitHub Pages from `main` only. Two one-time setup steps are needed before it can work:
+`.github/workflows/pages.yml` builds on pull requests, pushes to `main`, manual runs and `repository_dispatch` events of type `engine-updated`, and deploys to GitHub Pages from `main` only. Pull requests from forks get no secrets, so they cannot read the engine: for them it builds the landing page only. Two one-time setup steps are needed before it can work:
 
 1. Give the workflow access to the private engine: create an SSH key pair, add the public key as a read-only deploy key of `kipukit/kipukit`, and store the private key in this repository as the Actions secret `ENGINE_DEPLOY_KEY`.
 2. Switch Pages to the workflow: in Settings, Pages, set Source to "GitHub Actions" (it is "Deploy from a branch" today).
 
 The engine's `notify_website.yml` workflow sends `repository_dispatch` with event type `engine-updated` to this repository when `main` changes classes or docs and on every release tag, so the docs rebuild on their own. It authenticates with the engine secret `WEBSITE_DISPATCH_TOKEN`, a fine-grained token owned by the `kipukit` organization with Contents read and write on this repository.
+
+### Pull request previews
+
+Every pull request build uploads the site as the `preview` artifact. `.github/workflows/preview.yml` runs after it, in this repository's context, and publishes that artifact to [Cloudflare Pages](https://pages.cloudflare.com/) (free plan) at `https://pr-<number>.kipukit-previews.pages.dev/`, then comments the address on the pull request and updates the comment on every push. Each pull request gets its own address at the root of a domain, so the site's absolute paths work as on kipukit.github.io, and it opens on a phone.
+
+It is safe for pull requests from forks: the fork's build has no secrets, and the preview workflow never runs the fork's code. It only uploads the built files (after removing `_worker.js`, the one file that Cloudflare would run), and deploys only when the artifact's pull request still points at the commit that was built.
+
+Previews stay off until this one-time setup is done:
+
+1. Create a free Cloudflare account and a Pages project named `kipukit-previews` with direct upload (Workers and Pages, Create, Pages, "Upload assets"; or `npx wrangler pages project create kipukit-previews --production-branch main`). Another name works if you set it in the Actions variable `PREVIEW_PROJECT`.
+2. Create an API token with the permission "Account, Cloudflare Pages, Edit" and store it in this repository as the Actions secret `CLOUDFLARE_API_TOKEN`; store the account id (shown on the dashboard) as `CLOUDFLARE_ACCOUNT_ID`.
+
+Until then the workflow notes that previews are off and succeeds. A preview can also be opened by hand: download the `preview` artifact from the run, unzip it and serve `site/` with `python3 -m http.server -d site 8000`.
 
 Kipukit is not affiliated with or endorsed by the Godot Foundation.

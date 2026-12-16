@@ -22,11 +22,14 @@ jobs:
   build:
     name: Build site
     runs-on: ubuntu-latest
+    env:
+      HAS_ENGINE_KEY: ${{ secrets.ENGINE_DEPLOY_KEY != '' }}
     steps:
       - name: Checkout website
         uses: actions/checkout@v4
 
       - name: Checkout engine
+        if: env.HAS_ENGINE_KEY == 'true'
         uses: actions/checkout@v4
         with:
           repository: kipukit/kipukit
@@ -36,6 +39,7 @@ jobs:
           fetch-tags: true
 
       - name: Install Godot ${{ env.GODOT_VERSION }} (headless)
+        if: env.HAS_ENGINE_KEY == 'true'
         run: |
           set -euo pipefail
           mkdir -p "$HOME/godot"
@@ -62,6 +66,7 @@ jobs:
         working-directory: docs-site
 
       - name: Build site
+        if: env.HAS_ENGINE_KEY == 'true'
         run: GODOT="$HOME/godot/godot" docs-site/scripts/build-site.sh
         env:
           ENGINE: ${{ github.workspace }}/engine
@@ -69,12 +74,38 @@ jobs:
           ENGINE_PUBLIC: "false"
 
       - name: Check links
+        if: env.HAS_ENGINE_KEY == 'true'
         run: node docs-site/scripts/check-links.mjs _site
 
+      - name: Build the landing only (no access to the engine)
+        if: env.HAS_ENGINE_KEY != 'true'
+        run: |
+          echo "::notice::No engine deploy key (a pull request from a fork): building the landing page only, without /docs/."
+          docs-site/scripts/build-landing.sh _site
+
       - name: Upload site
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+      - name: Prepare preview
+        if: github.event_name == 'pull_request'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir preview
+          mv _site preview/site
+          echo "$PR_NUMBER" > preview/number
+
+      - name: Upload preview
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: preview
+          include-hidden-files: true
+          retention-days: 7
 
   deploy:
     name: Deploy

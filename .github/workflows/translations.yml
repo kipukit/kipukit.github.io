@@ -1,0 +1,33 @@
+name: Translations
+
+on:
+  pull_request:
+    paths:
+      - "docs-site/landing/i18n/**"
+
+permissions:
+  contents: read
+
+jobs:
+  landing:
+    name: Landing translations
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout website
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Guard - language files match en.json
+        run: node --test docs-site/scripts/lib/landing-strings.test.mjs
+
+      - name: Report - whether the pull request only touches language files
+        if: always()
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node docs-site/scripts/translation-scope.mjs "origin/$BASE_REF"
