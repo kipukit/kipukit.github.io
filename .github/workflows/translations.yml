@@ -41,7 +41,11 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node docs-site/scripts/pull-translations.mjs "$RUNNER_TEMP/pull"
 
+      - name: Guard - only language files in the language folders
+        run: node docs-site/scripts/check-language-files.mjs "$RUNNER_TEMP/pull/changed.json"
+
       - name: Guard - language files match en.json
+        if: always()
         env:
           LANDING_I18N_DIR: ${{ runner.temp }}/pull/i18n
           LANDING_WARNINGS: ${{ runner.temp }}/pull/warnings.txt

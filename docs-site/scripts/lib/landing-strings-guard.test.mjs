@@ -36,9 +36,17 @@ for (const [what, change] of [
   test(`rejects a landing string with ${what}`, () => {
     const result = check({ "fr.json": copy(change) });
     assert.notEqual(result.status, 0);
-    assert.match(result.stdout, /has < or >/);
+    assert.match(result.stdout, /has [<>], which its English text does not have/);
   });
 }
+
+test("allows < or > only where the English text has it", () => {
+  const withArrow = copy((d) => (d.ui.collision = "Collision -> on"));
+  assert.equal(check({ "en.json": withArrow, "fr.json": copy((d) => (d.ui.collision = "Collision -> activée")) }).status, 0);
+  const result = check({ "en.json": withArrow, "fr.json": copy((d) => (d.ui.collision = "Collision <- activée")) });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout, /ui\.collision has </);
+});
 
 test("a community language may miss keys, with a warning", () => {
   const result = check({ "fr.json": copy((d) => delete d.ui.fieldName) });

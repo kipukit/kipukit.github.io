@@ -47,7 +47,7 @@ test("a community language may miss keys (they show in English) but has no other
     assert.deepEqual(keys.filter((key) => !englishKeys.includes(key)), [], `${file} has keys that en.json does not have`);
     const missing = englishKeys.filter((key) => !keys.includes(key));
     if (missing.length) {
-      const names = missing.map((key) => (/^[\w.[\]]+$/.test(key) ? key : JSON.stringify(key).replaceAll("::", ": :")));
+      const names = missing.map((key) => (/^[\w.[\]]+$/.test(key) ? key : JSON.stringify(key).replace(/:(?=:)/g, ": ")));
       const warning = `::warning title=${file} is missing strings::${file} has no ${names.join(", ")}: the page shows them in English until they are translated.`;
       // The Translations workflow turns workflow commands off while this
       // test runs on a pull request's files, and prints this file after.
@@ -67,7 +67,9 @@ for (const file of files) {
       assert.ok(text.trim(), `${file}: ${key} is empty`);
       assert.deepEqual(placeholders(text), placeholders(expected.get(key)), `${file}: ${key} must keep the {placeholders} of en.json`);
       assert.ok(!text.includes("—"), `${file}: ${key} has an em dash`);
-      assert.ok(!/[<>]/.test(text), `${file}: ${key} has < or >; the page does not take HTML`);
+      for (const char of ["<", ">"]) {
+        assert.ok(!text.includes(char) || expected.get(key).includes(char), `${file}: ${key} has ${char}, which its English text does not have; the page does not take HTML`);
+      }
     }
     const merged = overEnglish(en, strings);
     for (const key of ["sayLuck", "sayTakeMap", "sayTakeMapOld", "sayTakeMapNew"]) {

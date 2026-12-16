@@ -52,4 +52,22 @@ test("a rename in the API's list of files counts both paths", () => {
 test("prints any path safely in a workflow log", () => {
   assert.equal(shown("css/kipukit.css"), "css/kipukit.css");
   assert.equal(shown("a\n::notice title=Translation only::x"), '"a\\n: :notice title=Translation only: :x"');
+  assert.equal(shown("e:::f"), '"e: : :f"');
+});
+
+test("a language folder takes only its own type of file", async () => {
+  const { languageAreaProblems } = await import("./translation-scope.mjs");
+  assert.deepEqual(languageAreaProblems(["docs-site/landing/i18n/fr.json", "docs-site/landing/i18n/pt_br.json", "docs/es/guides/a.md", "docs/es/guides/images/diagrams/0a1b.dark.png", "css/kipukit.css"]), []);
+  for (const file of [
+    "docs-site/landing/i18n/fr.js",
+    "docs-site/landing/i18n/fr.json.html",
+    "docs-site/landing/i18n/fr/index.json",
+    "docs-site/landing/i18n/pt-BR.json",
+    "docs-site/landing/i18n/.fr.json",
+    "docs/es/guides/a.mdx",
+    "docs/es/guides/images/evil.svg",
+    "docs-site/src/content/docs/es/guides/a.mdx",
+  ]) {
+    assert.equal(languageAreaProblems([file]).length, 1, file);
+  }
 });
