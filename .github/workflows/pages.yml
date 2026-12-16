@@ -77,11 +77,17 @@ jobs:
         if: env.HAS_ENGINE_KEY == 'true'
         run: node docs-site/scripts/check-links.mjs _site
 
-      - name: Build the landing only (no access to the engine)
-        if: env.HAS_ENGINE_KEY != 'true'
+      - name: Build the landing only (pull request without access to the engine)
+        if: env.HAS_ENGINE_KEY != 'true' && github.event_name == 'pull_request'
         run: |
           echo "::notice::No engine deploy key (a pull request from a fork): building the landing page only, without /docs/."
           docs-site/scripts/build-landing.sh _site
+
+      - name: Stop when the engine key is missing outside a pull request
+        if: env.HAS_ENGINE_KEY != 'true' && github.event_name != 'pull_request'
+        run: |
+          echo "::error::The secret ENGINE_DEPLOY_KEY is missing or empty. Without it the site would deploy without /docs/, so nothing is built or deployed. Add the deploy key again (README, Deployment)."
+          exit 1
 
       - name: Upload site
         if: github.event_name != 'pull_request'

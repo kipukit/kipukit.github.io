@@ -1,33 +1,61 @@
 name: Translations
 
+# Runs the base branch's checks on the language files of a pull request.
+# pull_request_target runs this file and the scripts as they are on the base
+# branch, so a pull request cannot change them to report "Translation only".
+# The pull request's code is never checked out or run: its changed paths and
+# its language files are read through the API as data.
 on:
-  pull_request:
+  pull_request_target:
     paths:
       - "docs-site/landing/i18n/**"
 
 permissions:
   contents: read
+  pull-requests: read
+
+concurrency:
+  group: translations-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   landing:
     name: Landing translations
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout website
+      - name: Checkout the base branch
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
+      - name: Read the pull request's files (as data)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node docs-site/scripts/pull-translations.mjs "$RUNNER_TEMP/pull"
+
       - name: Guard - language files match en.json
-        run: node --test docs-site/scripts/lib/landing-strings.test.mjs
+        env:
+          LANDING_I18N_DIR: ${{ runner.temp }}/pull/i18n
+          LANDING_WARNINGS: ${{ runner.temp }}/pull/warnings.txt
+        run: |
+          # The test prints text from the pull request: workflow commands stay
+          # off while it runs, so that text cannot add notices or warnings.
+          token="$(openssl rand -hex 16)"
+          echo "::stop-commands::$token"
+          status=0
+          node --test docs-site/scripts/lib/landing-strings.test.mjs || status=$?
+          echo "::$token::"
+          if [ -f "$LANDING_WARNINGS" ]; then cat "$LANDING_WARNINGS"; fi
+          exit "$status"
 
       - name: Report - whether the pull request only touches language files
         if: always()
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: node docs-site/scripts/translation-scope.mjs "origin/$BASE_REF"
+        run: node docs-site/scripts/translation-scope.mjs --files "$RUNNER_TEMP/pull/changed.json"

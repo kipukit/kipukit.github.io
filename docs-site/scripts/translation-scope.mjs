@@ -1,18 +1,24 @@
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import { translationScope } from "./lib/translation-scope.mjs";
+import { changedSince, shown, translationScope } from "./lib/translation-scope.mjs";
 
-const base = process.argv[2];
-if (!base) {
-  throw new Error("Usage: translation-scope.mjs <base ref>");
+// Reports whether a pull request changes only landing language files.
+//   translation-scope.mjs <base ref>          compares the checkout with a git ref
+//   translation-scope.mjs --files <list.json> reads the paths that pull-translations.mjs wrote
+const [first, second] = process.argv.slice(2);
+if (!first || (first === "--files" && !second)) {
+  throw new Error("Usage: translation-scope.mjs <base ref> | --files <changed.json>");
 }
 
 let changed;
-try {
-  changed = execFileSync("git", ["diff", "--name-only", `${base}...HEAD`], { encoding: "utf8" }).split("\n").filter(Boolean);
-} catch (error) {
-  console.log(`::notice::cannot compare with ${base}: ${String(error.stderr ?? error.message).trim()}`);
-  process.exit(0);
+if (first === "--files") {
+  changed = JSON.parse(fs.readFileSync(second, "utf8"));
+} else {
+  try {
+    changed = changedSince(first);
+  } catch (error) {
+    console.log(`::notice::cannot compare with ${first}: ${String(error.stderr ?? error.message).trim()}`);
+    process.exit(0);
+  }
 }
 
 const scope = translationScope(changed);
@@ -27,8 +33,8 @@ if (scope.kind === "none") {
   console.log(`::warning title=Not translation only::${scope.message}`);
   lines.push(`**${scope.message}**`, "");
   for (const file of scope.others) {
-    console.log(`  outside: ${file}`);
-    lines.push(`- \`${file}\``);
+    console.log(`  outside: ${shown(file)}`);
+    lines.push(`- \`${shown(file).replaceAll("`", "'")}\``);
   }
 }
 if (process.env.GITHUB_STEP_SUMMARY) {
