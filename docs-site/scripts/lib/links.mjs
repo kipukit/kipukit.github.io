@@ -1,4 +1,5 @@
 import path from "node:path";
+import { translatedGuide } from "./languages.mjs";
 
 const GITHUB = "https://github.com/kipukit/kipukit";
 const IMAGE_FOLDERS = ["guides", "contributing"];
@@ -21,7 +22,8 @@ export function makeLinkRewriter(context) {
   const { base, ref, isDirectory, exists, classByPath, classUrl, warnings, enginePublic = false } = context;
 
   function pageUrl(repoPath) {
-    const match = repoPath.match(/^docs\/(guides|contributing)\/(.+)\.md$/);
+    const translated = translatedGuide(repoPath);
+    const match = (translated ? `docs/guides/${translated.rest}` : repoPath).match(/^docs\/(guides|contributing)\/(.+)\.md$/);
     if (!match) {
       return null;
     }
@@ -30,6 +32,8 @@ export function makeLinkRewriter(context) {
   }
 
   function rewriteTarget(target, fromFile) {
+    const language = translatedGuide(fromFile)?.language;
+    const localize = (url) => (language && url.startsWith(`${base}/`) ? `${base}/${language}${url.slice(base.length)}` : url);
     if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("#")) {
       return target;
     }
@@ -40,15 +44,19 @@ export function makeLinkRewriter(context) {
 
     const page = pageUrl(repoPath);
     if (page) {
-      return page + hash;
+      return localize(page) + hash;
     }
     const image = repoPath.match(/^docs\/(guides|contributing)\/images\/(.+)$/);
     if (image && IMAGE_FOLDERS.includes(image[1])) {
       return `${base}/images/${image[1]}/${image[2]}`;
     }
+    const translatedImage = translatedGuide(repoPath);
+    if (translatedImage?.rest.startsWith("images/")) {
+      return `${base}/images/${translatedImage.language}/guides/${translatedImage.rest.slice("images/".length)}`;
+    }
     const className = classByPath.get(repoPath);
     if (className) {
-      return classUrl(className);
+      return localize(classUrl(className));
     }
     if (!exists(repoPath)) {
       warnings.push(`${fromFile}: link target not found in the repository: ${target}`);
@@ -149,20 +157,24 @@ export function dropTitle(markdown) {
   return lines.join("\n").replace(/^\s+/, "");
 }
 
-export function splitFrontmatter(markdown) {
-  const match = markdown.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
-  if (!match) return { description: null, body: markdown };
-  const field = match[1].match(/^description:[ \t]*(.+?)[ \t]*$/m);
-  let description = null;
-  if (field) {
-    const raw = field[1];
-    try {
-      description = raw.startsWith('"') ? JSON.parse(raw) : raw.replace(/^'(.*)'$/, "$1");
-    } catch {
-      description = raw;
-    }
+const FRONTMATTER = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+
+export function frontmatterField(markdown, name) {
+  const block = markdown.match(FRONTMATTER);
+  const field = block?.[1].match(new RegExp(`^${name}:[ \\t]*(.+?)[ \\t]*$`, "m"));
+  if (!field) return null;
+  const raw = field[1];
+  try {
+    return (raw.startsWith('"') ? JSON.parse(raw) : raw.replace(/^'(.*)'$/, "$1")) || null;
+  } catch {
+    return raw;
   }
-  return { description: description || null, body: markdown.slice(match[0].length) };
+}
+
+export function splitFrontmatter(markdown) {
+  const match = markdown.match(FRONTMATTER);
+  if (!match) return { description: null, body: markdown };
+  return { description: frontmatterField(markdown, "description"), body: markdown.slice(match[0].length) };
 }
 
 export function firstParagraph(markdown, limit = 160) {

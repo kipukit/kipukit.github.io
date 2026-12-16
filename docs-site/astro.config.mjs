@@ -16,6 +16,14 @@ function readGenerated(name, fallback) {
   }
 }
 
+const languages = readGenerated("languages.json", []);
+const i18n = languages.length
+  ? {
+      defaultLocale: "root",
+      locales: { root: { label: "English", lang: "en" }, ...Object.fromEntries(languages.map(({ code, label, lang }) => [code, { label, lang }])) },
+    }
+  : {};
+
 export default defineConfig({
   site: "https://kipukit.github.io",
   base: `/docs/${version}`,
@@ -27,6 +35,7 @@ export default defineConfig({
       description: "Guides and class reference for Kipukit, a monster-taming RPG framework for Godot.",
       logo: { light: "./src/assets/logo-light.svg", dark: "./src/assets/logo-dark.svg", alt: "Kipukit", replacesTitle: true },
       favicon: "/favicon.ico",
+      ...i18n,
       social: [{ icon: "github", label: "GitHub", href: enginePublic ? "https://github.com/kipukit/kipukit" : "https://github.com/kipukit" }],
       customCss: ["./src/styles/theme.css"],
       expressiveCode: { shiki: { langs: [eventGrammar(readGenerated("event-keywords.json", null))] } },

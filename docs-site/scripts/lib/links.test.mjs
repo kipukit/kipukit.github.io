@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dropTitle, firstParagraph, makeLinkRewriter, readerOrder, splitFrontmatter, titleOf } from "./links.mjs";
+import { dropTitle, firstParagraph, frontmatterField, makeLinkRewriter, readerOrder, splitFrontmatter, titleOf } from "./links.mjs";
 
 function setup(enginePublic = true) {
   const warnings = [];
@@ -31,6 +31,22 @@ test("rewrites guide, class, repository and image links", () => {
       "[d](https://github.com/kipukit/kipukit/tree/main/engine/core) [e](https://github.com/kipukit/kipukit/blob/main/content/x.tres) [f](/docs/dev/images/guides/a.png) [g](https://x.y) [h](#local)",
     ].join("\n"),
   );
+});
+
+test("keeps the links of a translated guide in its language", () => {
+  const { rewrite, warnings } = setup();
+  const source = [
+    "[a](event_system.md#actores) [b](README.md) [c](../../../engine/core/game.gd) [d](../../contributing/conventions.md#names)",
+    "[e](images/diagrams/x.png) [f](../../guides/images/tab.png) [g](../../../content/x.tres) [h](#local) [i](https://x.y)",
+  ].join("\n");
+  assert.equal(
+    rewrite(source, "docs/pt_br/guides/credits.md"),
+    [
+      "[a](/docs/dev/pt_br/guides/event_system/#actores) [b](/docs/dev/pt_br/guides/) [c](/docs/dev/pt_br/reference/game/) [d](/docs/dev/pt_br/contributing/conventions/#names)",
+      "[e](/docs/dev/images/pt_br/guides/diagrams/x.png) [f](/docs/dev/images/guides/tab.png) [g](https://github.com/kipukit/kipukit/blob/main/content/x.tres) [h](#local) [i](https://x.y)",
+    ].join("\n"),
+  );
+  assert.deepEqual(warnings, []);
 });
 
 test("renders repository paths as plain code while the engine is private", () => {
@@ -98,6 +114,14 @@ test("splits the front matter and reads its description", () => {
   assert.equal(splitFrontmatter("---\ndescription: plain text\n---\nbody").description, "plain text");
   assert.deepEqual(splitFrontmatter("# T\n\n---\nnot front matter\n---\n"), { description: null, body: "# T\n\n---\nnot front matter\n---\n" });
   assert.equal(splitFrontmatter("---\ntitle: x\n---\nbody").description, null);
+});
+
+test("reads any front matter field", () => {
+  const page = '---\ndescription: "Una página."\nsource_hash: 92ec761d3184aee14d0ecc1b4fe0e1593432ad91\nlanguage: \'Español\'\n---\n# T';
+  assert.equal(frontmatterField(page, "source_hash"), "92ec761d3184aee14d0ecc1b4fe0e1593432ad91");
+  assert.equal(frontmatterField(page, "language"), "Español");
+  assert.equal(frontmatterField(page, "outdated_note"), null);
+  assert.equal(frontmatterField("# no front matter\nsource_hash: x", "source_hash"), null);
 });
 
 test("takes the first paragraph as a plain description", () => {

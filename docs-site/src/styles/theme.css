@@ -105,6 +105,24 @@ h4,
   }
 }
 
+@media (max-width: 72rem) {
+  .header:has(starlight-lang-select) .kipukit-back {
+    display: none;
+  }
+}
+
+@media (max-width: 64rem) {
+  .header:has(starlight-lang-select) .social-icons {
+    display: none;
+  }
+}
+
+@media (max-width: 56rem) {
+  .header:has(starlight-lang-select) .kipukit-version select {
+    max-width: 5.5rem;
+  }
+}
+
 .kipukit-footer {
   margin-top: 3rem;
   padding-top: 1.5rem;

@@ -1,12 +1,13 @@
 ---
 import Default from "@astrojs/starlight/components/Footer.astro";
+import { landingUrl } from "../lib/landing";
 const enginePublic = process.env.ENGINE_PUBLIC === "true";
 const repository = enginePublic ? "https://github.com/kipukit/kipukit" : "https://github.com/kipukit";
 ---
 
 <Default {...Astro.props}><slot /></Default>
 <div class="kipukit-footer">
-  <a href="/">Back to kipukit.github.io</a>
+  <a href={landingUrl(Astro.locals.starlightRoute.locale)}>Back to kipukit.github.io</a>
   <p>
     Kipukit is an independent project. It is not affiliated with or endorsed by the Godot Foundation. Godot is a trademark of its respective owners.
   </p>

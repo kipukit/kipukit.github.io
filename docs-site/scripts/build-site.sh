@@ -97,12 +97,29 @@ cat > "$OUT/docs/index.html" <<'HTML'
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="0; url=/docs/latest/">
 <link rel="canonical" href="https://kipukit.github.io/docs/latest/">
-<script>location.replace("/docs/latest/" + location.hash);</script>
+<script>
+const languages = LANGUAGES;
+let target = "/docs/latest/";
+for (const wanted of navigator.languages || [navigator.language]) {
+  const code = String(wanted).toLowerCase().replaceAll("-", "_");
+  const match = languages.find((language) => language === code) || languages.find((language) => language === code.split("_")[0]);
+  if (match) target += match + "/";
+  if (match || code.split("_")[0] === "en") break;
+}
+location.replace(target + location.hash);
+</script>
 </head>
 <body>
 <p><a href="/docs/latest/">Open the latest Kipukit documentation</a>.</p>
 </body>
 </html>
 HTML
+latest_languages="$(node -e '
+const fs = require("node:fs");
+const dir = process.argv[1];
+const codes = fs.readdirSync(dir).filter((name) => /^[a-z]{2,3}(_[a-z0-9]{2,8})?$/.test(name) && fs.existsSync(dir + "/" + name + "/guides/index.html"));
+console.log(JSON.stringify(codes));
+' "$OUT/docs/latest")"
+sed -i "s|LANGUAGES;|$latest_languages;|" "$OUT/docs/index.html"
 
 echo "built $OUT (latest = $latest_label)"

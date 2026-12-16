@@ -3,7 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { makeLinkRewriter, dropTitle, firstParagraph, readerOrder, splitFrontmatter, titleOf } from "./lib/links.mjs";
+import { blobHash, isLanguageCode, languageTag, outdatedAside } from "./lib/languages.mjs";
+import { makeLinkRewriter, dropTitle, firstParagraph, frontmatterField, readerOrder, splitFrontmatter, titleOf } from "./lib/links.mjs";
 import { wrapMermaidBlocks } from "./lib/mermaid.mjs";
 import { ReferenceBuilder, classSlug, readClass } from "./lib/reference.mjs";
 import { parseXml } from "./lib/xml.mjs";
@@ -128,37 +129,81 @@ function frontmatter(fields) {
   return lines.join("\n");
 }
 
-function syncSection(options, section, rewrite, pages, sectionTitle) {
-  const dir = path.join(options.engine, "docs", section);
-  if (!fs.existsSync(dir)) return 0;
+const DEFAULT_OUTDATED_NOTE = "This translation may be out of date: the English page has changed since it was translated. Read the English page.";
+
+function displayName(tag) {
+  try {
+    const name = new Intl.DisplayNames([tag], { type: "language" }).of(tag);
+    return name.charAt(0).toLocaleUpperCase(tag) + name.slice(1);
+  } catch {
+    return tag;
+  }
+}
+
+function readLanguages(engine) {
+  const docs = path.join(engine, "docs");
+  if (!fs.existsSync(docs)) return [];
+  return fs
+    .readdirSync(docs, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && isLanguageCode(entry.name) && fs.existsSync(path.join(docs, entry.name, "guides")))
+    .map((entry) => entry.name)
+    .sort()
+    .map((code) => {
+      const glossaryFile = path.join(docs, code, "glossary.md");
+      const glossary = fs.existsSync(glossaryFile) ? fs.readFileSync(glossaryFile, "utf8") : "";
+      return {
+        code,
+        lang: languageTag(code),
+        label: frontmatterField(glossary, "language") ?? displayName(languageTag(code)),
+        outdatedNote: frontmatterField(glossary, "outdated_note") ?? DEFAULT_OUTDATED_NOTE,
+      };
+    });
+}
+
+function syncSection(options, section, rewrite, pages, language = null) {
+  const sourcePath = language ? `docs/${language.code}/${section}` : `docs/${section}`;
+  const targetPath = language ? `${language.code}/${section}` : section;
+  const dir = path.join(options.engine, sourcePath);
+  if (!fs.existsSync(dir)) return { count: 0, outdated: [] };
   const readme = path.join(dir, "README.md");
   const order = fs.existsSync(readme) ? readerOrder(fs.readFileSync(readme, "utf8")) : [];
   const files = fs.readdirSync(dir).filter((name) => name.endsWith(".md")).sort();
+  const outdated = [];
   for (const file of files) {
-    const { description: declared, body: source } = splitFrontmatter(fs.readFileSync(path.join(dir, file), "utf8"));
+    const raw = fs.readFileSync(path.join(dir, file), "utf8");
+    const { description: declared, body: source } = splitFrontmatter(raw);
     const isIndex = file === "README.md";
+    const stem = isIndex ? "" : file.replace(/\.md$/, "");
     const position = order.indexOf(file);
-    const title = (titleOf(source) ?? file.replace(/\.md$/, "")).replaceAll("`", "");
-    const body = wrapMermaidBlocks(rewrite(dropTitle(source), `docs/${section}/${file}`));
-    const sidebar = isIndex ? { order: 0, label: "Overview" } : { order: position >= 0 ? position + 1 : 100 };
-    const target = path.join(siteRoot, "src/content/docs", section, isIndex ? "index.md" : file);
+    const title = (titleOf(source) ?? stem).replaceAll("`", "");
+    let body = wrapMermaidBlocks(rewrite(dropTitle(source), `${sourcePath}/${file}`));
     const description = declared ?? firstParagraph(body);
+    if (language) {
+      const english = path.join(options.engine, "docs", section, file);
+      if (fs.existsSync(english) && frontmatterField(raw, "source_hash") !== blobHash(fs.readFileSync(english))) {
+        body = outdatedAside(language.outdatedNote, `${options.base}/${section}/${stem ? `${stem}/` : ""}`) + body;
+        outdated.push(`${targetPath}/${file}`);
+      }
+    }
+    const sidebar = isIndex ? (language ? { order: 0 } : { order: 0, label: "Overview" }) : { order: position >= 0 ? position + 1 : 100 };
+    const target = path.join(siteRoot, "src/content/docs", targetPath, isIndex ? "index.md" : file);
     write(target, frontmatter({ title, ...(description ? { description } : {}), editUrl: false, sidebar }) + body);
-    pages.add(`${section}/${isIndex ? "" : file.replace(/\.md$/, "")}`);
+    pages.add(`${targetPath}/${stem}`);
   }
   const imageDir = path.join(dir, "images");
   if (fs.existsSync(imageDir)) {
-    fs.cpSync(imageDir, path.join(siteRoot, "public/images", section), {
+    fs.cpSync(imageDir, path.join(siteRoot, "public/images", targetPath), {
       recursive: true,
       filter: (source) => !source.endsWith(".import"),
     });
   }
-  return files.length;
+  return { count: files.length, outdated };
 }
 
 function main() {
   const options = parseArguments(process.argv.slice(2));
   const base = `/docs/${options.version}`;
+  options.base = base;
   const enginePublic = process.env.ENGINE_PUBLIC === "true";
   for (const generated of ["src/content/docs", "src/generated", "public/images"]) {
     fs.rmSync(path.join(siteRoot, generated), { recursive: true, force: true });
@@ -178,11 +223,13 @@ function main() {
   });
 
   const pages = new Set();
-  const guides = syncSection(options, "guides", rewrite, pages);
-  const contributing = syncSection(options, "contributing", rewrite, pages);
+  const guides = syncSection(options, "guides", rewrite, pages).count;
+  const contributing = syncSection(options, "contributing", rewrite, pages).count;
   if (guides === 0) {
     throw new Error(`No docs/guides in ${options.engine}`);
   }
+  const languages = readLanguages(options.engine);
+  const translated = languages.map((language) => ({ language, ...syncSection(options, "guides", rewrite, pages, language) }));
 
   let referenceCount = 0;
   let sidebar = [];
@@ -219,28 +266,43 @@ function main() {
   }
   write(path.join(siteRoot, "src/generated/reference-sidebar.json"), JSON.stringify(sidebar, null, 2));
   write(path.join(siteRoot, "src/generated/event-keywords.json"), JSON.stringify(keywords, null, 2));
+  write(path.join(siteRoot, "src/generated/languages.json"), JSON.stringify(languages.map(({ code, lang, label }) => ({ code, lang, label })), null, 2));
 
-  const actions = [{ text: "Read the guides", link: `${base}/guides/`, icon: "right-arrow", variant: "primary" }];
-  if (options.reference) actions.push({ text: "Class reference", link: `${base}/reference/`, variant: "minimal" });
-  if (contributing) actions.push({ text: "Contribute", link: `${base}/contributing/`, variant: "minimal" });
-  write(
-    path.join(siteRoot, "src/content/docs/index.md"),
-    [
-      "---",
-      'title: "Kipukit documentation"',
-      "template: splash",
-      "editUrl: false",
-      "hero:",
-      `  tagline: ${JSON.stringify(`Guides and class reference for the Kipukit framework (${options.version}).`)}`,
-      "  actions:",
-      ...actions.flatMap((action) => [`    - text: ${JSON.stringify(action.text)}`, `      link: ${JSON.stringify(action.link)}`, ...(action.icon ? [`      icon: ${action.icon}`] : []), `      variant: ${action.variant}`]),
-      "---",
-      "",
-    ].join("\n"),
-  );
+  const englishTagline = `Guides and class reference for the Kipukit framework (${options.version}).`;
+  writeSplash("", { title: "Kipukit documentation", tagline: englishTagline, guides: "Read the guides" });
+  for (const { language } of translated) {
+    const readmeFile = path.join(options.engine, "docs", language.code, "guides", "README.md");
+    const readme = fs.existsSync(readmeFile) ? fs.readFileSync(readmeFile, "utf8") : "";
+    const heading = titleOf(splitFrontmatter(readme).body)?.replaceAll("`", "") ?? "Read the guides";
+    writeSplash(`/${language.code}`, { title: "Kipukit", tagline: frontmatterField(readme, "description") ?? englishTagline, guides: heading });
+  }
+
+  function writeSplash(prefix, { title, tagline, guides: guidesText }) {
+    const actions = [{ text: guidesText, link: `${base}${prefix}/guides/`, icon: "right-arrow", variant: "primary" }];
+    if (options.reference) actions.push({ text: "Class reference", link: `${base}${prefix}/reference/`, variant: "minimal" });
+    if (contributing) actions.push({ text: "Contribute", link: `${base}${prefix}/contributing/`, variant: "minimal" });
+    write(
+      path.join(siteRoot, "src/content/docs", prefix, "index.md"),
+      [
+        "---",
+        `title: ${JSON.stringify(title)}`,
+        "template: splash",
+        "editUrl: false",
+        "hero:",
+        `  tagline: ${JSON.stringify(tagline)}`,
+        "  actions:",
+        ...actions.flatMap((action) => [`    - text: ${JSON.stringify(action.text)}`, `      link: ${JSON.stringify(action.link)}`, ...(action.icon ? [`      icon: ${action.icon}`] : []), `      variant: ${action.variant}`]),
+        "---",
+        "",
+      ].join("\n"),
+    );
+  }
 
   for (const warning of warnings) console.warn(`warning: ${warning}`);
-  console.log(`synced ${options.version}: ${guides} guide pages, ${contributing} contributing pages, ${referenceCount} classes, ${warnings.length} warnings`);
+  for (const { language, count, outdated } of translated) {
+    console.log(`guides in ${language.code} (${language.label}): ${count} of ${guides} pages translated, ${outdated.length} out of date${outdated.length ? ` (${outdated.join(", ")})` : ""}`);
+  }
+  console.log(`synced ${options.version}: ${guides} guide pages, ${contributing} contributing pages, ${referenceCount} classes, ${languages.length} translations, ${warnings.length} warnings`);
 }
 
 main();

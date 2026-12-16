@@ -1,11 +1,12 @@
 ---
 import Default from "@astrojs/starlight/components/ThemeSelect.astro";
+import { landingUrl } from "../lib/landing";
 
 const version = process.env.DOCS_VERSION || "dev";
 ---
 
 <div class="kipukit-header-tools">
-  <a class="kipukit-back" href="/">Back to kipukit.github.io</a>
+  <a class="kipukit-back" href={landingUrl(Astro.locals.starlightRoute.locale)}>Back to kipukit.github.io</a>
   <label class="kipukit-version">
     <span class="sr-only">Documentation version</span>
     <select class="kipukit-version-select" data-version={version}>
@@ -41,12 +42,19 @@ const version = process.env.DOCS_VERSION || "dev";
     select.addEventListener("change", async () => {
       const target = select.value;
       const rest = location.pathname.startsWith(root) ? location.pathname.slice(root.length) : "/";
-      const candidate = `/docs/${target}${rest}`;
+      const language = rest.match(/^\/([a-z]{2,3}(?:_[a-z0-9]{2,8})?)\//)?.[1];
+      const candidates = [`/docs/${target}${rest}`];
+      if (language) candidates.push(`/docs/${target}${rest.slice(language.length + 1)}`, `/docs/${target}/${language}/`);
       let destination = `/docs/${target}/`;
-      try {
-        const response = await fetch(candidate, { method: "HEAD" });
-        if (response.ok) destination = candidate + location.hash;
-      } catch {}
+      for (const candidate of candidates) {
+        try {
+          const response = await fetch(candidate, { method: "HEAD" });
+          if (response.ok) {
+            destination = candidate + location.hash;
+            break;
+          }
+        } catch {}
+      }
       location.assign(destination);
     });
   }
