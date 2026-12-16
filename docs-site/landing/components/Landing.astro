@@ -1,5 +1,6 @@
 ---
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
+import { languageTag } from "../../scripts/lib/language-code.mjs";
 import { defaultLocale, locales, maintained, strings } from "../lib/i18n.mjs";
 
 interface Props {
@@ -14,7 +15,7 @@ const docsLang = locale === "en" ? undefined : "en";
 const scriptStrings = JSON.stringify({ ...t.demo, ...t.ui }).replace(/</g, "\\u003c");
 ---
 <!doctype html>
-<html lang={locale} data-type="software" data-radius="sharp" data-ground="sand" data-buttons="pill" data-motion>
+<html lang={languageTag(locale)} data-type="software" data-radius="sharp" data-ground="sand" data-buttons="pill" data-motion>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -32,7 +33,7 @@ const scriptStrings = JSON.stringify({ ...t.demo, ...t.ui }).replace(/</g, "\\u0
 <link rel="icon" href="/brand/kipukit_logo.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0e2a30">
 <link rel="canonical" href={canonical}>
-{locales.map((l) => <link rel="alternate" hreflang={l} href={getAbsoluteLocaleUrl(l, "")}>)}
+{locales.map((l) => <link rel="alternate" hreflang={languageTag(l)} href={getAbsoluteLocaleUrl(l, "")}>)}
 <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl(defaultLocale, "")}>
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
@@ -83,7 +84,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
       <div class="kk-lang">
         <svg class="kk-lang__icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c-1.9 1.7-2.8 3.8-2.8 6.25S6.1 12.55 8 14.25M8 1.75c1.9 1.7 2.8 3.8 2.8 6.25S9.9 12.55 8 14.25"/></svg>
         <ul aria-label={t.nav.language}>
-          {others.map((l) => <li><a class="nav__link" href={getRelativeLocaleUrl(l, "")} hreflang={l} lang={l} aria-label={strings[l].locale.label}><span class="kk-lang__name">{strings[l].locale.label}</span><span class="kk-lang__code" aria-hidden="true">{l.toUpperCase()}</span></a></li>)}
+          {others.map((l) => <li><a class="nav__link" href={getRelativeLocaleUrl(l, "")} hreflang={languageTag(l)} lang={languageTag(l)} aria-label={strings[l].locale.label}><span class="kk-lang__name">{strings[l].locale.label}</span><span class="kk-lang__code" aria-hidden="true">{languageTag(l).toUpperCase()}</span></a></li>)}
         </ul>
       </div>
       <a class="btn btn--primary" href="https://github.com/kipukit">{t.nav.follow}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
