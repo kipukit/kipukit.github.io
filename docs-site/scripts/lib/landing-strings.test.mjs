@@ -12,6 +12,12 @@ import { isLanguageCode } from "./language-code.mjs";
 const dir = process.env.LANDING_I18N_DIR ? path.resolve(process.env.LANDING_I18N_DIR) : fileURLToPath(new URL("../../landing/i18n/", import.meta.url));
 const read = (name) => JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
 const en = read("en.json");
+// The English text that decides where < or > may appear is the en.json of
+// the checkout that runs this test: in the Translations workflow, main's, so
+// a pull request cannot allow them by editing its own en.json.
+// LANDING_TRUSTED_EN points elsewhere for the tests of this rule.
+const trustedFile = process.env.LANDING_TRUSTED_EN ?? fileURLToPath(new URL("../../landing/i18n/en.json", import.meta.url));
+const trustedEnglish = new Map(leaves(JSON.parse(fs.readFileSync(trustedFile, "utf8"))));
 const files = fs.readdirSync(dir).filter((name) => name.endsWith(".json"));
 
 function leaves(value, at = "") {
@@ -68,7 +74,7 @@ for (const file of files) {
       assert.deepEqual(placeholders(text), placeholders(expected.get(key)), `${file}: ${key} must keep the {placeholders} of en.json`);
       assert.ok(!text.includes("—"), `${file}: ${key} has an em dash`);
       for (const char of ["<", ">"]) {
-        assert.ok(!text.includes(char) || expected.get(key).includes(char), `${file}: ${key} has ${char}, which its English text does not have; the page does not take HTML`);
+        assert.ok(!text.includes(char) || (trustedEnglish.get(key) ?? "").includes(char), `${file}: ${key} has ${char}, which the same string of main's en.json does not have; the page does not take HTML`);
       }
     }
     const merged = overEnglish(en, strings);
