@@ -4,28 +4,40 @@ Kipukit website: a monster-taming RPG framework for Godot.
 
 The site is one GitHub Pages deployment with two parts:
 
-- the landing page at `/`: plain static files tracked at the repository root, copied as they are;
+- the landing page at `/` (English) and `/es/` (Spanish): one Astro page rendered once per language from `docs-site/landing/`, plus static files tracked at the repository root;
 - the documentation at `/docs/`: an [Astro Starlight](https://starlight.astro.build) project in `docs-site/`, generated from the engine repository ([kipukit/kipukit](https://github.com/kipukit/kipukit), private) and built once per version.
 
-Generated content is never committed. `docs-site/src/content/docs`, `docs-site/src/generated`, `docs-site/public/images`, `docs-site/dist` and `_site` are build outputs.
+Generated content is never committed. `docs-site/src/content/docs`, `docs-site/src/generated`, `docs-site/public/images`, `docs-site/dist`, `docs-site/dist-landing` and `_site` are build outputs.
 
 ## Landing page
 
-The landing page has no build step: `index.html`, its stylesheet in `css/`, its script in `js/`, the map tiles in `art/`, the brand files it uses in `brand/` (copied from [kipukit/brand](https://github.com/kipukit/brand)) and the design system files in `assets/`.
+The page is `docs-site/landing/components/Landing.astro`, built by its own Astro config (`docs-site/landing.config.mjs`, apart from Starlight) with Astro's i18n routing: English at `/`, every other language at `/<locale>/`. Its stylesheet, script, map tiles, brand files and design system files stay at the repository root and are copied as they are.
 
-To preview only the landing, serve the repository root over HTTP (the page loads ES modules, so opening the file directly does not work):
+To build and preview only the landing (no engine or Godot needed):
 
 ```sh
-python3 -m http.server 8000
+cd docs-site && npm ci && cd ..
+docs-site/scripts/build-landing.sh
+python3 -m http.server -d _site 8000
 ```
 
-Then open <http://localhost:8000/>.
+Then open <http://localhost:8000/> and <http://localhost:8000/es/>.
+
+### Languages
+
+Every word on the page comes from one JSON file per language in `docs-site/landing/i18n/` (`en.json`, `es.json`): the title, description and social tags, the copy, the table, the aria labels, and the strings the working panels show (the demo button, the dialogue in the sample event script). The page embeds the panel strings as JSON and `js/editor.js` reads them from there. Code, KipuScript commands, flag names and GDScript stay in English in every language, and so do the labels that name editor UI (Map, Layers, Database, Species...) because the Kipukit editor plugins are English only; they are still in the files so they can follow when the plugins are translated.
+
+To add a language, copy `en.json` to `<locale>.json` (for example `ca.json`) and translate it: the config reads the folder, so the page appears at `/<locale>/` with its `lang`, `hreflang` alternates and a link in the language switcher. `npm test` checks that every file has the same keys as `en.json`, the same `{placeholders}`, and no empty strings. The documentation stays English; the Docs links point to the same `/docs/` from every language.
 
 ### Files
 
 | Path | Contents |
 | --- | --- |
-| `index.html` | The page, with its copy and the Godot editor mock-ups |
+| `docs-site/landing/components/Landing.astro` | The page, with the Godot editor mock-ups |
+| `docs-site/landing/i18n/*.json` | The page's words, one file per language |
+| `docs-site/landing/pages/` | The routes: `/` and `/<locale>/` |
+| `docs-site/landing.config.mjs` | The landing's Astro config (base `/`, i18n, no HTML compression so the mock-ups keep their spaces) |
+| `docs-site/scripts/build-landing.sh` | Copies the root static files and builds the pages into `_site` (or the folder given) |
 | `css/kipukit.css` | The page's own styles, including the Godot editor look |
 | `js/editor.js` | The working panels: map layers drawn on a canvas, the event script editor with suggestions, the live git diff, and the Packs and Database panels, each with an idle demo |
 | `art/tiles.png` | The 25 tiles the map uses, cropped from Kenney's Tiny Town (CC0) |
@@ -71,7 +83,7 @@ node docs-site/scripts/check-links.mjs _site
 python3 -m http.server -d _site 8000
 ```
 
-`build-site.sh` assembles `_site/`: every tracked file at the repository root except `docs-site/`, `.github/`, `README.md` and dot files, plus all documentation versions. Set `WORK` to keep the engine snapshots between runs.
+`build-site.sh` assembles `_site/`: the landing (`build-landing.sh`: every tracked file at the repository root except `docs-site/`, `.github/`, `README.md` and dot files, plus the page in every language), then all documentation versions. Set `WORK` to keep the engine snapshots between runs.
 
 To work on a single version: `node docs-site/scripts/sync-engine.mjs --engine <path> --version dev --ref main`, then `cd docs-site && DOCS_VERSION=dev npx astro dev` (served under `/docs/dev/`). `npm test` runs the unit tests of the generator.
 

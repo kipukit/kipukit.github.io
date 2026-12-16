@@ -1,4 +1,6 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const T = JSON.parse(document.getElementById('kk-strings').textContent);
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
 
 const COMMANDS = ['move', 'move_actor', 'look_player', 'say', 'ask', 'when', 'print', 'wait', 'zindex', 'set_flag', 'clear_flag',
   'set_var', 'add_var', 'set_local_var', 'add_local_var', 'set_session_var', 'add_session_var', 'gd', 'pc', 'storage',
@@ -9,9 +11,10 @@ const COMMAND_SET = new Set(COMMANDS.filter((c) => !CONTROL.has(c)));
 const FLAG_AFTER = /^\s*(?:set_flag|clear_flag|if(?:\s+not)?\s+flag)\s+(\w*)$/;
 const FLAGS = ['got_map', 'crossed_bridge', 'met_ranger', 'river_clean'];
 
-const SCRIPT = ['look_player', 'if flag got_map', '    say "Good luck out there."', 'else', '    say "Take this map."',
+const SAY_MAP = `"${T.sayTakeMap}"`;
+const SCRIPT = ['look_player', 'if flag got_map', `    say "${T.sayLuck}"`, 'else', `    say ${SAY_MAP}`,
   '    set_flag got_map', 'end', 'move left 2', 'wait 0.5'].join('\n');
-const COMMITTED = SCRIPT.replace('"Take this map."', '"Take this."').replace('move left 2', 'move left 1');
+const COMMITTED = SCRIPT.replace(SAY_MAP, `"${T.sayTakeMapOld}"`).replace('move left 2', 'move left 1');
 
 function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
@@ -55,7 +58,7 @@ function renderDiff(el, base, text) {
   const ops = diffLines(base.split('\n'), text.split('\n'));
   const changed = ops.map((o, k) => (o[0] !== ' ' ? k : -1)).filter((k) => k >= 0);
   const head = '<span class="meta">$ git diff starter.tres</span>';
-  if (!changed.length) { el.innerHTML = `${head}\n<span class="dim">no changes</span>`; return; }
+  if (!changed.length) { el.innerHTML = `${head}\n<span class="dim">${esc(T.noChanges)}</span>`; return; }
   const from = Math.max(0, changed[0] - 1);
   const to = Math.min(ops.length - 1, changed[changed.length - 1] + 1);
   const part = ops.slice(from, to + 1);
@@ -110,7 +113,7 @@ function makeScript(root, onChange) {
     const ch = measure.getBoundingClientRect().width / 10;
     const lh = parseFloat(getComputedStyle(area).lineHeight) || 20;
     const pad = parseFloat(getComputedStyle(area).paddingLeft) || 44;
-    pop.innerHTML = items.map((c, k) => `<span role="option" aria-selected="${k === pick}" class="${k === pick ? 'is-on' : ''}"><i class="${flag ? 'is-flag' : ''}"></i>${c}<small>${flag ? 'flag' : CONTROL.has(c) ? 'keyword' : 'command'}</small></span>`).join('');
+    pop.innerHTML = items.map((c, k) => `<span role="option" aria-selected="${k === pick}" class="${k === pick ? 'is-on' : ''}"><i class="${flag ? 'is-flag' : ''}"></i>${c}<small>${flag ? T.suggestFlag : CONTROL.has(c) ? T.suggestKeyword : T.suggestCommand}</small></span>`).join('');
     pop.hidden = false;
     const left = pad + (line.length - word.length) * ch - area.scrollLeft;
     pop.style.left = `${Math.max(0, Math.min(left, root.clientWidth - pop.offsetWidth - 4))}px`;
@@ -237,12 +240,12 @@ function makeMap(root) {
 
   rows.innerHTML = layers.map((l, k) => `
     <div class="kk-layer" data-k="${k}">
-      <button type="button" class="kk-eye" aria-pressed="${l.vis}" aria-label="Show the ${l.name} layer"></button>
+      <button type="button" class="kk-eye" aria-pressed="${l.vis}" aria-label="${fill(T.showLayer, { layer: l.name })}"></button>
       <span class="kk-layer__name">${l.name}</span>
       <span class="gd-muted kk-h">h</span>
-      <span class="kk-step"><button type="button" data-dh="-1" aria-label="Lower the ${l.name} layer">−</button><output>${l.h}</output><button type="button" data-dh="1" aria-label="Raise the ${l.name} layer">+</button></span>
+      <span class="kk-step"><button type="button" data-dh="-1" aria-label="${fill(T.lowerLayer, { layer: l.name })}">−</button><output>${l.h}</output><button type="button" data-dh="1" aria-label="${fill(T.raiseLayer, { layer: l.name })}">+</button></span>
       <span class="gd-muted kk-z">z ${l.z}</span>
-      <button type="button" class="kk-switch" role="switch" aria-checked="${l.col}" aria-label="Collision for the ${l.name} layer"><span class="kk-switch__label">Collision</span></button>
+      <button type="button" class="kk-switch" role="switch" aria-checked="${l.col}" aria-label="${fill(T.layerCollision, { layer: l.name })}"><span class="kk-switch__label">${T.collision}</span></button>
     </div>`).join('');
 
   function sync() {
@@ -380,7 +383,7 @@ function demo(root, steps, onStop) {
   btn.addEventListener('click', () => {
     paused = !paused;
     btn.setAttribute('aria-pressed', String(paused));
-    btn.textContent = paused ? 'Play demo' : 'Pause demo';
+    btn.textContent = paused ? T.play : T.pause;
   });
   new IntersectionObserver((en) => { visible = en[0].isIntersecting; }).observe(root);
   const wait = (ms) => new Promise((res) => {
@@ -429,7 +432,7 @@ function heroEditor(root) {
     [1200, () => map.reset()],
     [900, () => dock.kkShow('kk-insp')],
     [600, typeFade],
-    [1200, () => script.replace('"Take this map."', '"Take this map, friend."')],
+    [1200, () => script.replace(SAY_MAP, `"${T.sayTakeMapNew}"`)],
     [2600, () => script.reset()],
   ], () => { if (busy) { busy = false; script.reset(); } });
 }
@@ -459,8 +462,8 @@ function packsAndDatabase(root) {
     if (!shown.some((s) => s.name === selected)) selected = shown[0] ? shown[0].name : '';
     list.innerHTML = shown.map((s) => `<button type="button" class="kk-sp${s.name === selected ? ' is-on' : ''}" aria-pressed="${s.name === selected}"><span>${s.name}</span><span class="gd-muted">${s.type}</span><span class="gd-dim kk-sp__pack"><span>[</span>${s.pack}]</span></button>`).join('');
     const s = SPECIES.find((x) => x.name === selected);
-    count.textContent = `${shown.length} species`;
-    form.innerHTML = s ? `<span>Name</span><span class="gd-field">${s.name}</span><span>Type 1</span><span class="gd-field">${s.type}</span><span>Capture rate</span><span class="gd-field">${s.rate}</span><span>Evolves into</span><span class="gd-field${s.evo ? '' : ' gd-field--ph'}">${s.evo || 'None'}</span><span>Pack</span><span class="gd-field">${s.pack}</span>` : '';
+    count.textContent = fill(T.speciesCount, { count: shown.length });
+    form.innerHTML = s ? `<span>${T.fieldName}</span><span class="gd-field">${s.name}</span><span>${T.fieldType}</span><span class="gd-field">${s.type}</span><span>${T.fieldCaptureRate}</span><span class="gd-field">${s.rate}</span><span>${T.fieldEvolvesInto}</span><span class="gd-field${s.evo ? '' : ' gd-field--ph'}">${s.evo || T.none}</span><span>${T.fieldPack}</span><span class="gd-field">${s.pack}</span>` : '';
   }
   root.querySelectorAll('[data-pack]').forEach((b) => b.addEventListener('click', () => {
     const id = b.dataset.pack;

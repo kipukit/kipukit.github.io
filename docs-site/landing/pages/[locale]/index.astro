@@ -1,0 +1,9 @@
+---
+import Landing from "../../components/Landing.astro";
+import { defaultLocale, locales } from "../../lib/i18n.mjs";
+
+export function getStaticPaths() {
+  return locales.filter((locale) => locale !== defaultLocale).map((locale) => ({ params: { locale } }));
+}
+---
+<Landing locale={Astro.params.locale} />

@@ -37,16 +37,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT/docs"
 touch "$OUT/.nojekyll"
 
-landing=0
-while IFS= read -r -d '' file; do
-  case "$file" in
-    docs-site/* | .github/* | README.md | .* | */.*) continue ;;
-  esac
-  mkdir -p "$OUT/$(dirname "$file")"
-  cp "$repo/$file" "$OUT/$file"
-  landing=$((landing + 1))
-done < <(git -C "$repo" ls-files -z)
-echo "landing: copied $landing files"
+"$here/build-landing.sh" "$OUT"
 
 build_version() {
   local label="$1" ref="$2" display_ref="$3"

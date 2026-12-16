@@ -1,0 +1,141 @@
+{
+  "locale": {
+    "label": "English",
+    "og": "en_US"
+  },
+  "meta": {
+    "title": "Kipukit: monster-taming RPG framework for Godot",
+    "description": "Open-source framework for making tile-based monster-taming RPGs in Godot 4, with readable event scripts, layered maps, content packs and battles built in. Pre-1.0, MIT licensed.",
+    "ogDescription": "Make tile-based monster-taming RPGs in Godot 4 with readable event scripts, layered maps and content packs."
+  },
+  "nav": {
+    "skip": "Skip to content",
+    "main": "Main",
+    "editor": "Editor",
+    "events": "Events",
+    "packs": "Packs",
+    "compare": "Compare",
+    "docs": "Docs",
+    "follow": "Follow on GitHub",
+    "menu": "Menu",
+    "quickActions": "Quick actions"
+  },
+  "hero": {
+    "kicker": "Free and open source for Godot 4, pre-1.0",
+    "title": "Monster-taming RPG framework for Godot",
+    "lead": "Kipukit brings the overworld, battles, catching and saves of a monster-taming RPG into the Godot editor. Maps, events and game data are all edited there, and your game is a pack you keep in git.",
+    "tryEditor": "Try the editor"
+  },
+  "editor": {
+    "label": "A working copy of the Kipukit map and event editors",
+    "sceneTree": "Scene tree of the map",
+    "map": "A forest clearing drawn from tiles: a house, a path, a river crossed by a bridge, trees and two characters",
+    "dock": "Dock",
+    "suggestions": "Suggestions"
+  },
+  "notes": [
+    {
+      "title": "Layers at any height",
+      "text": "RPG Maker XP gives a map three tile layers. Kipukit maps take as many as you add, each at its own height, for bridges and ledges."
+    },
+    {
+      "title": "Maps that load as you walk",
+      "text": "Maps stream in around the player, and you build them in the editor with the Map dock beside the viewport."
+    },
+    {
+      "title": "Try the panels above",
+      "text": "Hide a layer, lower the bridge or switch on collision in the Map tab. The Inspector tab holds the Ranger's script, ready to edit."
+    }
+  ],
+  "events": {
+    "title": "RPG events in plain lines",
+    "lead": "Each line is one step: turn to the player, say something, set a flag, walk two tiles. Every edit shows up as a readable change in git.",
+    "text": "Every command is a short Godot script like this one. Write your own the same way and it appears in the editor's suggestions next to the built-in ones.",
+    "scriptLabel": "The Godot script editor showing the script behind the heal event command",
+    "diffLabel": "git diff of the Ranger's script"
+  },
+  "packs": {
+    "title": "Your RPG is a pack",
+    "lead": "Your game lives in its own folder and adds or replaces engine content by id. Add-ons from other people are packs too: tick one and its monsters join your database.",
+    "updates": "Engine updates replace the engine's own folders and leave your packs and saves alone.",
+    "database": "Species, moves, items and the type chart have their own Database tab in the editor. Pick an entry and change it in a form, and the tab flags broken data, like a species with no type.",
+    "label": "A working copy of the Packs panel next to the Database screen",
+    "corePack": "Core pack, required",
+    "speciesList": "Species"
+  },
+  "compare": {
+    "title": "Kipukit next to Essentials on RPG Maker XP",
+    "lead": "Every Kipukit file is text, so git shows exactly what changed and a whole team can work on one game.",
+    "them": "Essentials on RPG Maker XP",
+    "rows": [
+      { "label": "Tile layers a map", "them": "3", "us": "As many as you add, each at its own height" },
+      { "label": "Game data", "them": "PBS .txt files edited by hand. Some have editors in the Debug menu of the running game", "us": "A Database tab in the Godot editor, with a form for each entry and checks for broken data" },
+      { "label": "Maps and events", "them": "Binary .rxdata files", "us": "Text files: .tscn, .tres, .gd" },
+      { "label": "Add-ons", "them": "Plugins that patch the Ruby scripts and can clash", "us": "Packs you switch on, and commands it finds by itself" },
+      { "label": "Engine", "them": "RPG Maker XP, paid and closed source", "us": "Godot 4, free and open source" }
+    ]
+  },
+  "footer": {
+    "title": "Follow Kipukit on the way to 1.0",
+    "text": "There is no release yet. The first one will open in the standard Godot 4.7.2 editor and work offline.",
+    "lede": "Monster-taming RPGs, made in Godot.",
+    "onThisPage": "On this page",
+    "project": "Project",
+    "documentation": "Documentation",
+    "brandKit": "Brand kit",
+    "licence": "MIT licence",
+    "tiles": "Tiles: Kenney (CC0).",
+    "godot": "Kipukit is not affiliated with or endorsed by the Godot Foundation."
+  },
+  "demo": {
+    "pause": "Pause demo",
+    "play": "Play demo",
+    "showLayer": "Show the {layer} layer",
+    "lowerLayer": "Lower the {layer} layer",
+    "raiseLayer": "Raise the {layer} layer",
+    "layerCollision": "Collision for the {layer} layer",
+    "sayLuck": "Good luck out there.",
+    "sayTakeMap": "Take this map.",
+    "sayTakeMapOld": "Take this.",
+    "sayTakeMapNew": "Take this map, friend."
+  },
+  "ui": {
+    "tab2d": "2D",
+    "tabScript": "Script",
+    "tabDatabase": "Database",
+    "tabWorld": "World",
+    "tabScene": "Scene",
+    "tabImport": "Import",
+    "tabMap": "Map",
+    "tabInspector": "Inspector",
+    "layers": "Layers",
+    "actors": "Actors",
+    "collision": "Collision",
+    "interactSource": "Interact Source",
+    "enterTileSource": "Enter Tile Source",
+    "loopSource": "Loop Source",
+    "suggestCommand": "command",
+    "suggestKeyword": "keyword",
+    "suggestFlag": "flag",
+    "noChanges": "no changes",
+    "tabFileSystem": "FileSystem",
+    "tabPacks": "Packs",
+    "contentPacks": "Content packs",
+    "workspace": "Workspace: my_game",
+    "required": "Required",
+    "writable": "Writable (workspace)",
+    "locked": "Locked",
+    "tabSpecies": "Species",
+    "tabMoves": "Moves",
+    "tabItems": "Items",
+    "tabTypeChart": "Type Chart",
+    "search": "Search...",
+    "speciesCount": "{count} species",
+    "fieldName": "Name",
+    "fieldType": "Type 1",
+    "fieldCaptureRate": "Capture rate",
+    "fieldEvolvesInto": "Evolves into",
+    "fieldPack": "Pack",
+    "none": "None"
+  }
+}
