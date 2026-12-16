@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
+import { maintained } from "../../landing/lib/maintained.mjs";
 
 const dir = new URL("../../landing/i18n/", import.meta.url);
 const read = (name) => JSON.parse(fs.readFileSync(new URL(name, dir), "utf8"));
@@ -16,6 +17,10 @@ const placeholders = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => m
 
 test("there is an English file, the default language", () => {
   assert.ok(files.includes("en.json"));
+});
+
+test("every maintained language has a file", () => {
+  for (const locale of maintained) assert.ok(files.includes(`${locale}.json`), `${locale}.json is missing`);
 });
 
 test("every locale file has the same keys in the same order", () => {

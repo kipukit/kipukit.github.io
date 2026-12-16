@@ -1,6 +1,6 @@
 ---
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
-import { defaultLocale, locales, strings } from "../lib/i18n.mjs";
+import { defaultLocale, locales, maintained, strings } from "../lib/i18n.mjs";
 
 interface Props {
   locale: string;
@@ -267,6 +267,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
         <span>&copy; 2026 Kipukit &nbsp; {t.footer.licence}</span>
         <span>{t.footer.tiles}</span>
         <span>{t.footer.godot}</span>
+        {!maintained.includes(locale) && <span class="kk-community"><a href="https://github.com/kipukit/kipukit.github.io#translating">{t.footer.community}</a></span>}
       </div>
     </div>
   </div>

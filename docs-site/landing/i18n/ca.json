@@ -86,7 +86,8 @@
     "brandKit": "Kit de marca",
     "licence": "Llicència MIT",
     "tiles": "Tiles: Kenney (CC0).",
-    "godot": "Kipukit no està afiliat a la Godot Foundation ni té el seu suport."
+    "godot": "Kipukit no està afiliat a la Godot Foundation ni té el seu suport.",
+    "community": "Traducció de la comunitat. Hi veus un error? Proposa'n una correcció a GitHub."
   },
   "demo": {
     "pause": "Pausa la demo",

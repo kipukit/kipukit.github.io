@@ -1,3 +1,5 @@
+export { maintained } from "./maintained.mjs";
+
 const files = import.meta.glob("../i18n/*.json", { eager: true, import: "default" });
 
 export const strings = Object.fromEntries(
