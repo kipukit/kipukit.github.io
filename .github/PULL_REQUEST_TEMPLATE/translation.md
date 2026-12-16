@@ -1,14 +1,15 @@
 <!--
-A translation of the landing page. The "Languages" section of README.md explains each step.
+A translation of the landing page. The "Translating" section of README.md walks through every step on GitHub, in the browser.
 Title: "feat(landing): add the <language> landing page" or "fix(landing): update the <language> landing page".
-The guides are translated in the engine repository: see docs/contributing/translating.md there.
+The guides are translated in the engine repository: see "Translating the guides" in its contributing pages.
 -->
 
-**Language:** <!-- the file name, such as fr for docs-site/landing/i18n/fr.json -->
+**Language:** <!-- the language and its file, such as French, docs-site/landing/i18n/fr.json -->
 
-- [ ] Every changed file is `docs-site/landing/i18n/<lang>.json`.
-- [ ] I copied `en.json` and translated every string; the keys, their order and the `{placeholders}` are as in `en.json`.
+- [ ] The only changed file is my language file, `docs-site/landing/i18n/<code>.json` (`fr.json`, `pt_br.json`...).
+- [ ] I translated only the texts after the colons. The keys before the colons are as in `en.json`, and every `{placeholder}` (such as `{count}`) is still there, braces included.
 - [ ] Code, KipuScript commands, flag names and the labels that name editor UI (Map, Layers, Database...) are as in English.
-- [ ] No em dashes, and the demo lines (`demo.say...`) have no quotes or line breaks.
-- [ ] `npm test` passes in `docs-site/`.
-- [ ] I looked at the page at `/<lang>/` in the preview or locally (`docs-site/scripts/build-landing.sh`), on a phone width too.
+- [ ] No `<` or `>`, no em dashes, and the demo lines (`sayLuck`, `sayTakeMap`, `sayTakeMapOld`, `sayTakeMapNew`) have no quotes or line breaks.
+- [ ] The **Translations** check at the bottom of this pull request is green. Its warnings list the strings I left in English, if any.
+
+Optional, if you work on your computer: `npm test` passes in `docs-site/`, and I looked at the page at `/<code>/` built with `docs-site/scripts/build-landing.sh`, on a phone width too.
