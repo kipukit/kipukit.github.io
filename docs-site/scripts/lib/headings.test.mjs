@@ -29,5 +29,17 @@ test("puts the English anchors at the top when the headings no longer match", ()
 });
 
 test("adds nothing when the anchors are the same", () => {
-  assert.deepEqual(addEnglishAnchors("## Pack layout\n", "## Pack layout\n"), { body: "## Pack layout\n", mapped: true });
+  assert.deepEqual(addEnglishAnchors("## Pack layout\n", "## Pack layout\n"), { body: "## Pack layout\n", mapped: true, conflicts: [] });
+});
+
+test("a fence closes only with its own character and length", () => {
+  const page = "## One\n\n````md\n~~~\n## not a heading\n```\n## still code\n````\n\n## Two\n";
+  assert.deepEqual(headingsOf(page).map(({ slug }) => slug), ["one", "two"]);
+});
+
+test("reports an English id that another translated heading already has", () => {
+  const { body, conflicts } = addEnglishAnchors("## Inicio\n\n## Setup\n", "## Setup\n\n## Usage\n");
+  assert.deepEqual(conflicts, ["setup"]);
+  assert.ok(body.includes('<div id="usage" class="heading-alias"></div>\n\n## Setup'));
+  assert.ok(!body.includes('id="setup"'));
 });

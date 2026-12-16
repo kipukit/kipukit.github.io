@@ -9,13 +9,21 @@ import GithubSlugger from "github-slugger";
 export function headingsOf(markdown) {
   const slugger = new GithubSlugger();
   const found = [];
-  let fenced = false;
+  let fence = null;
   markdown.split("\n").forEach((line, index) => {
-    if (/^\s*(```|~~~)/.test(line)) {
-      fenced = !fenced;
+    // A code block closes only with a fence of its own character, at least as
+    // long as the one that opened it (CommonMark), so a ~~~ line inside a
+    // ``` block is code.
+    if (fence) {
+      if (new RegExp(`^\\s*${fence[0] === "`" ? "`" : "~"}{${fence.length},}\\s*$`).test(line)) fence = null;
       return;
     }
-    const match = !fenced && line.match(/^(#{2,6})\s+(.*?)\s*#*\s*$/);
+    const open = line.match(/^\s*(`{3,}|~{3,})/);
+    if (open) {
+      fence = open[1];
+      return;
+    }
+    const match = line.match(/^(#{2,6})\s+(.*?)\s*#*\s*$/);
     if (!match) return;
     const text = match[2].replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replaceAll("`", "");
     found.push({ level: match[1].length, slug: slugger.slug(text), line: index });
@@ -37,6 +45,7 @@ export function headingsOf(markdown) {
  * heading, written only for an English slug the translation does not have.
  */
 export function addEnglishAnchors(translated, english) {
+  const conflicts = [];
   const own = headingsOf(translated);
   const source = headingsOf(english);
   const ids = new Set(own.map(({ slug }) => slug));
@@ -47,9 +56,13 @@ export function addEnglishAnchors(translated, english) {
     for (let index = own.length - 1; index >= 0; index -= 1) {
       const slug = source[index].slug;
       if (!ids.has(slug)) lines.splice(own[index].line, 0, alias(slug), "");
+      // The translation has this id on another heading (one left in English
+      // at another place). The id stays with that heading, where the
+      // translation's own links lead; an id cannot point to two headings.
+      else if (own[index].slug !== slug) conflicts.push(slug);
     }
-    return { body: lines.join("\n"), mapped: true };
+    return { body: lines.join("\n"), mapped: true, conflicts: conflicts.reverse() };
   }
   const top = [...new Set(source.map(({ slug }) => slug))].filter((slug) => !ids.has(slug)).map(alias);
-  return { body: top.length ? `${top.join("\n")}\n\n${translated}` : translated, mapped: false };
+  return { body: top.length ? `${top.join("\n")}\n\n${translated}` : translated, mapped: false, conflicts };
 }
