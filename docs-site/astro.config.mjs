@@ -4,6 +4,7 @@ import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 import { codeBreaks } from "./scripts/lib/code-breaks.mjs";
 import { eventGrammar } from "./scripts/lib/event-grammar.mjs";
+import { renderedSafety } from "./scripts/lib/safety.mjs";
 
 const enginePublic = process.env.ENGINE_PUBLIC === "true";
 const version = process.env.DOCS_VERSION || "dev";
@@ -28,7 +29,7 @@ export default defineConfig({
   site: "https://kipukit.github.io",
   base: `/docs/${version}`,
   trailingSlash: "always",
-  markdown: { processor: satteri({ hastPlugins: [codeBreaks] }) },
+  markdown: { processor: satteri({ hastPlugins: [codeBreaks, renderedSafety] }) },
   integrations: [
     starlight({
       title: "Kipukit",

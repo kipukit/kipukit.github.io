@@ -156,9 +156,34 @@ function assertNoLink(root, target) {
   }
 }
 
+// What a language folder may hold, the same list as the engine's
+// translations check: the glossary, the guide pages (.md, never .mdx) and
+// the Mermaid diagram images with their .import files.
+const LANGUAGE_FILE = /^(glossary\.md|guides\/[^/]+\.md|guides\/images\/diagrams\/[0-9a-f]{12}\.(dark|light)\.png(\.import)?)$/;
+
+function languageFolderProblems(engine, code) {
+  const root = path.join(engine, "docs", code);
+  const problems = [];
+  (function visit(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      const relative = path.relative(root, full).split(path.sep).join("/");
+      if (entry.isSymbolicLink()) problems.push(`docs/${code}/${relative} is a symbolic link`);
+      else if (entry.isDirectory()) visit(full);
+      else if (!LANGUAGE_FILE.test(relative)) problems.push(`docs/${code}/${relative} is not a glossary, a guide page (.md) or a diagram image`);
+    }
+  })(root);
+  return problems;
+}
+
 function readLanguages(engine) {
   const docs = path.join(engine, "docs");
-  return languageFolders(docs).map((code) => {
+  const codes = languageFolders(docs);
+  const problems = codes.flatMap((code) => languageFolderProblems(engine, code));
+  if (problems.length) {
+    throw new Error(`Language folders hold files the site does not take:\n  ${problems.join("\n  ")}`);
+  }
+  return codes.map((code) => {
     const glossaryFile = path.join(docs, code, "glossary.md");
     assertNoLink(engine, glossaryFile);
     const glossary = fs.existsSync(glossaryFile) ? fs.readFileSync(glossaryFile, "utf8") : "";
@@ -193,7 +218,7 @@ function copyImages(options, imageDir, target) {
   });
 }
 
-function syncSection(options, section, rewrite, pages, language = null) {
+async function syncSection(options, section, rewrite, pages, language = null) {
   const sourcePath = language ? `docs/${language.code}/${section}` : `docs/${section}`;
   const targetPath = language ? `${language.code}/${section}` : section;
   const dir = path.join(options.engine, sourcePath);
@@ -213,7 +238,7 @@ function syncSection(options, section, rewrite, pages, language = null) {
   for (const file of files) {
     const raw = fs.readFileSync(path.join(dir, file), "utf8");
     const { description: declared, body: source } = splitFrontmatter(raw);
-    unsafe.push(...markdownProblems(source).map((problem) => `${sourcePath}/${file}: ${problem}`));
+    unsafe.push(...(await markdownProblems(source)).map((problem) => `${sourcePath}/${file}: ${problem}`));
     const isIndex = file === "README.md";
     const stem = isIndex ? "" : file.replace(/\.md$/, "");
     const position = order.indexOf(file);
@@ -225,7 +250,11 @@ function syncSection(options, section, rewrite, pages, language = null) {
       if (fs.existsSync(english)) {
         assertNoLink(options.engine, english);
         const englishRaw = fs.readFileSync(english);
-        text = addEnglishAnchors(text, dropTitle(splitFrontmatter(englishRaw.toString("utf8")).body)).body;
+        const anchored = addEnglishAnchors(text, dropTitle(splitFrontmatter(englishRaw.toString("utf8")).body));
+        text = anchored.body;
+        for (const slug of anchored.conflicts) {
+          console.warn(`warning: ${sourcePath}/${file}: #${slug} is the id of another heading of the translation, so an English link to #${slug} opens that heading`);
+        }
         if (frontmatterField(raw, "source_hash") !== blobHash(englishRaw)) {
           aside = outdatedAside(language.outdatedNote, `${options.base}/${section}/${stem ? `${stem}/` : ""}`);
           outdated.push(`${targetPath}/${file}`);
@@ -246,7 +275,7 @@ function syncSection(options, section, rewrite, pages, language = null) {
   return { count: files.length, outdated };
 }
 
-function main() {
+async function main() {
   const options = parseArguments(process.argv.slice(2));
   const base = `/docs/${options.version}`;
   options.base = base;
@@ -269,13 +298,14 @@ function main() {
   });
 
   const pages = new Set();
-  const guides = syncSection(options, "guides", rewrite, pages).count;
-  const contributing = syncSection(options, "contributing", rewrite, pages).count;
+  const guides = (await syncSection(options, "guides", rewrite, pages)).count;
+  const contributing = (await syncSection(options, "contributing", rewrite, pages)).count;
   if (guides === 0) {
     throw new Error(`No docs/guides in ${options.engine}`);
   }
   const languages = readLanguages(options.engine);
-  const translated = languages.map((language) => ({ language, ...syncSection(options, "guides", rewrite, pages, language) }));
+  const translated = [];
+  for (const language of languages) translated.push({ language, ...(await syncSection(options, "guides", rewrite, pages, language)) });
 
   let referenceCount = 0;
   let sidebar = [];
@@ -351,4 +381,4 @@ function main() {
   console.log(`synced ${options.version}: ${guides} guide pages, ${contributing} contributing pages, ${referenceCount} classes, ${languages.length} translations, ${warnings.length} warnings`);
 }
 
-main();
+await main();

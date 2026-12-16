@@ -103,10 +103,25 @@ test("fails on a symbolic link instead of publishing its target", (t) => {
   }
 });
 
-test("copies nothing from a language folder and needs its guides/README.md", (t) => {
+for (const file of ["docs/es/guides/beta.mdx", "docs/es/guides/images/evil.svg", "docs/es/guides/images/phish.html", "docs/es/notes.txt"]) {
+  test(`fails on ${file}, which a language folder does not take`, (t) => {
+    const run = sync({ [file]: "<svg onload=alert(1)>" });
+    t.after(run.cleanup);
+    assert.notEqual(run.status, 0);
+    assert.match(run.stderr, new RegExp(`${file.replace(/[.]/g, "\\.")} is not a glossary, a guide page \\(\\.md\\) or a diagram image`));
+  });
+}
+
+test("fails on raw HTML in a table cell, read as GFM", (t) => {
+  const run = sync({ "docs/es/guides/beta.md": "# Beta\n\n| a | b |\n| --- | --- |\n| `x | <img src=x onerror=alert(1)> ` |\n" });
+  t.after(run.cleanup);
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /docs\/es\/guides\/beta\.md: line 5: raw HTML "<img src=x onerror=alert\(1\)>"/);
+});
+
+test("copies no images from a language folder and needs its guides/README.md", (t) => {
   const run = sync({
-    "docs/es/guides/images/evil.svg": "<svg onload=alert(1)>",
-    "docs/es/guides/images/phish.html": "<form>",
+    "docs/es/guides/images/diagrams/0123456789ab.dark.png": "png",
     "docs/fr/glossary.md": '---\nlanguage: "Français"\n---\n',
     "docs/fr/guides/alpha.md": "# Alpha\n",
   });
