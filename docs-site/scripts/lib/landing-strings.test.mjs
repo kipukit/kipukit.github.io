@@ -18,13 +18,24 @@ test("there is an English file, the default language", () => {
   assert.ok(files.includes("en.json"));
 });
 
+test("every locale file has the same keys in the same order", () => {
+  const keys = Object.fromEntries(files.map((file) => [file, leaves(read(file)).map(([key]) => key)]));
+  const all = [...new Set(Object.values(keys).flat())];
+  for (const file of files) {
+    assert.deepEqual(all.filter((key) => !keys[file].includes(key)), [], `${file} is missing keys`);
+  }
+  for (const file of files) {
+    assert.deepEqual(keys[file], keys["en.json"], `${file} has its keys in a different order from en.json`);
+  }
+});
+
 for (const file of files) {
-  test(`${file} has the same strings as en.json`, () => {
+  test(`${file} has complete strings with the placeholders of en.json`, () => {
     const strings = read(file);
     const expected = new Map(leaves(en));
     const actual = new Map(leaves(strings));
-    assert.deepEqual([...actual.keys()], [...expected.keys()]);
     for (const [key, text] of actual) {
+      assert.ok(expected.has(key), `${file}: ${key} is not in en.json`);
       assert.ok(text.trim(), `${file}: ${key} is empty`);
       assert.deepEqual(placeholders(text), placeholders(expected.get(key)), `${file}: ${key} placeholders`);
       assert.ok(!text.includes("—"), `${file}: ${key} has an em dash`);

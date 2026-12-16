@@ -4,7 +4,7 @@ Kipukit website: a monster-taming RPG framework for Godot.
 
 The site is one GitHub Pages deployment with two parts:
 
-- the landing page at `/` (English) and `/es/` (Spanish): one Astro page rendered once per language from `docs-site/landing/`, plus static files tracked at the repository root;
+- the landing page at `/` (English), `/es/` (Spanish) and `/ca/` (Catalan): one Astro page rendered once per language from `docs-site/landing/`, plus static files tracked at the repository root;
 - the documentation at `/docs/`: an [Astro Starlight](https://starlight.astro.build) project in `docs-site/`, generated from the engine repository ([kipukit/kipukit](https://github.com/kipukit/kipukit), private) and built once per version.
 
 Generated content is never committed. `docs-site/src/content/docs`, `docs-site/src/generated`, `docs-site/public/images`, `docs-site/dist`, `docs-site/dist-landing` and `_site` are build outputs.
@@ -21,13 +21,13 @@ docs-site/scripts/build-landing.sh
 python3 -m http.server -d _site 8000
 ```
 
-Then open <http://localhost:8000/> and <http://localhost:8000/es/>.
+Then open <http://localhost:8000/>, <http://localhost:8000/es/> and <http://localhost:8000/ca/>.
 
 ### Languages
 
-Every word on the page comes from one JSON file per language in `docs-site/landing/i18n/` (`en.json`, `es.json`): the title, description and social tags, the copy, the table, the aria labels, and the strings the working panels show (the demo button, the dialogue in the sample event script). The page embeds the panel strings as JSON and `js/editor.js` reads them from there. Code, KipuScript commands, flag names and GDScript stay in English in every language, and so do the labels that name editor UI (Map, Layers, Database, Species...) because the Kipukit editor plugins are English only; they are still in the files so they can follow when the plugins are translated.
+Every word on the page comes from one JSON file per language in `docs-site/landing/i18n/` (`en.json`, `es.json`, `ca.json`): the title, description and social tags, the copy, the table, the aria labels, and the strings the working panels show (the demo button, the dialogue in the sample event script). The page embeds the panel strings as JSON and `js/editor.js` reads them from there. Code, KipuScript commands, flag names and GDScript stay in English in every language, and so do the labels that name editor UI (Map, Layers, Database, Species...) because the Kipukit editor plugins are English only; they are still in the files so they can follow when the plugins are translated.
 
-To add a language, copy `en.json` to `<locale>.json` (for example `ca.json`) and translate it: the config reads the folder, so the page appears at `/<locale>/` with its `lang`, `hreflang` alternates and a link in the language switcher. `npm test` checks that every file has the same keys as `en.json`, the same `{placeholders}`, and no empty strings. The documentation stays English; the Docs links point to the same `/docs/` from every language.
+To add a language, copy `en.json` to `<locale>.json` (for example `fr.json`) and translate it: the config reads the folder, so the page appears at `/<locale>/` with its `lang`, `hreflang` alternates and a link in the language switcher, which lists every other language. `npm test` checks that all the files have the same keys in the same order, the `{placeholders}` of `en.json`, and no empty strings. The documentation stays English; the Docs links point to the same `/docs/` from every language.
 
 ### Files
 
