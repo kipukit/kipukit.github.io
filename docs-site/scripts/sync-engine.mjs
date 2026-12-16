@@ -3,17 +3,19 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { blobHash, isLanguageCode, languageTag, outdatedAside } from "./lib/languages.mjs";
+import { addEnglishAnchors } from "./lib/headings.mjs";
+import { blobHash, escapeHtml, languageFolders, languageTag, outdatedAside } from "./lib/languages.mjs";
 import { makeLinkRewriter, dropTitle, firstParagraph, frontmatterField, readerOrder, splitFrontmatter, titleOf } from "./lib/links.mjs";
 import { wrapMermaidBlocks } from "./lib/mermaid.mjs";
 import { ReferenceBuilder, classSlug, readClass } from "./lib/reference.mjs";
+import { markdownProblems, safeLanguageLabel } from "./lib/safety.mjs";
 import { parseXml } from "./lib/xml.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const siteRoot = path.resolve(here, "..");
+const defaultSite = path.resolve(here, "..");
 
 function parseArguments(argv) {
-  const options = { version: "dev", ref: "main", godot: process.env.GODOT || "godot", reference: true, source: "res://engine" };
+  const options = { version: "dev", ref: "main", godot: process.env.GODOT || "godot", reference: true, source: "res://engine", site: defaultSite };
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
     const value = () => argv[++index];
@@ -23,10 +25,11 @@ function parseArguments(argv) {
     else if (flag === "--godot") options.godot = value();
     else if (flag === "--source") options.source = value();
     else if (flag === "--skip-reference") options.reference = false;
+    else if (flag === "--site") options.site = path.resolve(value());
     else throw new Error(`Unknown argument: ${flag}`);
   }
   if (!options.engine) {
-    throw new Error("Usage: sync-engine.mjs --engine <path> [--version <label>] [--ref <git ref>] [--godot <binary>] [--skip-reference]");
+    throw new Error("Usage: sync-engine.mjs --engine <path> [--version <label>] [--ref <git ref>] [--godot <binary>] [--skip-reference] [--site <docs-site folder to write into>]");
   }
   return options;
 }
@@ -140,24 +143,54 @@ function displayName(tag) {
   }
 }
 
+// Every file the sync reads from the engine must be a real file or folder
+// inside the snapshot: a symbolic link could point anywhere on the build
+// machine and publish it.
+function assertNoLink(root, target) {
+  let current = root;
+  for (const part of path.relative(root, target).split(path.sep).filter(Boolean)) {
+    current = path.join(current, part);
+    if (fs.lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink()) {
+      throw new Error(`${path.relative(root, current)} is a symbolic link; the docs must be real files`);
+    }
+  }
+}
+
 function readLanguages(engine) {
   const docs = path.join(engine, "docs");
-  if (!fs.existsSync(docs)) return [];
-  return fs
-    .readdirSync(docs, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && isLanguageCode(entry.name) && fs.existsSync(path.join(docs, entry.name, "guides")))
-    .map((entry) => entry.name)
-    .sort()
-    .map((code) => {
-      const glossaryFile = path.join(docs, code, "glossary.md");
-      const glossary = fs.existsSync(glossaryFile) ? fs.readFileSync(glossaryFile, "utf8") : "";
-      return {
-        code,
-        lang: languageTag(code),
-        label: frontmatterField(glossary, "language") ?? displayName(languageTag(code)),
-        outdatedNote: frontmatterField(glossary, "outdated_note") ?? DEFAULT_OUTDATED_NOTE,
-      };
-    });
+  return languageFolders(docs).map((code) => {
+    const glossaryFile = path.join(docs, code, "glossary.md");
+    assertNoLink(engine, glossaryFile);
+    const glossary = fs.existsSync(glossaryFile) ? fs.readFileSync(glossaryFile, "utf8") : "";
+    const label = frontmatterField(glossary, "language") ?? displayName(languageTag(code));
+    if (!safeLanguageLabel(label)) {
+      throw new Error(`docs/${code}/glossary.md: the language name ${JSON.stringify(label)} may hold only letters, spaces and .()'- (it is shown as HTML in the language menu)`);
+    }
+    return {
+      code,
+      lang: languageTag(code),
+      label,
+      outdatedNote: frontmatterField(glossary, "outdated_note") ?? DEFAULT_OUTDATED_NOTE,
+    };
+  });
+}
+
+// English images are copied without the Mermaid diagram images (the site
+// draws diagrams from their source) and without Godot's .import files.
+// Language folders get nothing: the engine allows only diagram images there.
+function copyImages(options, imageDir, target) {
+  if (!fs.existsSync(imageDir)) return;
+  assertNoLink(options.engine, imageDir);
+  fs.cpSync(imageDir, target, {
+    recursive: true,
+    filter: (source) => {
+      if (fs.lstatSync(source).isSymbolicLink()) {
+        throw new Error(`${path.relative(options.engine, source)} is a symbolic link; the docs must be real files`);
+      }
+      const relative = path.relative(imageDir, source).split(path.sep);
+      return !source.endsWith(".import") && relative[0] !== "diagrams";
+    },
+  });
 }
 
 function syncSection(options, section, rewrite, pages, language = null) {
@@ -165,38 +198,51 @@ function syncSection(options, section, rewrite, pages, language = null) {
   const targetPath = language ? `${language.code}/${section}` : section;
   const dir = path.join(options.engine, sourcePath);
   if (!fs.existsSync(dir)) return { count: 0, outdated: [] };
-  const readme = path.join(dir, "README.md");
-  const order = fs.existsSync(readme) ? readerOrder(fs.readFileSync(readme, "utf8")) : [];
-  const files = fs.readdirSync(dir).filter((name) => name.endsWith(".md")).sort();
+  assertNoLink(options.engine, dir);
+  const files = fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.name.endsWith(".md"))
+    .map((entry) => {
+      if (entry.isSymbolicLink()) throw new Error(`${sourcePath}/${entry.name} is a symbolic link; the docs must be real files`);
+      return entry.name;
+    })
+    .sort();
+  const order = files.includes("README.md") ? readerOrder(fs.readFileSync(path.join(dir, "README.md"), "utf8")) : [];
   const outdated = [];
+  const unsafe = [];
   for (const file of files) {
     const raw = fs.readFileSync(path.join(dir, file), "utf8");
     const { description: declared, body: source } = splitFrontmatter(raw);
+    unsafe.push(...markdownProblems(source).map((problem) => `${sourcePath}/${file}: ${problem}`));
     const isIndex = file === "README.md";
     const stem = isIndex ? "" : file.replace(/\.md$/, "");
     const position = order.indexOf(file);
     const title = (titleOf(source) ?? stem).replaceAll("`", "");
-    let body = wrapMermaidBlocks(rewrite(dropTitle(source), `${sourcePath}/${file}`));
-    const description = declared ?? firstParagraph(body);
+    let text = dropTitle(source);
+    let aside = "";
     if (language) {
       const english = path.join(options.engine, "docs", section, file);
-      if (fs.existsSync(english) && frontmatterField(raw, "source_hash") !== blobHash(fs.readFileSync(english))) {
-        body = outdatedAside(language.outdatedNote, `${options.base}/${section}/${stem ? `${stem}/` : ""}`) + body;
-        outdated.push(`${targetPath}/${file}`);
+      if (fs.existsSync(english)) {
+        assertNoLink(options.engine, english);
+        const englishRaw = fs.readFileSync(english);
+        text = addEnglishAnchors(text, dropTitle(splitFrontmatter(englishRaw.toString("utf8")).body)).body;
+        if (frontmatterField(raw, "source_hash") !== blobHash(englishRaw)) {
+          aside = outdatedAside(language.outdatedNote, `${options.base}/${section}/${stem ? `${stem}/` : ""}`);
+          outdated.push(`${targetPath}/${file}`);
+        }
       }
     }
+    const content = wrapMermaidBlocks(rewrite(text, `${sourcePath}/${file}`));
+    const description = declared ?? firstParagraph(content);
     const sidebar = isIndex ? (language ? { order: 0 } : { order: 0, label: "Overview" }) : { order: position >= 0 ? position + 1 : 100 };
-    const target = path.join(siteRoot, "src/content/docs", targetPath, isIndex ? "index.md" : file);
-    write(target, frontmatter({ title, ...(description ? { description } : {}), editUrl: false, sidebar }) + body);
+    const target = path.join(options.site, "src/content/docs", targetPath, isIndex ? "index.md" : file);
+    write(target, frontmatter({ title, ...(description ? { description } : {}), editUrl: false, sidebar }) + aside + content);
     pages.add(`${targetPath}/${stem}`);
   }
-  const imageDir = path.join(dir, "images");
-  if (fs.existsSync(imageDir)) {
-    fs.cpSync(imageDir, path.join(siteRoot, "public/images", targetPath), {
-      recursive: true,
-      filter: (source) => !source.endsWith(".import"),
-    });
+  if (unsafe.length) {
+    throw new Error(`Pages with raw HTML or unsafe links (write code in backticks, and link only to http, https, mailto or relative targets):\n  ${unsafe.join("\n  ")}`);
   }
+  if (!language) copyImages(options, path.join(dir, "images"), path.join(options.site, "public/images", targetPath));
   return { count: files.length, outdated };
 }
 
@@ -206,7 +252,7 @@ function main() {
   options.base = base;
   const enginePublic = process.env.ENGINE_PUBLIC === "true";
   for (const generated of ["src/content/docs", "src/generated", "public/images"]) {
-    fs.rmSync(path.join(siteRoot, generated), { recursive: true, force: true });
+    fs.rmSync(path.join(options.site, generated), { recursive: true, force: true });
   }
 
   const { classByPath, sources } = options.reference ? scanClassNames(options) : { classByPath: new Map(), sources: new Map() };
@@ -257,16 +303,16 @@ function main() {
       },
     });
     for (const model of classes.values()) {
-      write(path.join(siteRoot, "src/content/docs/reference", classSlug(model.name), "index.md"), builder.renderClass(model).markdown);
+      write(path.join(options.site, "src/content/docs/reference", classSlug(model.name), "index.md"), builder.renderClass(model).markdown);
     }
     const index = builder.renderIndex();
-    write(path.join(siteRoot, "src/content/docs/reference/index.md"), index.markdown);
+    write(path.join(options.site, "src/content/docs/reference/index.md"), index.markdown);
     sidebar = index.sidebar;
     referenceCount = classes.size;
   }
-  write(path.join(siteRoot, "src/generated/reference-sidebar.json"), JSON.stringify(sidebar, null, 2));
-  write(path.join(siteRoot, "src/generated/event-keywords.json"), JSON.stringify(keywords, null, 2));
-  write(path.join(siteRoot, "src/generated/languages.json"), JSON.stringify(languages.map(({ code, lang, label }) => ({ code, lang, label })), null, 2));
+  write(path.join(options.site, "src/generated/reference-sidebar.json"), JSON.stringify(sidebar, null, 2));
+  write(path.join(options.site, "src/generated/event-keywords.json"), JSON.stringify(keywords, null, 2));
+  write(path.join(options.site, "src/generated/languages.json"), JSON.stringify(languages.map(({ code, lang, label }) => ({ code, lang, label })), null, 2));
 
   const englishTagline = `Guides and class reference for the Kipukit framework (${options.version}).`;
   writeSplash("", { title: "Kipukit documentation", tagline: englishTagline, guides: "Read the guides" });
@@ -274,7 +320,7 @@ function main() {
     const readmeFile = path.join(options.engine, "docs", language.code, "guides", "README.md");
     const readme = fs.existsSync(readmeFile) ? fs.readFileSync(readmeFile, "utf8") : "";
     const heading = titleOf(splitFrontmatter(readme).body)?.replaceAll("`", "") ?? "Read the guides";
-    writeSplash(`/${language.code}`, { title: "Kipukit", tagline: frontmatterField(readme, "description") ?? englishTagline, guides: heading });
+    writeSplash(`/${language.code}`, { title: "Kipukit", tagline: escapeHtml(frontmatterField(readme, "description") ?? englishTagline), guides: heading });
   }
 
   function writeSplash(prefix, { title, tagline, guides: guidesText }) {
@@ -282,7 +328,7 @@ function main() {
     if (options.reference) actions.push({ text: "Class reference", link: `${base}${prefix}/reference/`, variant: "minimal" });
     if (contributing) actions.push({ text: "Contribute", link: `${base}${prefix}/contributing/`, variant: "minimal" });
     write(
-      path.join(siteRoot, "src/content/docs", prefix, "index.md"),
+      path.join(options.site, "src/content/docs", prefix, "index.md"),
       [
         "---",
         `title: ${JSON.stringify(title)}`,

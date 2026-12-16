@@ -24,3 +24,7 @@ test("hashes a file the way git hash-object does", () => {
 test("writes the out-of-date note as a caution aside linking to the English page", () => {
   assert.equal(outdatedAside("Puede que esté\n desactualizada [ver].", "/docs/dev/guides/a/"), ":::caution\n[Puede que esté desactualizada \\[ver\\].](/docs/dev/guides/a/)\n:::\n\n");
 });
+
+test("escapes HTML in the out-of-date note", () => {
+  assert.equal(outdatedAside("Vieja <img src=x onerror=alert(1)> & *ya*", "/a/"), ":::caution\n[Vieja &lt;img src=x onerror=alert(1)&gt; &amp; \\*ya\\*](/a/)\n:::\n\n");
+});

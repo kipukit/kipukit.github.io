@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { markdownProblems, safeLanguageLabel, unsafeTarget } from "./safety.mjs";
+
+test("accepts code, comparisons and safe links", () => {
+  const page = [
+    "Data lives under `res://content/<pack>/data/`, and 1 < 2 > 0.",
+    "",
+    "```html",
+    "<script>alert(1)</script>",
+    "```",
+    "",
+    "    <img src=x onerror=alert(1)>",
+    "",
+    "| `move <up\\|down>` | `EventActionMove` |",
+    "",
+    "[a](overworld.md#map) [b](https://x.y) [c](mailto:a@b.c) [d](/docs/) [e](#top) ![f](images/a.png) <https://x.y>",
+    "",
+    "[g]: ../contributing/README.md",
+  ].join("\n");
+  assert.deepEqual(markdownProblems(page), []);
+});
+
+test("rejects raw HTML outside code", () => {
+  for (const html of ["<script>alert(1)</script>", '<img src=x onerror="alert(1)">', '<iframe src="https://x.y"></iframe>', "<style>body{}</style>", "<!-- note -->", "<a\nhref=x>a</a>", "text <b>bold</b>", ":::note[<b>x</b>]\n:::"]) {
+    assert.notDeepEqual(markdownProblems(`Intro.\n\n${html}\n`), [], html);
+  }
+  assert.match(markdownProblems("a\n\n<script>alert(1)</script>")[0], /^line 3: raw HTML/);
+});
+
+test("rejects links that are not http, https, mailto or relative", () => {
+  for (const link of ["[x](javascript:alert(1))", "[x](JavaScript:alert(1))", "[x](java&#115;cript:alert(1))", "[x](<javascript:alert(1)>)", "![x](data:image/svg+xml;base64,PHN2Zz4=)", "<javascript:alert(1)>", "[x][r]\n\n[r]: vbscript:msgbox(1)"]) {
+    assert.notDeepEqual(markdownProblems(`Intro.\n\n${link}\n`), [], link);
+  }
+  assert.equal(unsafeTarget("java\tscript:alert(1)"), true);
+  assert.equal(unsafeTarget("https://x.y"), false);
+  assert.equal(unsafeTarget("../a/b:c"), false);
+});
+
+test("a language name is letters and a few punctuation marks", () => {
+  for (const label of ["Español", "Português (Brasil)", "中文", "ʻŌlelo Hawaiʻi", "Bahasa Indonesia"]) assert.ok(safeLanguageLabel(label), label);
+  for (const label of ["Español <script>alert(1)</script>", "Español <b>x</b>", "a&amp;b", "x\"y", " Español", ""]) assert.ok(!safeLanguageLabel(label), label);
+});
