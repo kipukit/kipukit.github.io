@@ -63,3 +63,15 @@ test("allows only the sync's own anchors and diagram containers as HTML", async 
   assert.notDeepEqual(await markdownProblems('<div id="x" class="heading-alias" onclick="alert(1)"></div>\n'), []);
   assert.notDeepEqual(await markdownProblems('<div class="mermaid-diagram"><pre class="mermaid-source"><code><img src=x onerror=alert(1)></code></pre></div>\n'), []);
 });
+
+test("in the build, only raw HTML from the page source counts", async () => {
+  const { safetyVisitor } = await import("./safety.mjs");
+  const found = [];
+  const visitor = safetyVisitor((message) => found.push(message));
+  visitor.raw({ type: "raw", value: '<svg viewBox="0 0 24 24"></svg>' }, {});
+  assert.deepEqual(found, []);
+  visitor.raw({ type: "raw", value: "<svg onload=alert(1)>", position: { start: { line: 4 } } }, {});
+  assert.deepEqual(found, ['line 4: raw HTML "<svg onload=alert(1)>"']);
+  visitor.element.visit({ type: "element", tagName: "img", properties: { src: "x", onError: "alert(1)" } }, {});
+  assert.equal(found.length, 2);
+});

@@ -39,7 +39,10 @@ export function safetyVisitor(record) {
     name: "kipukit-rendered-safety",
     options: { position: true },
     raw(node, ctx) {
-      if (!ALLOWED_RAW.some((pattern) => pattern.test(node.value))) report(`raw HTML ${snippet(node.value)}`, node, ctx);
+      // Raw HTML written in the page has a source position. Raw nodes without
+      // one are added by the site's own plugins, such as the icons of
+      // Starlight's asides.
+      if (node.position && !ALLOWED_RAW.some((pattern) => pattern.test(node.value))) report(`raw HTML ${snippet(node.value)}`, node, ctx);
     },
     element: {
       filter: [],
