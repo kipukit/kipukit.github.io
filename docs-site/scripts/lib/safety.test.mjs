@@ -57,21 +57,45 @@ test("reads table cells the way the site renders them (GFM)", async () => {
   assert.deepEqual(await markdownProblems(table("| `move <up\\|down>` | `EventActionMove` |")), []);
 });
 
-test("allows only the sync's own anchors and diagram containers as HTML", async () => {
-  assert.deepEqual(await markdownProblems('<div id="pack-layout" class="heading-alias"></div>\n<div id="setup" class="heading-alias"></div>\n\n## Título\n'), []);
-  assert.deepEqual(await markdownProblems('<div class="mermaid-diagram"><pre class="mermaid-source"><code>graph TD\n  A--&gt;B</code></pre></div>\n'), []);
-  assert.notDeepEqual(await markdownProblems('<div id="x" class="heading-alias" onclick="alert(1)"></div>\n'), []);
-  assert.notDeepEqual(await markdownProblems('<div class="mermaid-diagram"><pre class="mermaid-source"><code><img src=x onerror=alert(1)></code></pre></div>\n'), []);
+const visit = (nodes) => {
+  return import("./safety.mjs").then(({ safetyVisitor }) => {
+    const found = [];
+    const visitor = safetyVisitor((message) => found.push(message));
+    for (const node of nodes) visitor.raw(node, {});
+    return found;
+  });
+};
+const at = (line) => ({ start: { line } });
+
+test("the sync allows no raw HTML at all, not even what looks like its own", async () => {
+  for (const html of ['<div id="starlight__search" class="heading-alias"></div>', '<div class="mermaid-diagram"><pre class="mermaid-source"><code>graph TD</code></pre></div>']) {
+    assert.notDeepEqual(await markdownProblems(`${html}\n`), [], html);
+  }
 });
 
-test("in the build, only raw HTML from the page source counts", async () => {
+test("the build allows the sync's anchors and diagram containers", async () => {
+  assert.deepEqual(await visit([{ type: "raw", value: '<div id="pack-layout" class="heading-alias"></div>\n<div id="setup" class="heading-alias"></div>\n', position: at(1) }]), []);
+  assert.deepEqual(await visit([{ type: "raw", value: '<div class="mermaid-diagram"><pre class="mermaid-source"><code>graph TD\n  A--&gt;B</code></pre></div>', position: at(1) }]), []);
+  assert.equal((await visit([{ type: "raw", value: '<div id="x" class="heading-alias" onclick="alert(1)"></div>', position: at(1) }])).length, 1);
+  assert.equal((await visit([{ type: "raw", value: '<div class="mermaid-diagram"><pre class="mermaid-source"><code><img src=x onerror=alert(1)></code></pre></div>', position: at(1) }])).length, 1);
+});
+
+test("in the build, a raw node without a position may only be Starlight's aside icon", async () => {
+  const icon = (await import(new URL("components-internals/Icons.js", import.meta.resolve("@astrojs/starlight")).href)).Icons.information;
+  const aside = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="starlight-aside__icon">${icon}</svg>`;
+  assert.deepEqual(await visit([{ type: "raw", value: aside }]), []);
+  assert.equal((await visit([{ type: "raw", value: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="starlight-aside__icon"><path d="M0"/></svg>' }])).length, 1);
+  assert.equal((await visit([{ type: "raw", value: "<img src=x onerror=alert(1)>" }])).length, 1);
+  assert.deepEqual(await visit([{ type: "raw", value: "<svg onload=alert(1)>", position: at(4) }]), ['line 4: raw HTML "<svg onload=alert(1)>"']);
   const { safetyVisitor } = await import("./safety.mjs");
   const found = [];
-  const visitor = safetyVisitor((message) => found.push(message));
-  visitor.raw({ type: "raw", value: '<svg viewBox="0 0 24 24"></svg>' }, {});
-  assert.deepEqual(found, []);
-  visitor.raw({ type: "raw", value: "<svg onload=alert(1)>", position: { start: { line: 4 } } }, {});
-  assert.deepEqual(found, ['line 4: raw HTML "<svg onload=alert(1)>"']);
-  visitor.element.visit({ type: "element", tagName: "img", properties: { src: "x", onError: "alert(1)" } }, {});
-  assert.equal(found.length, 2);
+  safetyVisitor((message) => found.push(message)).element.visit({ type: "element", tagName: "img", properties: { src: "x", onError: "alert(1)" } }, {});
+  assert.equal(found.length, 1);
+});
+
+test("reads directives as the site does, so a page cannot pass the sync and fail the build", async () => {
+  for (const page of ["`x\n:::note\n<img src=x onerror=alert(1)>\n:::\n`\n", ":::note[<b>title</b>]\nx\n:::\n", ":::foo\n- <img src=x onerror=alert(1)>\n:::\n", "a :t[<i>x</i>] b\n"]) {
+    assert.notDeepEqual(await markdownProblems(page), [], page);
+  }
+  assert.deepEqual(await markdownProblems(':::caution\nSafe [link](../a/) and "quotes" -- here.\n:::\n'), []);
 });

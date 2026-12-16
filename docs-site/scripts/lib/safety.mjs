@@ -4,10 +4,11 @@ import { markdownToHtml } from "satteri";
 const SAFE_SCHEMES = new Set(["http", "https", "mailto"]);
 // Properties (in hast's camelCase) that hold a URL a browser may load or follow.
 const URL_PROPERTIES = ["href", "src", "srcSet", "action", "formAction", "poster", "cite", "data", "xLinkHref", "background", "longDesc", "useMap", "manifest", "ping"];
-// The only raw HTML a page may render is what the sync itself writes: the
-// English anchors of a translation (headings.mjs) and the Mermaid container
-// (mermaid.mjs), whose source is escaped.
-const ALLOWED_RAW = [
+// The only raw HTML a built page may render is what the sync itself writes
+// after checking the page: the English anchors of a translation
+// (headings.mjs) and the Mermaid container (mermaid.mjs), whose source is
+// escaped. The sync's own check allows none (see markdownProblems).
+const SYNC_RAW = [
   /^(?:<div id="[\p{L}\p{N}_-]+" class="heading-alias"><\/div>\s*)+$/u,
   /^<div class="mermaid-diagram"><pre class="mermaid-source"><code>[^<>]*<\/code><\/pre><\/div>\s*$/,
 ];
@@ -24,6 +25,20 @@ export function unsafeTarget(url) {
   return scheme !== undefined && !SAFE_SCHEMES.has(scheme);
 }
 
+// Starlight's asides add their icon as raw HTML with no source position: the
+// aside icon SVG around one of Starlight's built-in icons (a custom icon must
+// be a built-in one, or Starlight throws). Exactly those strings are allowed
+// without a position. If Starlight's icons cannot be read, none is, and a page
+// with an aside fails the build rather than letting anything through.
+const ASIDE_ICONS = await (async () => {
+  try {
+    const { Icons } = await import(new URL("components-internals/Icons.js", import.meta.resolve("@astrojs/starlight")).href);
+    return new Set(Object.values(Icons).map((icon) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="starlight-aside__icon">${icon}</svg>`));
+  } catch {
+    return new Set();
+  }
+})();
+
 const snippet = (text) => JSON.stringify(String(text).trim().slice(0, 60));
 
 /**
@@ -33,16 +48,17 @@ const snippet = (text) => JSON.stringify(String(text).trim().slice(0, 60));
  * relative. It sees the page as rendered, GFM tables included, so it cannot
  * read a construct differently from the renderer.
  */
-export function safetyVisitor(record) {
+export function safetyVisitor(record, { allowSyncHtml = true } = {}) {
+  const allowed = allowSyncHtml ? SYNC_RAW : [];
   const report = (message, node, ctx) => record(node.position ? `line ${node.position.start.line}: ${message}` : message, ctx);
   return {
     name: "kipukit-rendered-safety",
     options: { position: true },
     raw(node, ctx) {
-      // Raw HTML written in the page has a source position. Raw nodes without
-      // one are added by the site's own plugins, such as the icons of
-      // Starlight's asides.
-      if (node.position && !ALLOWED_RAW.some((pattern) => pattern.test(node.value))) report(`raw HTML ${snippet(node.value)}`, node, ctx);
+      // Raw HTML written in the page has a source position; the only raw node
+      // without one is Starlight's aside icon.
+      const fine = node.position ? allowed.some((pattern) => pattern.test(node.value)) : ASIDE_ICONS.has(node.value);
+      if (!fine) report(`raw HTML ${snippet(node.value)}`, node, ctx);
     },
     element: {
       filter: [],
@@ -60,16 +76,37 @@ export function safetyVisitor(record) {
   };
 }
 
+// The Markdown features the site renders with: Astro's defaults (GFM, smart
+// punctuation) and Starlight's directives (asides), so a page reads the same
+// to the sync as to the build.
+export const SITE_FEATURES = { gfm: true, smartPunctuation: true, directive: true };
+
 /**
  * The problems that keep a Markdown page off the site, found by rendering it
- * with the site's Markdown engine (Sätteri, with GFM) and checking the
- * result with safetyVisitor.
+ * with the site's Markdown engine and features and checking the result with
+ * safetyVisitor. No raw HTML at all is allowed here: the sync adds its
+ * anchors and diagram containers after this check.
  */
 export async function markdownProblems(markdown) {
   const problems = [];
-  await markdownToHtml(markdown, { features: { gfm: true }, hastPlugins: [safetyVisitor((message) => problems.push(message))] });
+  await markdownToHtml(markdown, {
+    features: SITE_FEATURES,
+    mdastPlugins: [keepDirectives],
+    hastPlugins: [safetyVisitor((message) => problems.push(message), { allowSyncHtml: false })],
+  });
   return problems;
 }
+
+// Without Starlight, Sätteri drops directives from the output. On the site,
+// an aside or an unknown container keeps its content, and an unknown text or
+// leaf directive shows as text, so here every directive keeps its content
+// (label included) to be checked: never laxer than the site.
+const keepDirectives = {
+  name: "kipukit-keep-directives",
+  containerDirective: (node) => ({ type: "paragraph", data: { hName: "div" }, children: [...node.children] }),
+  leafDirective: (node) => ({ type: "paragraph", children: [...node.children] }),
+  textDirective: (node) => ({ type: "emphasis", children: [...node.children] }),
+};
 
 /**
  * The same check inside the site build (astro.config.mjs): the build fails on
