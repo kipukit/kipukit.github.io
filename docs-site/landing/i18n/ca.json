@@ -1,0 +1,142 @@
+{
+  "locale": {
+    "label": "Català",
+    "og": "ca_ES"
+  },
+  "meta": {
+    "title": "Kipukit: framework de RPG de criatures per a Godot",
+    "description": "Framework de codi obert per fer RPG de criatures amb tiles a Godot 4. Porta scripts d'esdeveniments llegibles, mapes per capes, packs de contingut i combats. Encara sense versió 1.0, amb llicència MIT.",
+    "ogDescription": "Fes RPG de criatures amb tiles a Godot 4: scripts d'esdeveniments llegibles, mapes per capes i packs de contingut."
+  },
+  "nav": {
+    "skip": "Salta al contingut",
+    "main": "Principal",
+    "editor": "Editor",
+    "events": "Esdeveniments",
+    "packs": "Packs",
+    "compare": "Comparativa",
+    "docs": "Docs",
+    "follow": "Segueix-lo a GitHub",
+    "language": "Idioma",
+    "menu": "Menú",
+    "quickActions": "Accions ràpides"
+  },
+  "hero": {
+    "kicker": "Gratuït i de codi obert per a Godot 4, encara sense 1.0",
+    "title": "Framework de RPG de criatures per a Godot",
+    "lead": "Kipukit porta a l'editor de Godot tot el que necessita un RPG de criatures: el mapa del món, els combats, les captures i les partides desades. Els mapes, els esdeveniments i les dades del joc s'editen allà, i el teu joc és un pack que guardes a git.",
+    "tryEditor": "Prova l'editor"
+  },
+  "editor": {
+    "label": "Rèplica interactiva dels editors de mapes i d'esdeveniments de Kipukit",
+    "sceneTree": "Arbre d'escena del mapa",
+    "map": "Una clariana del bosc feta amb tiles: una casa, un camí, un riu amb un pont, arbres i dos personatges",
+    "dock": "Panell",
+    "suggestions": "Suggeriments"
+  },
+  "notes": [
+    {
+      "title": "Capes a qualsevol alçada",
+      "text": "RPG Maker XP dona tres capes de tiles a cada mapa. Els mapes de Kipukit admeten totes les que hi afegeixis, cadascuna a la seva alçada, per a ponts i desnivells."
+    },
+    {
+      "title": "Mapes que es carreguen mentre camines",
+      "text": "Els mapes es van carregant al voltant del jugador, i els muntes a l'editor amb el panell Map al costat del viewport."
+    },
+    {
+      "title": "Prova els panells de dalt",
+      "text": "Amaga una capa, abaixa el pont o activa la col·lisió a la pestanya Map. A la pestanya Inspector tens l'script del Ranger, a punt per editar."
+    }
+  ],
+  "events": {
+    "title": "Esdeveniments de RPG, línia a línia",
+    "lead": "Cada línia és un pas: mirar el jugador, dir alguna cosa, activar un flag, caminar dues caselles. Cada canvi apareix a git i es llegeix sense esforç.",
+    "text": "Cada ordre és un script curt de Godot com aquest. Escriu les teves igual i sortiran als suggeriments de l'editor, al costat de les que ja hi venen de sèrie.",
+    "scriptLabel": "L'editor de scripts de Godot amb l'script de l'ordre d'esdeveniment heal",
+    "diffLabel": "git diff de l'script del Ranger"
+  },
+  "packs": {
+    "title": "El teu RPG és un pack",
+    "lead": "El teu joc viu a la seva pròpia carpeta i afegeix o substitueix contingut del motor per id. Els complements d'altres persones també són packs: marca'n un i les seves criatures s'afegeixen a la teva base de dades.",
+    "updates": "Quan actualitzes el motor només se'n substitueixen les carpetes. Els teus packs i les teves partides desades no es toquen.",
+    "database": "Espècies, moviments, objectes i la taula de tipus tenen la seva pròpia pestanya Database a l'editor. Tria una entrada i canvia-la en un formulari. La pestanya t'avisa de les dades trencades, com una espècie sense tipus.",
+    "label": "Rèplica interactiva del panell Packs al costat de la pantalla Database",
+    "corePack": "Pack Core, obligatori",
+    "speciesList": "Espècies"
+  },
+  "compare": {
+    "title": "Kipukit al costat d'Essentials a RPG Maker XP",
+    "lead": "Tots els fitxers de Kipukit són text, així que git mostra exactament què ha canviat i un equip sencer pot treballar en el mateix joc.",
+    "them": "Essentials a RPG Maker XP",
+    "rows": [
+      { "label": "Capes de tiles per mapa", "them": "3", "us": "Totes les que hi afegeixis, cadascuna a la seva alçada" },
+      { "label": "Dades del joc", "them": "Fitxers PBS .txt que s'editen a mà. Alguns tenen editor al menú Debug del joc en marxa", "us": "Una pestanya Database a l'editor de Godot, amb un formulari per entrada i avisos de dades trencades" },
+      { "label": "Mapes i esdeveniments", "them": "Fitxers binaris .rxdata", "us": "Fitxers de text: .tscn, .tres, .gd" },
+      { "label": "Complements", "them": "Plugins que modifiquen els scripts de Ruby i poden xocar entre ells", "us": "Packs que actives i ordres que el motor troba tot sol" },
+      { "label": "Motor", "them": "RPG Maker XP, de pagament i de codi tancat", "us": "Godot 4, gratuït i de codi obert" }
+    ]
+  },
+  "footer": {
+    "title": "Segueix Kipukit de camí a la 1.0",
+    "text": "Encara no hi ha cap versió publicada. La primera s'obrirà a l'editor estàndard de Godot 4.7.2 i funcionarà sense connexió.",
+    "lede": "RPG de criatures, fets amb Godot.",
+    "onThisPage": "En aquesta pàgina",
+    "project": "Projecte",
+    "documentation": "Documentació (en anglès)",
+    "brandKit": "Kit de marca",
+    "licence": "Llicència MIT",
+    "tiles": "Tiles: Kenney (CC0).",
+    "godot": "Kipukit no està afiliat a la Godot Foundation ni té el seu suport."
+  },
+  "demo": {
+    "pause": "Pausa la demo",
+    "play": "Reprèn la demo",
+    "showLayer": "Mostra la capa {layer}",
+    "lowerLayer": "Abaixa la capa {layer}",
+    "raiseLayer": "Puja la capa {layer}",
+    "layerCollision": "Col·lisió de la capa {layer}",
+    "sayLuck": "Molta sort allà fora.",
+    "sayTakeMap": "Agafa aquest mapa.",
+    "sayTakeMapOld": "Agafa això.",
+    "sayTakeMapNew": "Agafa aquest mapa, amic."
+  },
+  "ui": {
+    "tab2d": "2D",
+    "tabScript": "Script",
+    "tabDatabase": "Database",
+    "tabWorld": "World",
+    "tabScene": "Scene",
+    "tabImport": "Import",
+    "tabMap": "Map",
+    "tabInspector": "Inspector",
+    "layers": "Layers",
+    "actors": "Actors",
+    "collision": "Collision",
+    "interactSource": "Interact Source",
+    "enterTileSource": "Enter Tile Source",
+    "loopSource": "Loop Source",
+    "suggestCommand": "command",
+    "suggestKeyword": "keyword",
+    "suggestFlag": "flag",
+    "noChanges": "no changes",
+    "tabFileSystem": "FileSystem",
+    "tabPacks": "Packs",
+    "contentPacks": "Content packs",
+    "workspace": "Workspace: my_game",
+    "required": "Required",
+    "writable": "Writable (workspace)",
+    "locked": "Locked",
+    "tabSpecies": "Species",
+    "tabMoves": "Moves",
+    "tabItems": "Items",
+    "tabTypeChart": "Type Chart",
+    "search": "Search...",
+    "speciesCount": "{count} species",
+    "fieldName": "Name",
+    "fieldType": "Type 1",
+    "fieldCaptureRate": "Capture rate",
+    "fieldEvolvesInto": "Evolves into",
+    "fieldPack": "Pack",
+    "none": "None"
+  }
+}

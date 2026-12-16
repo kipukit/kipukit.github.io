@@ -80,7 +80,12 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
       <div class="nav__item"><a class="nav__link" href="/docs/" hreflang={docsLang}>{t.nav.docs}</a></div>
     </nav>
     <div class="nav__actions">
-      {others.map((l) => <a class="nav__link kk-lang" href={getRelativeLocaleUrl(l, "")} hreflang={l} lang={l} aria-label={strings[l].locale.label}><span class="kk-lang__name">{strings[l].locale.label}</span><span class="kk-lang__code" aria-hidden="true">{l.toUpperCase()}</span></a>)}
+      <div class="kk-lang">
+        <svg class="kk-lang__icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c-1.9 1.7-2.8 3.8-2.8 6.25S6.1 12.55 8 14.25M8 1.75c1.9 1.7 2.8 3.8 2.8 6.25S9.9 12.55 8 14.25"/></svg>
+        <ul aria-label={t.nav.language}>
+          {others.map((l) => <li><a class="nav__link" href={getRelativeLocaleUrl(l, "")} hreflang={l} lang={l} aria-label={strings[l].locale.label}><span class="kk-lang__name">{strings[l].locale.label}</span><span class="kk-lang__code" aria-hidden="true">{l.toUpperCase()}</span></a></li>)}
+        </ul>
+      </div>
       <a class="btn btn--primary" href="https://github.com/kipukit">{t.nav.follow}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label={t.nav.menu}>
