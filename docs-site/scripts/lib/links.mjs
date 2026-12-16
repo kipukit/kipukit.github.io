@@ -21,19 +21,32 @@ const BLOCK_START = /^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|\||\[[^\]]+\]:)/;
 export function makeLinkRewriter(context) {
   const { base, ref, isDirectory, exists, classByPath, classUrl, warnings, enginePublic = false } = context;
 
-  function pageUrl(repoPath) {
+  // The site path of a guide or contributing page under the version base,
+  // without the language: docs/guides/a.md and docs/es/guides/a.md are both
+  // `guides/a/`. Null for any other file.
+  function pageSlug(repoPath) {
     const translated = translatedGuide(repoPath);
     const match = (translated ? `docs/guides/${translated.rest}` : repoPath).match(/^docs\/(guides|contributing)\/(.+)\.md$/);
     if (!match) {
       return null;
     }
     const [, section, stem] = match;
-    return stem === "README" ? `${base}/${section}/` : `${base}/${section}/${stem}/`;
+    return stem === "README" ? `${section}/` : `${section}/${stem}/`;
+  }
+
+  // A link between pages is relative, so it stays in the language of the
+  // page that shows it: an English page shown under /es/ (Starlight's
+  // fallback) links to the Spanish pages, as the engine's Guides tab does.
+  function pageLink(fromFile, slug) {
+    const from = pageSlug(fromFile);
+    if (!from) {
+      return `${base}/${slug}`;
+    }
+    const relative = path.posix.relative(`/${from}`, `/${slug}`);
+    return relative === "" ? "./" : `${relative}/`;
   }
 
   function rewriteTarget(target, fromFile) {
-    const language = translatedGuide(fromFile)?.language;
-    const localize = (url) => (language && url.startsWith(`${base}/`) ? `${base}/${language}${url.slice(base.length)}` : url);
     if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("#")) {
       return target;
     }
@@ -42,21 +55,18 @@ export function makeLinkRewriter(context) {
     const hash = hashIndex < 0 ? "" : target.slice(hashIndex);
     const repoPath = rawPath.startsWith("/") ? rawPath.slice(1) : path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), rawPath));
 
-    const page = pageUrl(repoPath);
+    const page = pageSlug(repoPath);
     if (page) {
-      return localize(page) + hash;
+      return pageLink(fromFile, page) + hash;
     }
     const image = repoPath.match(/^docs\/(guides|contributing)\/images\/(.+)$/);
     if (image && IMAGE_FOLDERS.includes(image[1])) {
       return `${base}/images/${image[1]}/${image[2]}`;
     }
-    const translatedImage = translatedGuide(repoPath);
-    if (translatedImage?.rest.startsWith("images/")) {
-      return `${base}/images/${translatedImage.language}/guides/${translatedImage.rest.slice("images/".length)}`;
-    }
     const className = classByPath.get(repoPath);
     if (className) {
-      return localize(classUrl(className));
+      const url = classUrl(className);
+      return url.startsWith(`${base}/`) ? pageLink(fromFile, url.slice(base.length + 1)) : url;
     }
     if (!exists(repoPath)) {
       warnings.push(`${fromFile}: link target not found in the repository: ${target}`);

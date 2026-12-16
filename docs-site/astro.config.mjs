@@ -36,6 +36,7 @@ export default defineConfig({
       logo: { light: "./src/assets/logo-light.svg", dark: "./src/assets/logo-dark.svg", alt: "Kipukit", replacesTitle: true },
       favicon: "/favicon.ico",
       ...i18n,
+      routeMiddleware: "./src/routeData.ts",
       social: [{ icon: "github", label: "GitHub", href: enginePublic ? "https://github.com/kipukit/kipukit" : "https://github.com/kipukit" }],
       customCss: ["./src/styles/theme.css"],
       expressiveCode: { shiki: { langs: [eventGrammar(readGenerated("event-keywords.json", null))] } },

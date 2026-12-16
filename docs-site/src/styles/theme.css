@@ -164,3 +164,12 @@ h4,
 .mermaid-diagram:not(.mermaid-rendered):not(.mermaid-failed) pre {
   opacity: 0.6;
 }
+
+/* The English anchors of a translated page (see scripts/lib/headings.mjs):
+   empty targets just above the heading they stand for. */
+.sl-markdown-content .heading-alias {
+  display: block;
+  height: 0;
+  margin: 0 !important;
+  scroll-margin-top: calc(var(--sl-nav-height) + 1.5rem);
+}

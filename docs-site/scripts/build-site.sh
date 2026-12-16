@@ -53,6 +53,7 @@ build_version() {
     cd "$site"
     node scripts/sync-engine.mjs --engine "$snapshot" --version "$label" --ref "$display_ref" --godot "$GODOT"
     DOCS_VERSION="$label" npx astro build
+    node scripts/check-anchors.mjs "$snapshot/docs" dist
   )
   rm -rf "$OUT/docs/$label"
   cp -r "$site/dist" "$OUT/docs/$label"
