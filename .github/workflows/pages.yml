@@ -95,24 +95,6 @@ jobs:
         with:
           path: _site
 
-      - name: Prepare preview
-        if: github.event_name == 'pull_request'
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          mkdir preview
-          mv _site preview/site
-          echo "$PR_NUMBER" > preview/number
-
-      - name: Upload preview
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: preview
-          path: preview
-          include-hidden-files: true
-          retention-days: 7
-
   deploy:
     name: Deploy
     needs: build

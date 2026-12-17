@@ -168,18 +168,3 @@ To run the same checks locally (optional): `npm test` in `docs-site/`, `node doc
 2. Switch Pages to the workflow: in Settings, Pages, set Source to "GitHub Actions" (it is "Deploy from a branch" today).
 
 The engine's `notify_website.yml` workflow sends `repository_dispatch` with event type `engine-updated` to this repository when `main` changes classes or docs and on every release tag, so the docs rebuild on their own. It authenticates with the engine secret `WEBSITE_DISPATCH_TOKEN`, a fine-grained token owned by the `kipukit` organization with Contents read and write on this repository.
-
-### Pull request previews
-
-Every pull request build uploads the site as the `preview` artifact. `.github/workflows/preview.yml` runs after it, in this repository's context, and publishes that artifact to [Cloudflare Pages](https://pages.cloudflare.com/) (free plan) at `https://pr-<number>.kipukit-previews.pages.dev/`, then comments the address on the pull request and updates the comment on every push. Each pull request gets its own address at the root of a domain, so the site's absolute paths work as on kipukit.github.io, and it opens on a phone.
-
-It is safe for pull requests from forks: the fork's build has no secrets, and the preview workflow never runs the fork's code. It only uploads the built files (after removing `_worker.js`, the one file that Cloudflare would run), and deploys only when the artifact's pull request still points at the commit that was built.
-
-Previews stay off until this one-time setup is done:
-
-1. Create a free Cloudflare account and a Pages project named `kipukit-previews` with direct upload (Workers and Pages, Create, Pages, "Upload assets"; or `npx wrangler pages project create kipukit-previews --production-branch main`). Another name works if you set it in the Actions variable `PREVIEW_PROJECT`.
-2. Create an API token with the permission "Account, Cloudflare Pages, Edit" and store it in this repository as the Actions secret `CLOUDFLARE_API_TOKEN`; store the account id (shown on the dashboard) as `CLOUDFLARE_ACCOUNT_ID`.
-
-Until then the workflow notes that previews are off and succeeds. A preview can also be opened by hand: download the `preview` artifact from the run, unzip it and serve `site/` with `python3 -m http.server -d site 8000`.
-
-Kipukit is not affiliated with or endorsed by the Godot Foundation.
