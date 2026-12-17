@@ -154,7 +154,7 @@
       "sideText": "A .txt file you edit by hand, outside the editor.",
       "label": "The same species, Pondle, as a block of a .txt file in the style of the Essentials PBS files",
       "quiet": "Plain text: the file does not know what a type or a move is.",
-      "broken": "No warning. The .txt takes whatever you type, and the mistake shows up when the game compiles it or in the middle of a playthrough.",
+      "broken": "Nothing warns you while you edit. The mistake shows up when the game compiles the files, or later, while playing.",
       "single": "There are no packs here: there is one [PONDLE] block, and to change it you edit that same block."
     },
     "panel": {
@@ -198,10 +198,10 @@
     "status": {
       "start": "Your pack covers the defaults Pondle with its own. Change a field and watch both sides.",
       "saved": "Saved in your pack, in pondle.tres. In the .txt the same line changes, but there you type it yourself.",
-      "type": "In the .txt, WATR is not a type and nothing warns you. In Kipukit you pick the type from a list: if it is missing, the Pondle row is flagged with No type.",
-      "move": "In the .txt, SNRAL is not a move and nothing warns you. In Kipukit you pick the move from a list: if one is missing, the row is flagged.",
-      "evo": "In the .txt, PONDRKE is not a species and nothing warns you. In Kipukit, an evolution with no target flags the row as an error.",
-      "broken": "Something broke: the Pondle row is flagged and the Issues tab lists it. In the .txt, nothing.",
+      "type": "In the .txt, WATR is not a type, but nothing warns you while you type: you find out when the game compiles. In Kipukit you pick the type from a list, and if it is missing, the Pondle row is flagged with No type right away.",
+      "move": "In the .txt, SNRAL is not a move, and you will not know until the game compiles. In Kipukit you pick the move from a list, and if one is missing, the row is flagged right away.",
+      "evo": "In the .txt, PONDRKE is not a species, and you will not know until the game compiles. In Kipukit, an evolution with no target flags the row as an error while you edit.",
+      "broken": "Something broke: the Pondle row is flagged and the Issues tab lists it. In the .txt you would not know until the game compiles.",
       "fixed": "Fixed: the Pondle row is clean again.",
       "yoursOn": "Your pack covers the defaults Pondle again with its own, which has the same id.",
       "yoursOff": "Without your pack the defaults Pondle counts, and it is locked. Yours is not deleted: it just stops covering it.",

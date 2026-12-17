@@ -154,7 +154,7 @@
       "sideText": "Un archivo .txt que editas a mano, fuera del editor.",
       "label": "La misma especie, Pondle, como bloque de un archivo .txt al estilo de los PBS de Essentials",
       "quiet": "Texto plano: el archivo no sabe qué es un tipo ni un movimiento.",
-      "broken": "Ningún aviso. El .txt acepta lo que escribas, y el fallo sale al compilar o en plena partida.",
+      "broken": "Nada te avisa mientras editas. El fallo sale cuando el juego compila los archivos, o más tarde, jugando.",
       "single": "Aquí no hay packs: hay un solo bloque [PONDLE] y, para cambiarlo, editas ese mismo bloque."
     },
     "panel": {
@@ -198,10 +198,10 @@
     "status": {
       "start": "Tu pack tapa al Pondle de defaults con el suyo. Cambia un campo y mira los dos lados.",
       "saved": "Guardado en tu pack, en pondle.tres. En el .txt cambia la misma línea, pero ahí la escribes tú.",
-      "type": "En el .txt, WATR no es ningún tipo y nada te avisa. En Kipukit el tipo se elige de una lista: si falta, la fila de Pondle se marca con No type.",
-      "move": "En el .txt, SNRAL no es ningún movimiento y nada te avisa. En Kipukit el movimiento se elige de una lista: si falta uno, la fila se marca.",
-      "evo": "En el .txt, PONDRKE no es ninguna especie y nada te avisa. En Kipukit, una evolución sin destino marca la fila como error.",
-      "broken": "Algo se ha roto: la fila de Pondle se marca y la pestaña Issues lo apunta. En el .txt, nada.",
+      "type": "En el .txt, WATR no es ningún tipo, pero nada te avisa mientras escribes: lo verás cuando el juego compile. En Kipukit el tipo se elige de una lista, y si falta, la fila de Pondle se marca con No type al momento.",
+      "move": "En el .txt, SNRAL no es ningún movimiento, y no lo sabrás hasta que el juego compile. En Kipukit el movimiento se elige de una lista, y si falta uno, la fila se marca al momento.",
+      "evo": "En el .txt, PONDRKE no es ninguna especie, y no lo sabrás hasta que el juego compile. En Kipukit, una evolución sin destino marca la fila como error mientras editas.",
+      "broken": "Algo se ha roto: la fila de Pondle se marca y la pestaña Issues lo apunta. En el .txt no lo sabrías hasta compilar.",
       "fixed": "Arreglado: la fila de Pondle vuelve a estar limpia.",
       "yoursOn": "Tu pack vuelve a tapar al Pondle de defaults con el suyo, que tiene el mismo id.",
       "yoursOff": "Sin tu pack vale el Pondle de defaults, que está bloqueado. El tuyo no se borra: solo deja de taparlo.",

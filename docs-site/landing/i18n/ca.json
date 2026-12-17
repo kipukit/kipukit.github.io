@@ -154,7 +154,7 @@
       "sideText": "Un fitxer .txt que edites a mà, fora de l'editor.",
       "label": "La mateixa espècie, Pondle, com a bloc d'un fitxer .txt a l'estil dels PBS d'Essentials",
       "quiet": "Text pla: el fitxer no sap què és un tipus ni un moviment.",
-      "broken": "Cap avís. El .txt accepta el que hi escriguis, i l'error surt en compilar o en plena partida.",
+      "broken": "Res no t'avisa mentre edites. L'error surt quan el joc compila els fitxers, o més tard, jugant.",
       "single": "Aquí no hi ha packs: hi ha un sol bloc [PONDLE] i, per canviar-lo, edites aquest mateix bloc."
     },
     "panel": {
@@ -198,10 +198,10 @@
     "status": {
       "start": "El teu pack tapa el Pondle de defaults amb el seu. Canvia un camp i mira els dos costats.",
       "saved": "Desat al teu pack, a pondle.tres. Al .txt canvia la mateixa línia, però allà l'escrius tu.",
-      "type": "Al .txt, WATR no és cap tipus i res no t'avisa. A Kipukit el tipus es tria d'una llista: si falta, la fila de Pondle es marca amb No type.",
-      "move": "Al .txt, SNRAL no és cap moviment i res no t'avisa. A Kipukit el moviment es tria d'una llista: si en falta un, la fila es marca.",
-      "evo": "Al .txt, PONDRKE no és cap espècie i res no t'avisa. A Kipukit, una evolució sense destí marca la fila com a error.",
-      "broken": "S'ha trencat alguna cosa: la fila de Pondle es marca i la pestanya Issues ho apunta. Al .txt, res.",
+      "type": "Al .txt, WATR no és cap tipus, però res no t'avisa mentre escrius: ho veuràs quan el joc compili. A Kipukit el tipus es tria d'una llista, i si falta, la fila de Pondle es marca amb No type a l'instant.",
+      "move": "Al .txt, SNRAL no és cap moviment, i no ho sabràs fins que el joc compili. A Kipukit el moviment es tria d'una llista, i si en falta un, la fila es marca a l'instant.",
+      "evo": "Al .txt, PONDRKE no és cap espècie, i no ho sabràs fins que el joc compili. A Kipukit, una evolució sense destí marca la fila com a error mentre edites.",
+      "broken": "S'ha trencat alguna cosa: la fila de Pondle es marca i la pestanya Issues ho apunta. Al .txt no ho sabries fins a compilar.",
       "fixed": "Arreglat: la fila de Pondle torna a estar neta.",
       "yoursOn": "El teu pack torna a tapar el Pondle de defaults amb el seu, que té el mateix id.",
       "yoursOff": "Sense el teu pack val el Pondle de defaults, que està bloquejat. El teu no s'esborra: només el deixa de tapar.",
