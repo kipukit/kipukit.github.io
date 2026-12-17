@@ -14,6 +14,7 @@
     "editor": "Editor",
     "events": "Eventos",
     "packs": "Packs",
+    "database": "Base de datos",
     "compare": "Comparativa",
     "docs": "Docs",
     "follow": "Síguelo en GitHub",
@@ -59,7 +60,6 @@
     "title": "Tu RPG es un pack",
     "lead": "Tu juego vive en su propia carpeta y añade o sustituye contenido de Kipukit por id. Los añadidos de otras personas también son packs: marca uno y sus criaturas se suman a tu base de datos.",
     "updates": "Al actualizar Kipukit solo se reemplazan sus carpetas. Tus packs y tus partidas guardadas no se tocan.",
-    "database": "Especies, movimientos, objetos y la tabla de tipos tienen su propia pestaña Database en el editor. Elige una entrada y cámbiala en un formulario. La pestaña te avisa de los datos rotos, como una especie sin tipo.",
     "label": "Réplica interactiva del panel Packs junto a la pantalla Database",
     "corePack": "Pack Core, obligatorio",
     "speciesList": "Especies"
@@ -146,13 +146,107 @@
       ]
     }
   },
+  "database": {
+    "title": "Los datos del juego, en un formulario",
+    "lead": "En Essentials, especies y movimientos viven en archivos .txt que editas a mano. En Kipukit tienen su propia pestaña Database dentro del editor de Godot. Edita a Pondle en el formulario y compara los dos lados.",
+    "txt": {
+      "side": "Como en Essentials",
+      "sideText": "Un archivo .txt que editas a mano, fuera del editor.",
+      "label": "La misma especie, Pondle, como bloque de un archivo .txt al estilo de los PBS de Essentials",
+      "quiet": "Texto plano: el archivo no sabe qué es un tipo ni un movimiento.",
+      "broken": "Nada te avisa mientras editas. El fallo sale cuando el juego compila los archivos, o más tarde, jugando.",
+      "single": "Aquí no hay packs: hay un solo bloque [PONDLE] y, para cambiarlo, editas ese mismo bloque."
+    },
+    "panel": {
+      "side": "En Kipukit",
+      "sideText": "La pestaña Database, dentro del editor de Godot.",
+      "label": "Réplica interactiva de la pestaña Database de Kipukit, con la especie Pondle abierta en el formulario",
+      "tabs": "Categorías de datos",
+      "list": "Especies",
+      "moves": "Movimientos",
+      "form": "Formulario de la especie",
+      "issues": "Avisos de toda la base de datos"
+    },
+    "mistakes": {
+      "label": "Prueba un error",
+      "type": "Un tipo mal escrito",
+      "move": "Un movimiento que no existe",
+      "evo": "Una evolución sin destino",
+      "hint": "Vuelve a pulsar para arreglarlo."
+    },
+    "legend": {
+      "defaults": "defaults",
+      "leo": "pack de Leo",
+      "yours": "tu pack"
+    },
+    "active": "Packs activos",
+    "yours": {
+      "name": "Tu juego",
+      "text": "Su propio Pondle, con el mismo id que el de defaults"
+    },
+    "leo": {
+      "name": "Pesca, de Leo",
+      "text": "Suma a Reelfin y el movimiento Hook Cast"
+    },
+    "defaults": {
+      "name": "defaults",
+      "text": "Viene con Kipukit: tipos, especies y movimientos",
+      "always": "siempre"
+    },
+    "order": "Arriba manda: si dos packs traen la misma entrada, vale la del pack de más arriba.",
+    "happening": "Qué está pasando",
+    "status": {
+      "start": "Tu pack tapa al Pondle de defaults con el suyo. Cambia un campo y mira los dos lados.",
+      "saved": "Guardado en tu pack, en pondle.tres. En el .txt cambia la misma línea, pero ahí la escribes tú.",
+      "type": "En el .txt, WATR no es ningún tipo, pero nada te avisa mientras escribes: lo verás cuando el juego compile. En Kipukit el tipo se elige de una lista, y si falta, la fila de Pondle se marca con No type al momento.",
+      "move": "En el .txt, SNRAL no es ningún movimiento, y no lo sabrás hasta que el juego compile. En Kipukit el movimiento se elige de una lista, y si falta uno, la fila se marca al momento.",
+      "evo": "En el .txt, PONDRKE no es ninguna especie, y no lo sabrás hasta que el juego compile. En Kipukit, una evolución sin destino marca la fila como error mientras editas.",
+      "broken": "Algo se ha roto: la fila de Pondle se marca y la pestaña Issues lo apunta. En el .txt no lo sabrías hasta compilar.",
+      "fixed": "Arreglado: la fila de Pondle vuelve a estar limpia.",
+      "yoursOn": "Tu pack vuelve a tapar al Pondle de defaults con el suyo, que tiene el mismo id.",
+      "yoursOff": "Sin tu pack vale el Pondle de defaults, que está bloqueado. El tuyo no se borra: solo deja de taparlo.",
+      "leoOn": "El pack de Leo suma a Reelfin y Hook Cast. Son ids nuevos: se añaden sin tapar nada.",
+      "leoOff": "Sin el pack de Leo no hay Reelfin ni Hook Cast. Tu Pondle aún aprende Hook Cast, y su fila avisa de que ese movimiento ya no está.",
+      "locked": "{name} viene de {pack}, que está bloqueado. Para cambiarlo, tu pack trae otra entrada con el mismo id, como tu Pondle.",
+      "covered": "Este es el Pondle de defaults, tapado por el tuyo. Sigue ahí, sin cambios.",
+      "moves": "Los movimientos también dicen de qué pack vienen. Hook Cast es del pack de Leo.",
+      "issues": "La pestaña Issues reúne los avisos de todas las entradas."
+    },
+    "keysLabel": "Qué hace la pestaña Database",
+    "keys": [
+      {
+        "title": "Dentro de Godot",
+        "before": "La pestaña Database está ",
+        "em": "en el editor",
+        "after": ", junto a tus mapas y tus scripts. Sin herramientas aparte."
+      },
+      {
+        "title": "Eliges, no escribes",
+        "before": "Tipos, movimientos y evoluciones se ",
+        "em": "eligen de una lista",
+        "after": ", así que no hay nombres mal escritos."
+      },
+      {
+        "title": "Avisos al momento",
+        "before": "Una especie sin tipo o un movimiento que falta ",
+        "em": "marca su fila",
+        "after": " al instante. La pestaña Issues los reúne todos."
+      },
+      {
+        "title": "Cada entrada, su pack",
+        "before": "Cada fila dice ",
+        "em": "de qué pack viene",
+        "after": ". El tuyo tapa una entrada con el mismo id sin tocar la original."
+      }
+    ]
+  },
   "compare": {
     "title": "Kipukit junto a Essentials en RPG Maker XP",
     "lead": "Todos los archivos de Kipukit son texto, así que git muestra exactamente qué ha cambiado y un equipo entero puede trabajar en el mismo juego.",
     "them": "Essentials en RPG Maker XP",
     "rows": [
       { "label": "Capas de tiles por mapa", "them": "3", "us": "Todas las que añadas, cada una a su altura" },
-      { "label": "Datos del juego", "them": "Archivos PBS .txt que se editan a mano. Algunos tienen editor en el menú Debug del juego en marcha", "us": "Una pestaña Database en el editor de Godot, con un formulario por entrada y avisos de datos rotos" },
+      { "label": "Datos del juego", "them": "Archivos PBS .txt que se editan a mano. Algunos tienen editor en el menú Debug del juego en marcha", "us": "Una pestaña Database en el editor de Godot: un formulario por entrada, avisos de datos rotos y el pack de cada entrada" },
       { "label": "Mapas y eventos", "them": "Archivos binarios .rxdata", "us": "Archivos de texto: .tscn, .tres, .gd" },
       { "label": "Añadidos", "them": "Plugins que parchean los scripts de Ruby y pueden chocar entre sí", "us": "Packs que activas y comandos que Kipukit encuentra solo" },
       { "label": "Motor", "them": "RPG Maker XP, de pago y de código cerrado", "us": "Godot 4, gratis y de código abierto" }

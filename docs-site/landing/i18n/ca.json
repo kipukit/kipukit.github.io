@@ -14,6 +14,7 @@
     "editor": "Editor",
     "events": "Esdeveniments",
     "packs": "Packs",
+    "database": "Base de dades",
     "compare": "Comparativa",
     "docs": "Docs",
     "follow": "Segueix-lo a GitHub",
@@ -59,7 +60,6 @@
     "title": "El teu RPG és un pack",
     "lead": "El teu joc viu a la seva pròpia carpeta i afegeix o substitueix contingut de Kipukit per id. Els complements d'altres persones també són packs: marca'n un i les seves criatures s'afegeixen a la teva base de dades.",
     "updates": "Quan actualitzes Kipukit només se'n substitueixen les carpetes. Els teus packs i les teves partides desades no es toquen.",
-    "database": "Espècies, moviments, objectes i la taula de tipus tenen la seva pròpia pestanya Database a l'editor. Tria una entrada i canvia-la en un formulari. La pestanya t'avisa de les dades trencades, com una espècie sense tipus.",
     "label": "Rèplica interactiva del panell Packs al costat de la pantalla Database",
     "corePack": "Pack Core, obligatori",
     "speciesList": "Espècies"
@@ -146,13 +146,107 @@
       ]
     }
   },
+  "database": {
+    "title": "Les dades del joc, en un formulari",
+    "lead": "A Essentials, les espècies i els moviments viuen en fitxers .txt que edites a mà. A Kipukit tenen la seva pròpia pestanya Database dins de l'editor de Godot. Edita Pondle al formulari i compara els dos costats.",
+    "txt": {
+      "side": "Com a Essentials",
+      "sideText": "Un fitxer .txt que edites a mà, fora de l'editor.",
+      "label": "La mateixa espècie, Pondle, com a bloc d'un fitxer .txt a l'estil dels PBS d'Essentials",
+      "quiet": "Text pla: el fitxer no sap què és un tipus ni un moviment.",
+      "broken": "Res no t'avisa mentre edites. L'error surt quan el joc compila els fitxers, o més tard, jugant.",
+      "single": "Aquí no hi ha packs: hi ha un sol bloc [PONDLE] i, per canviar-lo, edites aquest mateix bloc."
+    },
+    "panel": {
+      "side": "A Kipukit",
+      "sideText": "La pestanya Database, dins de l'editor de Godot.",
+      "label": "Rèplica interactiva de la pestanya Database de Kipukit, amb l'espècie Pondle oberta al formulari",
+      "tabs": "Categories de dades",
+      "list": "Espècies",
+      "moves": "Moviments",
+      "form": "Formulari de l'espècie",
+      "issues": "Avisos de tota la base de dades"
+    },
+    "mistakes": {
+      "label": "Prova un error",
+      "type": "Un tipus mal escrit",
+      "move": "Un moviment que no existeix",
+      "evo": "Una evolució sense destí",
+      "hint": "Torna-hi a prémer per arreglar-ho."
+    },
+    "legend": {
+      "defaults": "defaults",
+      "leo": "pack d'en Leo",
+      "yours": "el teu pack"
+    },
+    "active": "Packs actius",
+    "yours": {
+      "name": "El teu joc",
+      "text": "El seu propi Pondle, amb el mateix id que el de defaults"
+    },
+    "leo": {
+      "name": "Pesca, d'en Leo",
+      "text": "Afegeix Reelfin i el moviment Hook Cast"
+    },
+    "defaults": {
+      "name": "defaults",
+      "text": "Ve amb Kipukit: tipus, espècies i moviments",
+      "always": "sempre"
+    },
+    "order": "Mana el de dalt: si dos packs porten la mateixa entrada, val la del pack de més amunt.",
+    "happening": "Què està passant",
+    "status": {
+      "start": "El teu pack tapa el Pondle de defaults amb el seu. Canvia un camp i mira els dos costats.",
+      "saved": "Desat al teu pack, a pondle.tres. Al .txt canvia la mateixa línia, però allà l'escrius tu.",
+      "type": "Al .txt, WATR no és cap tipus, però res no t'avisa mentre escrius: ho veuràs quan el joc compili. A Kipukit el tipus es tria d'una llista, i si falta, la fila de Pondle es marca amb No type a l'instant.",
+      "move": "Al .txt, SNRAL no és cap moviment, i no ho sabràs fins que el joc compili. A Kipukit el moviment es tria d'una llista, i si en falta un, la fila es marca a l'instant.",
+      "evo": "Al .txt, PONDRKE no és cap espècie, i no ho sabràs fins que el joc compili. A Kipukit, una evolució sense destí marca la fila com a error mentre edites.",
+      "broken": "S'ha trencat alguna cosa: la fila de Pondle es marca i la pestanya Issues ho apunta. Al .txt no ho sabries fins a compilar.",
+      "fixed": "Arreglat: la fila de Pondle torna a estar neta.",
+      "yoursOn": "El teu pack torna a tapar el Pondle de defaults amb el seu, que té el mateix id.",
+      "yoursOff": "Sense el teu pack val el Pondle de defaults, que està bloquejat. El teu no s'esborra: només el deixa de tapar.",
+      "leoOn": "El pack d'en Leo afegeix Reelfin i Hook Cast. Són ids nous: s'afegeixen sense tapar res.",
+      "leoOff": "Sense el pack d'en Leo no hi ha Reelfin ni Hook Cast. El teu Pondle encara aprèn Hook Cast, i la seva fila avisa que aquest moviment ja no hi és.",
+      "locked": "{name} ve de {pack}, que està bloquejat. Per canviar-lo, el teu pack porta una altra entrada amb el mateix id, com el teu Pondle.",
+      "covered": "Aquest és el Pondle de defaults, tapat pel teu. Encara hi és, sense canvis.",
+      "moves": "Els moviments també diuen de quin pack vénen. Hook Cast és del pack d'en Leo.",
+      "issues": "La pestanya Issues reuneix els avisos de totes les entrades."
+    },
+    "keysLabel": "Què fa la pestanya Database",
+    "keys": [
+      {
+        "title": "Dins de Godot",
+        "before": "La pestanya Database és ",
+        "em": "a l'editor",
+        "after": ", al costat dels teus mapes i els teus scripts. Sense eines a part."
+      },
+      {
+        "title": "Tries, no escrius",
+        "before": "Tipus, moviments i evolucions es ",
+        "em": "trien d'una llista",
+        "after": ", així que no hi ha noms mal escrits."
+      },
+      {
+        "title": "Avisos a l'instant",
+        "before": "Una espècie sense tipus o un moviment que falta ",
+        "em": "marca la seva fila",
+        "after": " a l'instant. La pestanya Issues els reuneix tots."
+      },
+      {
+        "title": "Cada entrada, el seu pack",
+        "before": "Cada fila diu ",
+        "em": "de quin pack ve",
+        "after": ". El teu tapa una entrada amb el mateix id sense tocar l'original."
+      }
+    ]
+  },
   "compare": {
     "title": "Kipukit al costat d'Essentials a RPG Maker XP",
     "lead": "Tots els fitxers de Kipukit són text, així que git mostra exactament què ha canviat i un equip sencer pot treballar en el mateix joc.",
     "them": "Essentials a RPG Maker XP",
     "rows": [
       { "label": "Capes de tiles per mapa", "them": "3", "us": "Totes les que hi afegeixis, cadascuna a la seva alçada" },
-      { "label": "Dades del joc", "them": "Fitxers PBS .txt que s'editen a mà. Alguns tenen editor al menú Debug del joc en marxa", "us": "Una pestanya Database a l'editor de Godot, amb un formulari per entrada i avisos de dades trencades" },
+      { "label": "Dades del joc", "them": "Fitxers PBS .txt que s'editen a mà. Alguns tenen editor al menú Debug del joc en marxa", "us": "Una pestanya Database a l'editor de Godot: un formulari per entrada, avisos de dades trencades i el pack de cada entrada" },
       { "label": "Mapes i esdeveniments", "them": "Fitxers binaris .rxdata", "us": "Fitxers de text: .tscn, .tres, .gd" },
       { "label": "Complements", "them": "Plugins que modifiquen els scripts de Ruby i poden xocar entre ells", "us": "Packs que actives i ordres que Kipukit troba tot sol" },
       { "label": "Motor", "them": "RPG Maker XP, de pagament i de codi tancat", "us": "Godot 4, gratuït i de codi obert" }
