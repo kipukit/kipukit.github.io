@@ -167,7 +167,7 @@
     },
     "status": {
       "move": "SapSiphonEffect extends MoveEffect. The Database panel offers it among the effects of any move, next to the ones Kipukit ships, and builds its form from the exported fields. Chance and Effect Target come from MoveEffect.",
-      "evo": "ShedShellEffect extends EvolutionEffect. Kipukit ships no evolution effect of its own, so the list offers only yours. Item is a resource, so the form gives it a picker.",
+      "evo": "MoltHuskEffect extends EvolutionEffect. Kipukit ships no evolution effect of its own, so the list offers only yours. Item is a resource, so the form gives it a picker.",
       "event": "EventActionRest extends EventAction and declares its keyword, rest. In an actor's script, rest shows up in the suggestions next to the built-in commands.",
       "renamed": "The field is now called {name}, and its form row reads {label}. The code that uses it changes with it.",
       "renamedEvent": "The field is now called {name}, and the code that uses it changes with it. An event action has no form: its value comes from the line you write.",

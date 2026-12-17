@@ -283,7 +283,7 @@ const kinds = ["move", "evo", "event"] as const;
   const GD_WORDS = new Set(["class_name", "extends", "func", "var", "const", "return", "if", "elif", "else", "for", "while", "match", "pass",
     "break", "continue", "await", "self", "true", "false", "null", "not", "and", "or", "in", "void", "static", "signal", "enum", "class", "super"]);
   const FREE_TYPES = ["int", "float", "bool", "String", "Vector2"];
-  const ITEMS = ["Shell Fragment", "Tide Stone", "Potion"];
+  const ITEMS = ["Molted Husk", "Tide Stone", "Reed Rope"];
 
   const EXAMPLES = {
     move: {
@@ -308,12 +308,12 @@ const kinds = ["move", "evo", "event"] as const;
       ],
     },
     evo: {
-      cls: "ShedShellEffect", base: "EvolutionEffect", folder: "evolution_effects", file: "shed_shell_effect.gd",
+      cls: "MoltHuskEffect", base: "EvolutionEffect", folder: "evolution_effects", file: "molt_husk_effect.gd",
       inherited: [],
       fields: [
         { id: "item", name: "item", type: "Item", types: ["Item"], value: null },
         { id: "amount", name: "amount", type: "int", types: ["int"], value: "1" },
-        { id: "msg", name: "message", type: "String", types: ["String", "StringName"], value: "It left its old shell behind." },
+        { id: "msg", name: "message", type: "String", types: ["String", "StringName"], value: "It left its old husk behind." },
       ],
       body: [
         "",

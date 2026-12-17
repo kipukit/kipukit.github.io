@@ -167,7 +167,7 @@
     },
     "status": {
       "move": "SapSiphonEffect extiende MoveEffect. El panel Database lo ofrece en los efectos de cualquier movimiento, junto a los que trae Kipukit, y monta su formulario con los campos exportados. Chance y Effect Target vienen de MoveEffect.",
-      "evo": "ShedShellEffect extiende EvolutionEffect. Kipukit no trae ningún efecto de evolución de serie, así que la lista solo ofrece el tuyo. Item es un recurso, y el formulario le pone un selector.",
+      "evo": "MoltHuskEffect extiende EvolutionEffect. Kipukit no trae ningún efecto de evolución de serie, así que la lista solo ofrece el tuyo. Item es un recurso, y el formulario le pone un selector.",
       "event": "EventActionRest extiende EventAction y declara su palabra clave, rest. En el script de un actor, rest sale en las sugerencias junto a los comandos de serie.",
       "renamed": "El campo se llama ahora {name}, y su fila del formulario, {label}. El código que lo usa cambia con él.",
       "renamedEvent": "El campo se llama ahora {name}, y el código que lo usa cambia con él. Una acción de evento no tiene formulario: su valor sale de la línea que escribes.",

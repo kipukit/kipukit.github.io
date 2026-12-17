@@ -167,7 +167,7 @@
     },
     "status": {
       "move": "SapSiphonEffect estén MoveEffect. El tauler Database l'ofereix entre els efectes de qualsevol moviment, al costat dels que porta Kipukit, i munta el seu formulari amb els camps exportats. Chance i Effect Target vénen de MoveEffect.",
-      "evo": "ShedShellEffect estén EvolutionEffect. Kipukit no porta cap efecte d'evolució de sèrie, així que la llista només ofereix el teu. Item és un recurs, i el formulari li posa un selector.",
+      "evo": "MoltHuskEffect estén EvolutionEffect. Kipukit no porta cap efecte d'evolució de sèrie, així que la llista només ofereix el teu. Item és un recurs, i el formulari li posa un selector.",
       "event": "EventActionRest estén EventAction i declara la seva paraula clau, rest. A l'script d'un actor, rest surt als suggeriments al costat de les ordres de sèrie.",
       "renamed": "El camp ara es diu {name}, i la seva fila del formulari, {label}. El codi que l'usa canvia amb ell.",
       "renamedEvent": "El camp ara es diu {name}, i el codi que l'usa canvia amb ell. Una acció d'esdeveniment no té formulari: el seu valor surt de la línia que escrius.",
