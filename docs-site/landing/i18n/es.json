@@ -57,8 +57,8 @@
   },
   "packs": {
     "title": "Tu RPG es un pack",
-    "lead": "Tu juego vive en su propia carpeta y añade o sustituye contenido del motor por id. Los añadidos de otras personas también son packs: marca uno y sus criaturas se suman a tu base de datos.",
-    "updates": "Al actualizar el motor solo se reemplazan sus carpetas. Tus packs y tus partidas guardadas no se tocan.",
+    "lead": "Tu juego vive en su propia carpeta y añade o sustituye contenido de Kipukit por id. Los añadidos de otras personas también son packs: marca uno y sus criaturas se suman a tu base de datos.",
+    "updates": "Al actualizar Kipukit solo se reemplazan sus carpetas. Tus packs y tus partidas guardadas no se tocan.",
     "database": "Especies, movimientos, objetos y la tabla de tipos tienen su propia pestaña Database en el editor. Elige una entrada y cámbiala en un formulario. La pestaña te avisa de los datos rotos, como una especie sin tipo.",
     "label": "Réplica interactiva del panel Packs junto a la pantalla Database",
     "corePack": "Pack Core, obligatorio",
@@ -154,7 +154,7 @@
       { "label": "Capas de tiles por mapa", "them": "3", "us": "Todas las que añadas, cada una a su altura" },
       { "label": "Datos del juego", "them": "Archivos PBS .txt que se editan a mano. Algunos tienen editor en el menú Debug del juego en marcha", "us": "Una pestaña Database en el editor de Godot, con un formulario por entrada y avisos de datos rotos" },
       { "label": "Mapas y eventos", "them": "Archivos binarios .rxdata", "us": "Archivos de texto: .tscn, .tres, .gd" },
-      { "label": "Añadidos", "them": "Plugins que parchean los scripts de Ruby y pueden chocar entre sí", "us": "Packs que activas y comandos que el motor encuentra solo" },
+      { "label": "Añadidos", "them": "Plugins que parchean los scripts de Ruby y pueden chocar entre sí", "us": "Packs que activas y comandos que Kipukit encuentra solo" },
       { "label": "Motor", "them": "RPG Maker XP, de pago y de código cerrado", "us": "Godot 4, gratis y de código abierto" }
     ]
   },
