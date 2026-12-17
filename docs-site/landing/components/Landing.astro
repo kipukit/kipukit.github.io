@@ -2,6 +2,7 @@
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 import { languageTag } from "../../scripts/lib/language-code.mjs";
 import { defaultLocale, locales, maintained, strings } from "../lib/i18n.mjs";
+import DatabaseExplainer from "./DatabaseExplainer.astro";
 import GearSystem from "./GearSystem.astro";
 
 interface Props {
@@ -82,6 +83,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
       <div class="nav__item"><a class="nav__link" href="#editor">{t.nav.editor}</a></div>
       <div class="nav__item"><a class="nav__link" href="#events">{t.nav.events}</a></div>
       <div class="nav__item"><a class="nav__link" href="#packs">{t.nav.packs}</a></div>
+      <div class="nav__item"><a class="nav__link" href="#database">{t.nav.database}</a></div>
       <div class="nav__item"><a class="nav__link" href="#compare">{t.nav.compare}</a></div>
       <div class="nav__item"><a class="nav__link" href="/docs/" hreflang={docsLang}>{t.nav.docs}</a></div>
     </nav>
@@ -197,7 +199,6 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
         <div class="span-6 start-7 stack-4">
           <p class="t-lead">{t.packs.lead}</p>
           <p>{t.packs.updates}</p>
-          <p>{t.packs.database}</p>
         </div>
       </div>
       <div class="gd kk-pd" data-kk-packs role="group" aria-label={t.packs.label}>
@@ -229,6 +230,12 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
         </div>
       </div>
       <GearSystem t={t.gears} />
+    </div>
+  </section>
+
+  <section class="section kk-sec" id="database" aria-labelledby="database-h">
+    <div class="wrap">
+      <DatabaseExplainer t={t.database} />
     </div>
   </section>
 
@@ -267,7 +274,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
           <a class="nav__logo" href="#top"><img src="/brand/kipukit_logo.svg" alt="Kipukit" width="40" height="40" loading="lazy"></a>
           <p class="footer__lede">{t.footer.lede}</p>
         </div>
-        <div class="span-2 start-9 footer__col"><h3>{t.footer.onThisPage}</h3><ul><li><a href="#editor">{t.nav.editor}</a></li><li><a href="#events">{t.nav.events}</a></li><li><a href="#packs">{t.nav.packs}</a></li><li><a href="#compare">{t.nav.compare}</a></li></ul></div>
+        <div class="span-2 start-9 footer__col"><h3>{t.footer.onThisPage}</h3><ul><li><a href="#editor">{t.nav.editor}</a></li><li><a href="#events">{t.nav.events}</a></li><li><a href="#packs">{t.nav.packs}</a></li><li><a href="#database">{t.nav.database}</a></li><li><a href="#compare">{t.nav.compare}</a></li></ul></div>
         <div class="span-2 footer__col"><h3>{t.footer.project}</h3><ul><li><a href="/docs/" hreflang={docsLang}>{t.footer.documentation}</a></li><li><a href="https://github.com/kipukit/brand">{t.footer.brandKit}</a></li></ul></div>
       </div>
       <div class="footer__legal">

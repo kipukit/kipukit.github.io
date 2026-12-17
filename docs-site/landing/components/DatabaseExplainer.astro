@@ -1,0 +1,805 @@
+---
+interface Props {
+  t: {
+    title: string;
+    lead: string;
+    txt: { side: string; sideText: string; label: string; quiet: string; broken: string; single: string };
+    panel: { side: string; sideText: string; label: string; tabs: string; list: string; moves: string; form: string; issues: string };
+    mistakes: { label: string; type: string; move: string; evo: string; hint: string };
+    legend: { defaults: string; leo: string; yours: string };
+    active: string;
+    yours: { name: string; text: string };
+    leo: { name: string; text: string };
+    defaults: { name: string; text: string; always: string };
+    order: string;
+    happening: string;
+    status: Record<string, string>;
+    keysLabel: string;
+    keys: { title: string; before: string; em: string; after: string }[];
+  };
+}
+
+const { t } = Astro.props;
+const data = JSON.stringify({ status: t.status, txt: t.txt, panel: t.panel }).replace(/</g, "\\u003c");
+// The editor's own words stay in English in every language, as Godot shows them.
+const types = ["Bug", "Dark", "Dragon", "Electric", "Fairy", "Fighting", "Fire", "Flying", "Ghost", "Grass", "Ground", "Ice", "Normal", "Poison", "Psychic", "Rock", "Steel", "Water"];
+---
+<div class="kk-dbx" data-kk-dbx>
+  <div class="grid grid--top kk-dbx__head">
+    <h2 id="database-h" class="span-5">{t.title}</h2>
+    <p class="span-6 start-7 t-lead">{t.lead}</p>
+  </div>
+
+  <div class="kk-dbx__stage">
+    <div class="kk-dbx__col kk-dbx__col--txt">
+      <p class="kk-dbx__label">{t.txt.side}</p>
+      <p class="kk-dbx__sub">{t.txt.sideText}</p>
+      <div class="kk-dbx__file">
+        <div class="kk-dbx__filebar" aria-hidden="true"><span>PBS/species.txt</span></div>
+        <pre class="kk-dbx__txt" data-txt role="region" aria-label={t.txt.label}></pre>
+        <p class="kk-dbx__fileline" data-txt-note>{t.txt.quiet}</p>
+      </div>
+    </div>
+
+    <div class="kk-dbx__col kk-dbx__col--ed">
+      <p class="kk-dbx__label">{t.panel.side}</p>
+      <p class="kk-dbx__sub">{t.panel.sideText}</p>
+      <div class="gd kk-dbx__ed" role="group" aria-label={t.panel.label}>
+        <div class="kk-topbar" aria-hidden="true">
+          <span class="gd-tab">2D</span><span class="gd-tab">Script</span>
+          <span class="gd-tab is-on kk-dbx__dock"><svg viewBox="0 0 16 16" width="14" height="14"><path fill="#2a9ba8" d="M2 4v8c0 1.66 2.69 3 6 3s6-1.34 6-3V4c0 1.66-2.69 3-6 3S2 5.66 2 4z"/><ellipse cx="8" cy="4" rx="6" ry="2.5" fill="#8fd3da"/><path fill="#ff6b4a" d="M2 7.6c0 1.6 2.69 2.9 6 2.9s6-1.3 6-2.9v1.7c0 1.6-2.69 2.9-6 2.9S2 10.9 2 9.3z"/></svg>Database</span>
+          <span class="gd-tab kk-hide-sm">World</span><span class="gd-tab kk-hide-sm">AssetLib</span>
+        </div>
+        <div class="kk-dbx__screen">
+          <div class="kk-dbx__tabs" role="tablist" aria-label={t.panel.tabs} data-tabs>
+            <button type="button" role="tab" id="kk-dbx-tab-species" aria-selected="true" data-tab="species">Species</button>
+            <button type="button" role="tab" id="kk-dbx-tab-moves" aria-selected="false" tabindex="-1" data-tab="moves">Moves</button>
+            <span class="kk-dbx__tab-off" aria-hidden="true">Items</span>
+            <span class="kk-dbx__tab-off kk-dbx__wide" aria-hidden="true">Item Categories</span>
+            <span class="kk-dbx__tab-off kk-dbx__wide" aria-hidden="true">Types</span>
+            <span class="kk-dbx__tab-off kk-dbx__wide" aria-hidden="true">Natures</span>
+            <span class="kk-dbx__tab-off kk-dbx__wide" aria-hidden="true">Type Chart</span>
+            <button type="button" role="tab" id="kk-dbx-tab-issues" aria-selected="false" tabindex="-1" data-tab="issues">Issues</button>
+          </div>
+
+          <div class="kk-dbx__pane" id="kk-dbx-cat" role="tabpanel" aria-labelledby="kk-dbx-tab-species" data-cat>
+            <div class="kk-dbx__bar">
+              <input class="kk-dbx__in kk-dbx__grow" type="search" placeholder="Search..." aria-label="Search" data-search autocomplete="off" spellcheck="false">
+              <span class="kk-dbx__btn kk-dbx__wide" aria-hidden="true">Refresh</span>
+              <span class="kk-dbx__in kk-dbx__ph kk-dbx__wide" aria-hidden="true">new-name</span>
+              <span class="kk-dbx__btn kk-dbx__wide" aria-hidden="true">Add</span>
+            </div>
+            <div class="kk-dbx__bar">
+              <span class="kk-dbx__pair"><label class="kk-dbx__lbl" for="kk-dbx-pack">Pack</label>
+              <select class="kk-dbx__in" id="kk-dbx-pack" data-pack-filter></select></span>
+              <span class="kk-dbx__pair"><label class="kk-dbx__lbl" for="kk-dbx-type">Type</label>
+              <select class="kk-dbx__in" id="kk-dbx-type" data-type-filter>
+                <option value="">All types</option>
+                {types.map((type) => <option value={type.toLowerCase()}>{type}</option>)}
+              </select></span>
+              <span class="kk-dbx__btn kk-dbx__wide" aria-hidden="true">Duplicate</span>
+              <span class="kk-dbx__btn kk-dbx__wide" aria-hidden="true">Rename</span>
+              <span class="kk-dbx__btn kk-dbx__wide" aria-hidden="true">Delete</span>
+            </div>
+            <div class="kk-dbx__bar kk-dbx__wide" aria-hidden="true">
+              <span class="kk-dbx__lbl">Create in pack</span><span class="kk-dbx__in kk-dbx__fake">my_game</span>
+            </div>
+            <div class="kk-dbx__split">
+              <ul class="kk-dbx__list" data-list aria-label={t.panel.list}></ul>
+              <div class="kk-dbx__form" data-form-wrap aria-label={t.panel.form} role="region">
+                <div class="kk-dbx__formhead" data-form-head aria-hidden="true">
+                  <span class="kk-dbx__dirty" data-dirty></span>
+                  <span class="kk-dbx__btn">Open in Inspector</span><span class="kk-dbx__btn">Save</span>
+                </div>
+                <div class="kk-dbx__grid" data-form></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kk-dbx__pane" id="kk-dbx-issues" role="tabpanel" aria-labelledby="kk-dbx-tab-issues" data-issues-pane hidden>
+            <div class="kk-dbx__bar"><span class="kk-dbx__grow" data-issues-sum></span><span class="kk-dbx__btn" aria-hidden="true">Refresh</span></div>
+            <div class="kk-dbx__table-wrap">
+              <table class="kk-dbx__table" aria-label={t.panel.issues}>
+                <thead><tr><th scope="col">Severity</th><th scope="col">Category</th><th scope="col">Resource</th><th scope="col">Issue</th></tr></thead>
+                <tbody data-issues></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kk-dbx__controls">
+      <div class="kk-dbx__card">
+        <p class="kk-dbx__label">{t.happening}</p>
+        <p class="kk-dbx__status" data-status aria-live="polite">{t.status.start}</p>
+        <p class="kk-dbx__legend">
+          <span><i style="background:#2a9ba8"></i>{t.legend.defaults}</span>
+          <span><i style="background:#8fd3da"></i>{t.legend.leo}</span>
+          <span><i style="background:#ff6b4a"></i>{t.legend.yours}</span>
+        </p>
+      </div>
+      <div class="kk-dbx__card">
+        <p class="kk-dbx__label">{t.mistakes.label}</p>
+        <button class="kk-dbx__mis" type="button" data-mistake="type" aria-pressed="false"><span>{t.mistakes.type}</span><i aria-hidden="true"></i></button>
+        <button class="kk-dbx__mis" type="button" data-mistake="move" aria-pressed="false"><span>{t.mistakes.move}</span><i aria-hidden="true"></i></button>
+        <button class="kk-dbx__mis" type="button" data-mistake="evo" aria-pressed="false"><span>{t.mistakes.evo}</span><i aria-hidden="true"></i></button>
+        <p class="kk-dbx__small">{t.mistakes.hint}</p>
+      </div>
+      <div class="kk-dbx__card">
+        <p class="kk-dbx__label">{t.active}</p>
+        <button class="kk-dbx__pack" type="button" data-pack="my_game" aria-pressed="true">
+          <span class="kk-dbx__sw" style="background:#ff6b4a"></span>
+          <span><b>{t.yours.name}</b><small>{t.yours.text}</small></span>
+          <span class="kk-dbx__toggle" aria-hidden="true"></span>
+        </button>
+        <button class="kk-dbx__pack" type="button" data-pack="leo_fishing" aria-pressed="true">
+          <span class="kk-dbx__sw" style="background:#8fd3da"></span>
+          <span><b>{t.leo.name}</b><small>{t.leo.text}</small></span>
+          <span class="kk-dbx__toggle" aria-hidden="true"></span>
+        </button>
+        <div class="kk-dbx__pack is-fixed">
+          <span class="kk-dbx__sw" style="background:#2a9ba8"></span>
+          <span><b>{t.defaults.name}</b><small>{t.defaults.text}</small></span>
+          <span class="kk-dbx__lock">{t.defaults.always}</span>
+        </div>
+        <p class="kk-dbx__small">{t.order}</p>
+      </div>
+    </div>
+  </div>
+
+  <ul class="kk-dbx__keys" aria-label={t.keysLabel}>
+    {t.keys.map((key) => <li><p class="kk-note">{key.title}</p><p>{key.before}<em>{key.em}</em>{key.after}</p></li>)}
+  </ul>
+
+  <script type="application/json" data-dbx-strings set:html={data}></script>
+</div>
+
+<style is:global>
+  /* The Database screen wears the Kipukit editor look (addons/kipukit_editor_theme,
+     dark variant): DEEP background, fields sunk toward black, TEAL selection,
+     CREAM text, coral errors and amber warnings. The bar above it is Godot's own. */
+  .kk-dbx {
+    --k-bg: #0e2a30; --k-surface: #10333a; --k-field: #091b1f; --k-raised: #14434a; --k-hover: #185059;
+    --k-border: #2a6f78; --k-sel: rgb(42 155 168 / 0.45); --k-text: #f5efe3; --k-accent: #8fd3da;
+    --k-muted: rgb(245 239 227 / 0.62); --k-error: #fd8c70; --k-warn: #f5c542;
+  }
+  .kk-dbx__head { align-items: end; margin-bottom: 48px; }
+  .kk-dbx__head h2 { margin: 0; }
+  .kk-dbx__head p { margin: 0; }
+  .kk-dbx__stage {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); grid-template-rows: auto 1fr; gap: 24px; align-items: start;
+    grid-template-areas: "txt ed" "ctrl ed";
+  }
+  .kk-dbx__col--txt { grid-area: txt; }
+  .kk-dbx__col--ed { grid-area: ed; }
+  .kk-dbx__controls { grid-area: ctrl; }
+  .kk-dbx__pair { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+  .kk-dbx__col { min-width: 0; display: grid; gap: 4px; }
+  .kk-dbx__label { margin: 0; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .kk-dbx__sub { margin: 0 0 12px; font-size: var(--t-small, 15px); color: var(--muted); }
+
+  .kk-dbx__file { border-radius: 6px; overflow: hidden; background: #f5efe3; color: #12343a; box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.6); }
+  .kk-dbx__filebar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #e3e0d5; font: 13px/20px var(--gd-mono); color: #2a6f78; }
+  .kk-dbx__filebar::before { content: ""; width: 10px; height: 12px; border: 1.5px solid currentColor; border-radius: 1px; }
+  .kk-dbx__txt {
+    margin: 0; padding: 12px 12px 12px 0; counter-reset: ln; font: 14px/22px var(--gd-mono); color: #12343a; background: none;
+    white-space: normal; min-height: 200px;
+  }
+  .kk-dbx__txt > span { display: block; position: relative; padding-left: 44px; white-space: pre-wrap; overflow-wrap: break-word; counter-increment: ln; border-radius: 2px; }
+  .kk-dbx__txt > span::before { content: counter(ln); position: absolute; left: 0; width: 30px; text-align: right; color: #6f8f94; }
+  .kk-dbx__txt .c { color: #6f8f94; }
+  .kk-dbx__txt .h { color: #12343a; font-weight: 500; }
+  .kk-dbx__txt .k { color: #2a6f78; }
+  .kk-dbx__txt > span.is-new { animation: kk-dbx-line 1.6s ease-out; }
+  @keyframes kk-dbx-line { from { background: rgb(42 155 168 / 0.3); } to { background: rgb(42 155 168 / 0); } }
+  .kk-dbx__fileline { margin: 0; padding: 10px 12px; border-top: 1px solid #d8d2c4; font-size: 14px; line-height: 1.45; color: #2a6f78; min-height: 3.2em; }
+
+  .kk-dbx__ed { border-color: #0f0f0f; }
+  .kk-dbx__dock { display: inline-flex; align-items: center; gap: 6px; color: #8fd3da !important; }
+  .kk-dbx__screen { background: var(--k-bg); color: var(--k-text); font: 14px/20px var(--gd-ui); display: flex; flex-direction: column; min-width: 0; }
+  .kk-dbx__tabs { display: flex; gap: 2px; padding: 6px 6px 0; overflow: hidden; }
+  .kk-dbx__tabs > * { flex: none; padding: 5px 12px; border-radius: 4px 4px 0 0; white-space: nowrap; font: inherit; color: var(--k-muted); background: transparent; border: 0; border-top: 2px solid transparent; }
+  .kk-dbx__tabs button { cursor: pointer; color: var(--k-text); }
+  .kk-dbx__tabs button:hover { background: var(--k-raised); }
+  .kk-dbx__tabs [aria-selected="true"] { background: var(--k-surface); border-top-color: #2a9ba8; }
+  .kk-dbx__pane { background: var(--k-surface); padding: 8px; display: grid; gap: 6px; min-width: 0; }
+  .kk-dbx__pane[hidden] { display: none; }
+  .kk-dbx__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+  .kk-dbx__grow { flex: 1 1 140px; min-width: 0; }
+  .kk-dbx__lbl { color: var(--k-text); padding: 0 2px; }
+  .kk-dbx__in {
+    min-height: 30px; padding: 0 8px; border-radius: 4px; border: 1px solid transparent; background: var(--k-field); color: var(--k-text);
+    font: inherit; min-width: 0;
+  }
+  .kk-dbx__in::placeholder, .kk-dbx__ph { color: var(--k-muted); }
+  .kk-dbx__ph, .kk-dbx__fake { display: inline-flex; align-items: center; }
+  .kk-dbx__fake { color: var(--k-text); }
+  select.kk-dbx__in {
+    appearance: none; -webkit-appearance: none; padding-right: 26px; background: var(--k-raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238fd3da' stroke-width='1.6'/%3E%3C/svg%3E") right 9px center / 10px 6px no-repeat;
+    cursor: pointer; text-overflow: ellipsis;
+  }
+  select.kk-dbx__in:hover { background-color: var(--k-hover); }
+  select.kk-dbx__in option { background: #0e2a30; color: #f5efe3; }
+  .kk-dbx__in:focus-visible, .kk-dbx__btn:focus-visible, .kk-dbx__list button:focus-visible, .kk-dbx__tabs button:focus-visible,
+  .kk-dbx__check input:focus-visible + i, .kk-dbx__pack:focus-visible, .kk-dbx__mis:focus-visible { outline: 2px solid #8fd3da; outline-offset: 1px; }
+  .kk-dbx__btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 4px; border: 0;
+    background: var(--k-raised); color: var(--k-text); font: inherit; white-space: nowrap;
+  }
+  button.kk-dbx__btn { cursor: pointer; }
+  button.kk-dbx__btn:hover { background: var(--k-hover); }
+  .kk-dbx__btn--icon { width: 30px; padding: 0; flex: none; color: var(--k-error); }
+  .kk-dbx__btn--icon svg { width: 14px; height: 14px; }
+
+  .kk-dbx__split { display: grid; grid-template-columns: minmax(0, 15fr) minmax(0, 23fr); gap: 8px; align-items: start; min-width: 0; }
+  .kk-dbx__list { list-style: none; margin: 0; padding: 4px; background: var(--k-field); border-radius: 4px; min-height: 380px; display: grid; align-content: start; gap: 1px; min-width: 0; }
+  .kk-dbx__list button {
+    display: flex; align-items: baseline; gap: 6px 10px; flex-wrap: wrap; width: 100%; padding: 4px 8px; border: 0; border-radius: 3px; background: none;
+    color: var(--k-text); font: inherit; text-align: left; cursor: pointer;
+  }
+  .kk-dbx__list button:hover { background: rgb(42 155 168 / 0.18); }
+  .kk-dbx__list button[aria-current="true"] { background: var(--k-sel); }
+  .kk-dbx__list button.is-error { color: var(--k-error); }
+  .kk-dbx__list button.is-warning { color: var(--k-warn); }
+  .kk-dbx__list button > :first-child { white-space: pre; }
+  .kk-dbx__list .b { color: var(--k-muted); }
+  .kk-dbx__list button.is-error .b, .kk-dbx__list button.is-warning .b { color: inherit; opacity: 0.85; }
+  .kk-dbx__pk { margin-left: auto; font: 12px/20px var(--gd-mono); }
+  .kk-dbx__pk[data-pack="defaults"] { color: #2a9ba8; }
+  .kk-dbx__pk[data-pack="leo_fishing"] { color: #8fd3da; }
+  .kk-dbx__pk[data-pack="my_game"] { color: #ff6b4a; }
+  .kk-dbx__tip {
+    margin: 2px 4px 6px 12px; padding: 6px 8px; border-radius: 4px; background: #061316; border: 1px solid var(--k-border);
+    font: 12px/18px var(--gd-mono); color: var(--k-muted); overflow-wrap: anywhere; position: relative;
+  }
+  .kk-dbx__tip::before { content: ""; position: absolute; top: -6px; left: 14px; width: 10px; height: 10px; background: inherit; border-left: inherit; border-top: inherit; transform: rotate(45deg); }
+  .kk-dbx__tip .e { display: block; color: var(--k-error); }
+  .kk-dbx__tip .w { display: block; color: var(--k-warn); }
+  .kk-dbx__empty { padding: 6px 8px; color: var(--k-muted); }
+
+  .kk-dbx__form { min-width: 0; display: grid; gap: 6px; align-content: start; }
+  .kk-dbx__formhead { display: flex; justify-content: flex-end; align-items: center; gap: 6px; min-height: 30px; }
+  .kk-dbx__formhead[hidden] { display: none; }
+  .kk-dbx__dirty { color: var(--k-muted); margin-right: 4px; }
+  .kk-dbx__grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: center; min-width: 0; }
+  .kk-dbx__grid > label, .kk-dbx__grid > .kk-dbx__rl { white-space: nowrap; color: var(--k-text); }
+  .kk-dbx__grid > .kk-dbx__rl--top { align-self: start; padding-top: 5px; }
+  .kk-dbx__note { grid-column: 1 / -1; color: var(--k-text); padding: 4px 0; }
+  .kk-dbx__box { display: grid; gap: 4px; min-width: 0; }
+  .kk-dbx__row { display: flex; gap: 4px; align-items: center; min-width: 0; }
+  .kk-dbx__row > select { flex: 1 1 auto; }
+  .kk-dbx__row > .kk-dbx__rl { width: 96px; flex: none; }
+  .kk-dbx__spin { position: relative; display: flex; min-width: 0; }
+  .kk-dbx__spin input { width: 100%; font-variant-numeric: tabular-nums; -moz-appearance: textfield; padding-right: 20px; }
+  .kk-dbx__spin input::-webkit-outer-spin-button, .kk-dbx__spin input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .kk-dbx__spin::after {
+    content: ""; position: absolute; right: 7px; top: 50%; width: 8px; height: 12px; margin-top: -6px; pointer-events: none; opacity: 0.7;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12'%3E%3Cpath d='M1 4.5l3-3 3 3M1 7.5l3 3 3-3' fill='none' stroke='%238fd3da' stroke-width='1.3'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .kk-dbx__spin--lv { width: 84px; flex: none; }
+  .kk-dbx__spin--lv input { padding-left: 28px; }
+  .kk-dbx__spin--lv::before { content: "Lv"; position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--k-muted); pointer-events: none; }
+  .kk-dbx__check { display: inline-flex; align-items: center; min-height: 30px; cursor: pointer; }
+  .kk-dbx__check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .kk-dbx__check i { width: 16px; height: 16px; border-radius: 3px; background: var(--k-field); box-shadow: inset 0 0 0 1px var(--k-border); }
+  .kk-dbx__check input:checked + i { background: #2a9ba8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4.5' fill='none' stroke='%230e2a30' stroke-width='2'/%3E%3C/svg%3E") center / 14px no-repeat; box-shadow: none; }
+  .kk-dbx__sep { height: 1px; background: var(--k-border); opacity: 0.6; margin: 4px 0; }
+  .kk-dbx__add { justify-self: start; }
+
+  .kk-dbx__table-wrap { overflow-x: auto; background: var(--k-field); border-radius: 4px; min-height: 200px; }
+  .kk-dbx__table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .kk-dbx__table th { text-align: left; font-weight: 500; padding: 6px 10px; background: var(--k-raised); white-space: nowrap; }
+  .kk-dbx__table td { padding: 4px 10px; border-top: 1px solid rgb(42 111 120 / 0.5); vertical-align: top; }
+  .kk-dbx__table td:nth-child(-n+3) { white-space: nowrap; }
+  .kk-dbx__table th:nth-child(-n+3) { width: 1%; }
+  .kk-dbx__table .e { color: var(--k-error); }
+  .kk-dbx__table .w { color: var(--k-warn); }
+
+  .kk-dbx__controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  .kk-dbx__card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; display: grid; gap: 10px; min-width: 0; }
+  .kk-dbx__mis, .kk-dbx__pack {
+    display: grid; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; border-radius: var(--r-md);
+    background: rgb(14 42 48 / 0.55); border: 1px solid transparent; font: inherit; color: inherit; text-align: left; cursor: pointer;
+  }
+  .kk-dbx__mis { grid-template-columns: minmax(0, 1fr) auto; font-size: 15px; }
+  .kk-dbx__mis i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-strong); }
+  .kk-dbx__mis[aria-pressed="true"] { border-color: #fd8c70; }
+  .kk-dbx__mis[aria-pressed="true"] i { border-color: #fd8c70; background: #fd8c70 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 3.5v4.5M7 10v.5' fill='none' stroke='%230e2a30' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
+  .kk-dbx__mis:hover, .kk-dbx__pack:hover:not(.is-fixed) { border-color: var(--line-strong); }
+  .kk-dbx__pack { grid-template-columns: 12px minmax(0, 1fr) auto; }
+  .kk-dbx__pack.is-fixed { cursor: default; }
+  .kk-dbx__sw { width: 12px; height: 40px; border-radius: 4px; }
+  .kk-dbx__pack b { display: block; font-weight: 600; font-size: 15px; }
+  .kk-dbx__pack small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .kk-dbx__toggle { width: 44px; height: 26px; border-radius: 13px; background: #355a60; position: relative; flex: none; transition: background .2s; }
+  .kk-dbx__toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #f5efe3; transition: transform .2s; }
+  .kk-dbx__pack[aria-pressed="true"] .kk-dbx__toggle { background: #2a9ba8; }
+  .kk-dbx__pack[aria-pressed="true"] .kk-dbx__toggle::after { transform: translateX(18px); }
+  .kk-dbx__lock { font-size: 12px; color: var(--muted); border: 1px solid var(--line-strong); padding: 3px 8px; border-radius: 999px; }
+  .kk-dbx__small { margin: 0; font-size: 13px; color: var(--muted); }
+  .kk-dbx__status { margin: 0; font-size: 15px; min-height: 4.5em; }
+  .kk-dbx__legend { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+  .kk-dbx__legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .kk-dbx__legend i { width: 14px; height: 14px; border-radius: 4px; }
+
+  .kk-dbx__keys { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .kk-dbx__keys li { min-width: 0; border-top: 3px solid #2a9ba8; padding-top: 16px; }
+  .kk-dbx__keys li:nth-child(2) { border-color: #8fd3da; }
+  .kk-dbx__keys li:nth-child(3) { border-color: #fd8c70; }
+  .kk-dbx__keys li:nth-child(4) { border-color: #ff6b4a; }
+  .kk-dbx__keys p { margin: 0; }
+  .kk-dbx__keys p + p { color: var(--muted); font-size: var(--t-small); }
+  .kk-dbx__keys em { font-style: normal; color: var(--ink); font-weight: 600; }
+
+  @media (max-width: 1279px) {
+    .kk-dbx__stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "txt" "ed" "ctrl"; }
+    .kk-dbx__txt { min-height: 0; }
+    .kk-dbx__controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kk-dbx__controls > :first-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 1023px) {
+    .kk-dbx__keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 759px) {
+    .kk-dbx__wide { display: none !important; }
+    .kk-dbx__split { grid-template-columns: minmax(0, 1fr); }
+    .kk-dbx__list { min-height: 0; max-height: 216px; overflow-y: auto; }
+  }
+  @media (max-width: 639px) {
+    .kk-dbx__head { margin-bottom: 24px; }
+    .kk-dbx__head p { margin-top: 16px; }
+    .kk-dbx__txt { font-size: 13px; line-height: 20px; }
+    .kk-dbx__controls { grid-template-columns: minmax(0, 1fr); }
+    .kk-dbx__controls > :first-child { grid-column: auto; }
+    .kk-dbx__keys { grid-template-columns: minmax(0, 1fr); margin-top: 32px; }
+    .kk-dbx__in, .kk-dbx__btn, .kk-dbx__tabs button, .kk-dbx__list button, .kk-dbx__check { min-height: 44px; }
+    .kk-dbx__btn--icon { width: 44px; }
+    .kk-dbx__in { font-size: 16px; }
+    .kk-dbx__row > .kk-dbx__rl { width: 84px; }
+    .kk-dbx__tabs > * { min-height: 44px; display: inline-flex; align-items: center; }
+    .kk-dbx__grid > .kk-dbx__rl--top { grid-column: 1 / -1; padding-top: 6px; color: var(--k-accent); }
+    .kk-dbx__grid > .kk-dbx__box { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kk-dbx__toggle, .kk-dbx__toggle::after { transition: none; }
+    .kk-dbx__txt > span.is-new { animation: none; background: rgb(42 155 168 / 0.16); }
+  }
+</style>
+
+<script>
+  // Pack order, lowest first: an entry of a higher pack covers one with the same id.
+  const ORDER = ["defaults", "leo_fishing", "my_game"];
+  const DIR = { defaults: "res://engine/defaults/", leo_fishing: "res://content/leo_fishing/", my_game: "res://content/my_game/" };
+  const TYPES = ["bug", "dark", "dragon", "electric", "fairy", "fighting", "fire", "flying", "ghost", "grass", "ground", "ice", "normal", "poison", "psychic", "rock", "steel", "water"];
+  const MOVES = [
+    { slug: "ember_spark", name: "Ember Spark", cat: "Special", power: 40, type: "fire", pack: "defaults" },
+    { slug: "hook_cast", name: "Hook Cast", cat: "Physical", power: 50, type: "water", pack: "leo_fishing" },
+    { slug: "leaf_cut", name: "Leaf Cut", cat: "Physical", power: 40, type: "grass", pack: "defaults" },
+    { slug: "ram", name: "Ram", cat: "Physical", power: 40, type: "normal", pack: "defaults" },
+    { slug: "snarl", name: "Snarl", cat: "Status", power: 0, type: "normal", pack: "defaults" },
+    { slug: "splash_strike", name: "Splash Strike", cat: "Special", power: 40, type: "water", pack: "defaults" },
+    { slug: "spook", name: "Spook", cat: "Special", power: 30, type: "ghost", pack: "defaults" },
+  ];
+  const ITEMS = [["capsule", "Capsule"], ["potion", "Potion"], ["revive", "Revive"], ["tide_stone", "Tide Stone"]];
+  const TRIGGERS = ["FriendshipTrigger", "ItemTrigger", "LevelUpTrigger", "TradeTrigger"];
+  const STATS = [["HP", "hp"], ["Attack", "attack"], ["Defense", "defense"], ["Sp. Attack", "special_attack"], ["Sp. Defense", "special_defense"], ["Speed", "speed"]];
+  // Essentials writes base stats as HP, Attack, Defense, Speed, Sp. Atk, Sp. Def.
+  const TXT_STATS = ["hp", "attack", "defense", "speed", "special_attack", "special_defense"];
+
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const sym = (slug) => slug.replace(/_/g, "").toUpperCase();
+  const cmp = (a, b) => a.localeCompare(b, "en", { sensitivity: "base", numeric: true });
+  const moveBy = (slug) => MOVES.find((m) => m.slug === slug);
+
+  function pondle(mine) {
+    const learnset = [{ level: 1, move: "splash_strike" }, { level: 1, move: "ram" }, { level: 5, move: "snarl" }];
+    if (mine) learnset.push({ level: 12, move: "hook_cast" });
+    const evolutions = [{ to: "pondrake", forced: false, trigger: { kind: "LevelUpTrigger", level: 16 } }];
+    if (!mine) evolutions.push({ to: "pondrake", forced: false, trigger: { kind: "ItemTrigger", item: "tide_stone" } });
+    return {
+      name: "Pondle", id: 1, types: ["water"], capture: 45,
+      stats: { hp: 50, attack: 50, defense: 45, special_attack: 55, special_defense: 45, speed: mine ? 60 : 50 },
+      learnset, evolutions,
+    };
+  }
+
+  function mount(host) {
+    const S = JSON.parse(host.querySelector("[data-dbx-strings]").textContent);
+    const $ = (sel) => host.querySelector(sel);
+    const mine = pondle(true);
+    const SPECIES = [
+      { slug: "embor", pack: "defaults", d: { name: "Embor", id: 4, types: ["fire"] } },
+      { slug: "mimicub", pack: "defaults", d: { name: "Mimicub", id: 3, types: ["normal"] } },
+      { slug: "pondle", pack: "defaults", d: pondle(false) },
+      { slug: "pondrake", pack: "defaults", d: { name: "Pondrake", id: 2, types: ["water"] } },
+      { slug: "sprigleaf", pack: "defaults", d: { name: "Sprigleaf", id: 5, types: ["grass"] } },
+      { slug: "reelfin", pack: "leo_fishing", d: { name: "Reelfin", id: 6, types: ["water"] } },
+      { slug: "pondle", pack: "my_game", d: mine },
+    ];
+    const MINE = SPECIES[SPECIES.length - 1];
+
+    const state = {
+      on: { defaults: true, leo_fishing: true, my_game: true },
+      tab: "species", sel: MINE, pack: "", type: "", search: "",
+      typo: { type: null, move: null, evo: null },
+    };
+
+    const active = (pack) => state.on[pack];
+    const activeMoves = () => MOVES.filter((m) => active(m.pack));
+    // The entry that counts for each id: the one of the highest active pack.
+    function effective(list) {
+      const by = new Map();
+      for (const pack of ORDER) if (active(pack)) for (const e of list) if (e.pack === pack) by.set(e.slug, e);
+      return [...by.values()];
+    }
+    const speciesNow = () => effective(SPECIES);
+    const pondleNow = () => speciesNow().find((e) => e.slug === "pondle");
+    const writable = (e) => e.pack === "my_game";
+    const pathOf = (e, cat) => DIR[e.pack] + "data/" + cat + "/" + e.slug + ".tres";
+
+    // DatabaseValidation._species_issues, with the live move set of the active packs.
+    function issuesOf(e) {
+      const d = e.d, out = [];
+      const err = (message) => out.push({ severity: "error", message });
+      const warn = (message) => out.push({ severity: "warning", message });
+      if (!d.types.length) err("No type");
+      const known = new Set(activeMoves().map((m) => m.slug));
+      for (const entry of d.learnset || []) {
+        if (!entry.move) { err(`Learnset entry at level ${entry.level} has no move`); continue; }
+        if (entry.level <= 0) warn(`Learnset move '${moveBy(entry.move).name}' has level ${entry.level}`);
+        if (!known.has(entry.move)) warn(`Learnset move '${moveBy(entry.move).name}' is not in the active dex`);
+      }
+      for (const ev of d.evolutions || []) {
+        if (!ev.to) err("Evolution with no target species");
+        if (!ev.trigger) warn("Evolution has no trigger");
+      }
+      return out;
+    }
+    const worst = (issues) => (issues.some((i) => i.severity === "error") ? "error" : issues.length ? "warning" : "");
+
+    // The editor writes [defaults] and [error] in its rows. Each bracket goes in a
+    // text node of its own, so the page's placeholder guard (assets/system.js),
+    // which looks for a [bracketed placeholder] in one text node, leaves them alone.
+    const bracketed = (text) => String(text).split(/([[\]])/).filter(Boolean);
+    const el = (tag, props = {}, ...kids) => {
+      const n = document.createElement(tag);
+      for (const k in props) {
+        if (k === "class") n.className = props[k];
+        else if (k === "text") n.append(...bracketed(props[k]));
+        else if (k.startsWith("on")) n.addEventListener(k.slice(2), props[k]);
+        else if (props[k] !== false && props[k] != null) n.setAttribute(k, props[k] === true ? "" : props[k]);
+      }
+      for (const kid of kids) if (kid != null) n.append(...(typeof kid === "string" ? bracketed(kid) : [kid]));
+      return n;
+    };
+
+    // ---- status line ----
+    const status = $("[data-status]");
+    const say = (key, vars = {}) => { status.textContent = S.status[key].replace(/\{(\w+)\}/g, (_, k) => vars[k]); };
+
+    // ---- the .txt side ----
+    const txt = $("[data-txt]"), txtNote = $("[data-txt-note]");
+    let lastLines = [];
+    function txtLines() {
+      const d = pondleNow().d, ty = state.typo, isMine = pondleNow() === MINE;
+      const types = isMine && ty.type ? "WATR" : d.types.map((x) => x.toUpperCase()).join(",");
+      const moves = d.learnset.map((e) => e.level + "," + (isMine && ty.move && ty.move.entry === e ? "SNRAL" : e.move ? sym(e.move) : "")).join(",");
+      const trig = (t) => !t ? "," : t.kind === "LevelUpTrigger" ? "Level," + t.level : t.kind === "ItemTrigger" ? "Item," + (t.item ? sym(t.item) : "") : t.kind === "FriendshipTrigger" ? "Happiness" : "Trade";
+      const evos = d.evolutions.map((ev) => (isMine && ty.evo && ty.evo.ev === ev ? "PONDRKE" : ev.to ? sym(ev.to) : "") + "," + trig(ev.trigger)).join(",");
+      return [
+        ["c", "#-------------------------------"],
+        ["h", "[PONDLE]"],
+        ["Name", d.name],
+        ["Types", types],
+        ["BaseStats", TXT_STATS.map((k) => d.stats[k]).join(",")],
+        ["CatchRate", d.capture],
+        ["Moves", moves],
+        ["Evolutions", evos],
+      ];
+    }
+    function renderTxt() {
+      const lines = txtLines();
+      const flat = lines.map((l) => l.join("="));
+      txt.replaceChildren(...lines.map((l, i) => {
+        const value = String(l[1]).split(/(?<=,)/).flatMap((part) => [part, el("wbr")]);
+        const span = l[0] === "c" || l[0] === "h" ? el("span", { class: l[0], text: l[1] }) : el("span", {}, el("span", { class: "k", text: l[0] }), " = ", ...value);
+        if (lastLines.length && lastLines[i] !== flat[i]) span.classList.add("is-new");
+        return span;
+      }));
+      lastLines = flat;
+      const broken = issuesOf(pondleNow()).length || (pondleNow() === MINE && Object.values(state.typo).some(Boolean));
+      txtNote.replaceChildren(...bracketed(broken ? S.txt.broken : !state.on.my_game ? S.txt.single : S.txt.quiet));
+    }
+
+    // ---- the list ----
+    const list = $("[data-list]");
+    const packFilter = $("[data-pack-filter]"), typeFilter = $("[data-type-filter]"), search = $("[data-search]");
+    function renderPackFilter() {
+      const keep = state.pack && active(state.pack) ? state.pack : "";
+      state.pack = keep;
+      packFilter.replaceChildren(el("option", { value: "", text: "Effective entries" }), ...ORDER.filter(active).map((p) => el("option", { value: p, text: p })));
+      packFilter.value = keep;
+    }
+    function rows() {
+      const source = state.tab === "moves" ? MOVES.map((m) => ({ slug: m.slug, pack: m.pack, m })) : SPECIES;
+      let entries = state.pack ? source.filter((e) => e.pack === state.pack) : effective(source);
+      entries = entries.filter((e) => {
+        const name = e.m ? e.m.name : e.d.name;
+        const types = e.m ? [e.m.type] : e.d.types;
+        return (!state.type || types.includes(state.type)) && (!state.search || name.toLowerCase().includes(state.search.toLowerCase()));
+      });
+      return entries.sort((a, b) => cmp(a.m ? a.m.name : a.d.name, b.m ? b.m.name : b.d.name));
+    }
+    function renderList() {
+      const focused = list.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+      const items = [];
+      for (const e of rows()) {
+        const key = e.pack + ":" + e.slug;
+        const issues = e.m ? [] : issuesOf(e);
+        const sev = worst(issues);
+        const name = e.m ? e.m.name : e.d.name || "pondle";
+        const badges = e.m ? [e.m.cat, e.m.cat !== "Status" && e.m.power > 0 ? e.m.power : null, cap(e.m.type)].filter((x) => x != null).join(" - ") : e.d.types.length ? e.d.types.map(cap).join("/") : "?";
+        const isSel = state.sel === e;
+        const btn = el("button", { type: "button", class: sev ? "is-" + sev : "", "aria-current": isSel ? "true" : "false", "data-key": key, onclick: () => select(e) },
+          el("span", { text: (sev ? `[${sev}]  ` : "") + name }), el("span", { class: "b", text: badges }), el("span", { class: "kk-dbx__pk", "data-pack": e.pack, text: "[" + e.pack + "]" }));
+        items.push(el("li", {}, btn));
+        if (isSel && issues.length) {
+          const tip = el("li", { class: "kk-dbx__tip" }, el("span", { text: pathOf(e, "monster_species") }));
+          for (const i of issues) tip.append(el("span", { class: i.severity === "error" ? "e" : "w", text: i.severity.toUpperCase() + ": " + i.message }));
+          items.push(tip);
+        }
+      }
+      if (!items.length) items.push(el("li", { class: "kk-dbx__empty", text: "-" }));
+      list.replaceChildren(...items);
+      if (focused) list.querySelector(`[data-key="${focused}"]`)?.focus();
+    }
+
+    // ---- the form ----
+    const form = $("[data-form]"), head = $("[data-form-head]"), dirty = $("[data-dirty]");
+    function select(e) {
+      state.sel = e;
+      if (e === MINE) say("start");
+      else if (e.m) say(e.pack === "leo_fishing" ? "moves" : "locked", { name: e.m.name, pack: e.pack });
+      else if (e.slug === "pondle") say(state.on.my_game ? "covered" : "yoursOff");
+      else say("locked", { name: e.d.name, pack: e.pack });
+      renderList();
+      renderForm();
+    }
+
+    function spin(key, value, min, max, onValue, cls = "") {
+      const input = el("input", { class: "kk-dbx__in", type: "number", inputmode: "numeric", min, max, step: 1, value, "data-k": key, id: "kk-dbx-f-" + key });
+      input.addEventListener("input", () => { const v = parseInt(input.value, 10); if (!Number.isNaN(v)) onValue(Math.max(min, Math.min(max, v))); });
+      input.addEventListener("change", () => { const v = parseInt(input.value, 10); input.value = String(Number.isNaN(v) ? min : Math.max(min, Math.min(max, v))); onValue(Number(input.value)); });
+      return el("span", { class: "kk-dbx__spin " + cls }, input);
+    }
+    function option(key, choices, current, onPick, label) {
+      const s = el("select", { class: "kk-dbx__in", "data-k": key, id: "kk-dbx-f-" + key, "aria-label": label || null });
+      for (const [value, text, disabled] of choices) s.append(el("option", { value, text, disabled: !!disabled }));
+      s.value = current ?? "";
+      s.addEventListener("change", () => onPick(s.value || null));
+      return s;
+    }
+    const rowLabel = (text, forKey, top) => forKey ? el("label", { for: "kk-dbx-f-" + forKey, class: top ? "kk-dbx__rl--top" : null, text }) : el("span", { class: "kk-dbx__rl" + (top ? " kk-dbx__rl--top" : ""), text });
+    const removeBtn = (label, onclick) => el("button", { type: "button", class: "kk-dbx__btn kk-dbx__btn--icon", "aria-label": label, title: label, onclick },
+      (() => { const t = document.createElementNS("http://www.w3.org/2000/svg", "svg"); t.setAttribute("viewBox", "0 0 16 16"); t.setAttribute("aria-hidden", "true"); t.innerHTML = '<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>'; return t; })());
+
+    const typeChoices = [["", "<none>"], ...TYPES.map((x) => [x, cap(x)])];
+    function moveChoices(current) {
+      const moves = activeMoves().slice().sort((a, b) => cmp(a.name, b.name));
+      const out = [["", "<none>"], ...moves.map((m) => [m.slug, m.name])];
+      // A move of a pack that is off stays shown as what the entry holds.
+      if (current && !moves.some((m) => m.slug === current)) out.push([current, moveBy(current).name]);
+      return out;
+    }
+    const speciesChoices = () => [["", "<none>"], ...speciesNow().slice().sort((a, b) => cmp(a.d.name || a.slug, b.d.name || b.slug)).map((e) => [e.slug, e.d.name || cap(e.slug)])];
+
+    function renderForm() {
+      const focused = form.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+      const e = state.sel;
+      head.hidden = !e;
+      dirty.textContent = "";
+      const kids = [];
+      if (e && !writable(e)) kids.push(el("p", { class: "kk-dbx__note", text: "Locked pack. Unlock it in Packs to edit this resource." }));
+      else if (e) {
+        const d = e.d;
+        const name = el("input", { class: "kk-dbx__in", type: "text", value: d.name, "data-k": "name", id: "kk-dbx-f-name", autocomplete: "off", spellcheck: "false" });
+        name.addEventListener("input", () => { d.name = name.value; dirty.textContent = "unsaved"; refresh(); });
+        name.addEventListener("change", () => { dirty.textContent = ""; changed(); });
+        kids.push(rowLabel("Name", "name"), name);
+        kids.push(rowLabel("Dex id", "id"), spin("id", d.id, 0, 100000, (v) => { d.id = v; changed(); }));
+        for (const slot of [0, 1]) {
+          kids.push(rowLabel("Type " + (slot + 1), "type" + slot), option("type" + slot, typeChoices, d.types[slot], (v) => setType(slot, v)));
+        }
+        kids.push(rowLabel("Capture rate", "capture"), spin("capture", d.capture, 0, 255, (v) => { d.capture = v; changed(); }));
+        for (const [label, prop] of STATS) kids.push(rowLabel("Base " + label, prop), spin(prop, d.stats[prop], 0, 255, (v) => { d.stats[prop] = v; changed(); }));
+
+        const learn = el("div", { class: "kk-dbx__box" });
+        d.learnset.forEach((entry, i) => {
+          learn.append(el("div", { class: "kk-dbx__row" },
+            spin("lv" + i, entry.level, 1, 100, (v) => { entry.level = v; changed(); }, "kk-dbx__spin--lv"),
+            option("mv" + i, moveChoices(entry.move), entry.move, (v) => { entry.move = v; if (state.typo.move?.entry === entry) state.typo.move = null; changed(); }, "Move, level " + entry.level),
+            removeBtn("Remove", () => { d.learnset.splice(i, 1); if (state.typo.move?.entry === entry) state.typo.move = null; changed(true, "add-learn"); })));
+        });
+        learn.append(el("button", { type: "button", class: "kk-dbx__btn kk-dbx__add", "data-k": "add-learn", text: "+ Add learnset move", onclick: () => { d.learnset.push({ level: 1, move: null }); changed(true, "mv" + (d.learnset.length - 1)); } }));
+        kids.push(rowLabel("Learnset", null, true), learn);
+
+        const evos = el("div", { class: "kk-dbx__box" });
+        d.evolutions.forEach((ev, i) => {
+          evos.append(el("div", { class: "kk-dbx__row" }, el("label", { class: "kk-dbx__rl", for: "kk-dbx-f-to" + i, text: "Evolves into" }),
+            option("to" + i, speciesChoices(), ev.to, (v) => { ev.to = v; if (state.typo.evo?.ev === ev) state.typo.evo = null; changed(); }),
+            removeBtn("Remove", () => { d.evolutions.splice(i, 1); if (state.typo.evo?.ev === ev) state.typo.evo = null; changed(true, "add-evo"); })));
+          const forced = el("input", { type: "checkbox", id: "kk-dbx-f-forced" + i, "data-k": "forced" + i });
+          forced.checked = ev.forced;
+          forced.addEventListener("change", () => { ev.forced = forced.checked; changed(); });
+          evos.append(el("div", { class: "kk-dbx__row" }, el("label", { class: "kk-dbx__rl", for: "kk-dbx-f-forced" + i, text: "Forced" }), el("label", { class: "kk-dbx__check" }, forced, el("i"))));
+          evos.append(el("div", { class: "kk-dbx__row" }, el("label", { class: "kk-dbx__rl", for: "kk-dbx-f-trig" + i, text: "Trigger" }),
+            option("trig" + i, [["", "<none>"], ...TRIGGERS.map((x) => [x, x])], ev.trigger?.kind, (v) => {
+              ev.trigger = !v ? null : v === "LevelUpTrigger" ? { kind: v, level: 0 } : v === "ItemTrigger" ? { kind: v, item: null } : v === "FriendshipTrigger" ? { kind: v, min_friendship: 220 } : { kind: v };
+              changed(true, "trig" + i);
+            })));
+          const t = ev.trigger;
+          if (t?.kind === "LevelUpTrigger") evos.append(el("div", { class: "kk-dbx__row" }, el("label", { class: "kk-dbx__rl", for: "kk-dbx-f-level" + i, text: "Level" }), spin("level" + i, t.level, 0, 100, (v) => { t.level = v; changed(); })));
+          if (t?.kind === "FriendshipTrigger") evos.append(el("div", { class: "kk-dbx__row" }, el("label", { class: "kk-dbx__rl", for: "kk-dbx-f-friend" + i, text: "Min Friendship" }), spin("friend" + i, t.min_friendship, 0, 255, (v) => { t.min_friendship = v; changed(); })));
+          if (t?.kind === "ItemTrigger") evos.append(el("div", { class: "kk-dbx__row" }, el("label", { class: "kk-dbx__rl", for: "kk-dbx-f-item" + i, text: "Item" }), option("item" + i, [["", "<none>"], ...ITEMS], t.item, (v) => { t.item = v; changed(); })));
+          evos.append(el("div", { class: "kk-dbx__sep" }));
+        });
+        evos.append(el("button", { type: "button", class: "kk-dbx__btn kk-dbx__add", "data-k": "add-evo", text: "+ Add evolution", onclick: () => { d.evolutions.push({ to: null, forced: false, trigger: null }); changed(true, "to" + (d.evolutions.length - 1)); } }));
+        kids.push(rowLabel("Evolutions", null, true), evos);
+      }
+      form.replaceChildren(...kids);
+      if (focused) form.querySelector(`[data-k="${focused}"]`)?.focus();
+    }
+
+    // SpeciesFormEditor._set_type: the two slots rebuild the list, so clearing
+    // slot 1 moves slot 2 up.
+    function setType(slot, value) {
+      const d = MINE.d, slots = [d.types[0] || null, d.types[1] || null];
+      slots[slot] = value;
+      d.types = slots.filter(Boolean);
+      state.typo.type = null;
+      changed(true, "type" + slot);
+    }
+
+    // ---- issues tab ----
+    function renderIssues() {
+      const body = $("[data-issues]"), rowsOut = [];
+      let errors = 0, warnings = 0;
+      for (const e of speciesNow()) for (const i of issuesOf(e)) {
+        if (i.severity === "error") errors++; else warnings++;
+        const c = i.severity === "error" ? "e" : "w";
+        rowsOut.push(el("tr", {}, el("td", { class: c, text: i.severity.toUpperCase() }), el("td", { text: "Species" }), el("td", { text: e.d.name || e.slug }), el("td", { text: i.message })));
+      }
+      body.replaceChildren(...rowsOut);
+      $("[data-issues-sum]").textContent = errors || warnings ? `${errors} error(s), ${warnings} warning(s).` : "No issues found.";
+    }
+
+    // ---- mistakes ----
+    const misButtons = [...host.querySelectorAll("[data-mistake]")];
+    function renderMistakes() {
+      for (const b of misButtons) b.setAttribute("aria-pressed", String(!!state.typo[b.dataset.mistake]));
+    }
+    function toggleMistake(kind) {
+      // A mistake is made in your Pondle, so the list shows it.
+      if (state.tab !== "species") showTab("species", false);
+      if (!state.on.my_game) setPack("my_game", true, false);
+      state.sel = MINE;
+      state.pack = state.type = state.search = "";
+      packFilter.value = typeFilter.value = search.value = "";
+      const d = MINE.d, ty = state.typo;
+      if (ty[kind]) {
+        if (kind === "type") d.types = ty.type.types;
+        if (kind === "move" && d.learnset.includes(ty.move.entry)) ty.move.entry.move = ty.move.prev;
+        if (kind === "evo" && d.evolutions.includes(ty.evo.ev)) ty.evo.ev.to = ty.evo.prev;
+        ty[kind] = null;
+        update();
+        say(issuesOf(MINE).length ? "broken" : "fixed");
+        return;
+      }
+      if (kind === "type") { ty.type = { types: d.types.slice() }; d.types = []; }
+      if (kind === "move") {
+        let entry = d.learnset.find((x) => x.move === "snarl") || d.learnset.find((x) => x.move);
+        if (!entry) d.learnset.push((entry = { level: 5, move: null }));
+        ty.move = { entry, prev: entry.move };
+        entry.move = null;
+      }
+      if (kind === "evo") {
+        let ev = d.evolutions.find((x) => x.to) || d.evolutions[0];
+        if (!ev) d.evolutions.push((ev = { to: null, forced: false, trigger: { kind: "LevelUpTrigger", level: 16 } }));
+        ty.evo = { ev, prev: ev.to || "pondrake" };
+        ev.to = null;
+      }
+      update();
+      say(kind);
+    }
+    for (const b of misButtons) b.addEventListener("click", () => toggleMistake(b.dataset.mistake));
+
+    // ---- packs ----
+    const packButtons = [...host.querySelectorAll("[data-pack]")].filter((b) => b.tagName === "BUTTON");
+    function setPack(pack, on, speak = true) {
+      state.on[pack] = on;
+      for (const b of packButtons) b.setAttribute("aria-pressed", String(state.on[b.dataset.pack]));
+      // The covered Pondle comes back into view when yours goes, and the other way round.
+      if (state.sel && state.sel.slug === "pondle" && !state.sel.m) state.sel = pondleNow();
+      if (state.sel && !active(state.sel.pack)) state.sel = state.tab === "moves" ? null : pondleNow();
+      renderPackFilter();
+      update();
+      if (speak) {
+        if (pack === "my_game") say(on ? "yoursOn" : "yoursOff");
+        else say(on ? "leoOn" : "leoOff");
+      }
+    }
+    for (const b of packButtons) b.addEventListener("click", () => setPack(b.dataset.pack, !state.on[b.dataset.pack]));
+
+    // ---- tabs ----
+    const tabs = [...host.querySelectorAll("[data-tab]")];
+    const catPane = $("[data-cat]"), issuesPane = $("[data-issues-pane]");
+    function showTab(name, focus) {
+      state.tab = name;
+      for (const b of tabs) {
+        const on = b.dataset.tab === name;
+        b.setAttribute("aria-selected", String(on));
+        b.tabIndex = on ? 0 : -1;
+        if (on && focus) b.focus();
+      }
+      // The tabs name no aria-controls: the page's tab script (assets/system.js)
+      // would hide the shared Species and Moves panel. This script shows the panels.
+      issuesPane.hidden = name !== "issues";
+      catPane.hidden = name === "issues";
+      if (name !== "issues") {
+        catPane.setAttribute("aria-labelledby", "kk-dbx-tab-" + name);
+        list.setAttribute("aria-label", name === "moves" ? S.panel.moves : S.panel.list);
+        state.sel = name === "moves" ? null : pondleNow();
+        renderList();
+        renderForm();
+        say(name === "moves" ? "moves" : "start");
+      } else {
+        renderIssues();
+        say("issues");
+      }
+    }
+    tabs.forEach((b, i) => {
+      b.addEventListener("click", () => showTab(b.dataset.tab, false));
+      b.addEventListener("keydown", (ev) => {
+        const step = ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : ev.key === "ArrowLeft" || ev.key === "ArrowUp" ? -1 : 0;
+        if (ev.key === "Home" || ev.key === "End") { ev.preventDefault(); showTab(tabs[ev.key === "Home" ? 0 : tabs.length - 1].dataset.tab, true); }
+        if (step) { ev.preventDefault(); showTab(tabs[(i + step + tabs.length) % tabs.length].dataset.tab, true); }
+      });
+    });
+
+    packFilter.addEventListener("change", () => { state.pack = packFilter.value; renderList(); });
+    typeFilter.addEventListener("change", () => { state.type = typeFilter.value; renderList(); });
+    search.addEventListener("input", () => { state.search = search.value.trim(); renderList(); });
+
+    // ---- updates ----
+    let hadIssues = false;
+    function refresh() {
+      renderList();
+      renderTxt();
+      renderIssues();
+      renderMistakes();
+    }
+    function update() {
+      refresh();
+      renderForm();
+      hadIssues = issuesOf(MINE).length > 0;
+    }
+    // A field changed: the list and the .txt follow. A change that adds or
+    // removes rows rebuilds the form, keeping the focus where it was.
+    function changed(rebuild = false, focusKey = null) {
+      refresh();
+      if (rebuild) {
+        renderForm();
+        if (focusKey) form.querySelector(`[data-k="${focusKey}"]`)?.focus();
+      }
+      const has = issuesOf(MINE).length > 0;
+      say(has && !hadIssues ? "broken" : !has && hadIssues ? "fixed" : "saved");
+      hadIssues = has;
+    }
+
+    renderPackFilter();
+    update();
+  }
+
+  document.querySelectorAll("[data-kk-dbx]").forEach(mount);
+</script>
