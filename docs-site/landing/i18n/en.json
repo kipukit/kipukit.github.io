@@ -57,8 +57,8 @@
   },
   "packs": {
     "title": "Your RPG is a pack",
-    "lead": "Your game lives in its own folder and adds or replaces engine content by id. Add-ons from other people are packs too: tick one and its monsters join your database.",
-    "updates": "Engine updates replace the engine's own folders and leave your packs and saves alone.",
+    "lead": "Your game lives in its own folder and adds or replaces Kipukit content by id. Add-ons from other people are packs too: tick one and its monsters join your database.",
+    "updates": "Kipukit updates replace the framework's own folders and leave your packs and saves alone.",
     "database": "Species, moves, items and the type chart have their own Database tab in the editor. Pick an entry and change it in a form, and the tab flags broken data, like a species with no type.",
     "label": "A working copy of the Packs panel next to the Database screen",
     "corePack": "Core pack, required",
