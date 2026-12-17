@@ -57,8 +57,8 @@
   },
   "packs": {
     "title": "El teu RPG és un pack",
-    "lead": "El teu joc viu a la seva pròpia carpeta i afegeix o substitueix contingut del motor per id. Els complements d'altres persones també són packs: marca'n un i les seves criatures s'afegeixen a la teva base de dades.",
-    "updates": "Quan actualitzes el motor només se'n substitueixen les carpetes. Els teus packs i les teves partides desades no es toquen.",
+    "lead": "El teu joc viu a la seva pròpia carpeta i afegeix o substitueix contingut de Kipukit per id. Els complements d'altres persones també són packs: marca'n un i les seves criatures s'afegeixen a la teva base de dades.",
+    "updates": "Quan actualitzes Kipukit només se'n substitueixen les carpetes. Els teus packs i les teves partides desades no es toquen.",
     "database": "Espècies, moviments, objectes i la taula de tipus tenen la seva pròpia pestanya Database a l'editor. Tria una entrada i canvia-la en un formulari. La pestanya t'avisa de les dades trencades, com una espècie sense tipus.",
     "label": "Rèplica interactiva del panell Packs al costat de la pantalla Database",
     "corePack": "Pack Core, obligatori",
@@ -154,7 +154,7 @@
       { "label": "Capes de tiles per mapa", "them": "3", "us": "Totes les que hi afegeixis, cadascuna a la seva alçada" },
       { "label": "Dades del joc", "them": "Fitxers PBS .txt que s'editen a mà. Alguns tenen editor al menú Debug del joc en marxa", "us": "Una pestanya Database a l'editor de Godot, amb un formulari per entrada i avisos de dades trencades" },
       { "label": "Mapes i esdeveniments", "them": "Fitxers binaris .rxdata", "us": "Fitxers de text: .tscn, .tres, .gd" },
-      { "label": "Complements", "them": "Plugins que modifiquen els scripts de Ruby i poden xocar entre ells", "us": "Packs que actives i ordres que el motor troba tot sol" },
+      { "label": "Complements", "them": "Plugins que modifiquen els scripts de Ruby i poden xocar entre ells", "us": "Packs que actives i ordres que Kipukit troba tot sol" },
       { "label": "Motor", "them": "RPG Maker XP, de pagament i de codi tancat", "us": "Godot 4, gratuït i de codi obert" }
     ]
   },
