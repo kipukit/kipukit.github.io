@@ -35,7 +35,6 @@ const kinds = ["move", "evo", "event"] as const;
     <h2 id="events-h">{events.title}</h2>
     <p class="t-lead">{events.lead}</p>
     <p>{events.text}</p>
-    <p class="kk-px__ess" data-essentials></p>
   </div>
 
   <div class="span-7 kk-px__stage" role="group" aria-label={t.label}>
@@ -58,6 +57,7 @@ const kinds = ["move", "evo", "event"] as const;
   </div>
 
   <div class="span-4 start-9 kk-px__side">
+    <p class="kk-px__ess" data-essentials></p>
     <pre class="gd-term" data-diff aria-live="polite" aria-label={events.diffLabel}></pre>
   </div>
 
@@ -84,6 +84,7 @@ const kinds = ["move", "evo", "event"] as const;
   .kk-px__side { min-width: 0; display: grid; gap: 24px; align-content: start; }
   .kk-px__label { margin: 0; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   .kk-px__ess { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  @media (min-width: 1024px) { .kk-px__ess { margin-top: -12px; } }
 
   /* The three examples are the script editor's open files. */
   .kk-px__kinds { flex-wrap: wrap; }
@@ -239,8 +240,7 @@ const kinds = ["move", "evo", "event"] as const;
     .kk-px__in { height: 22px; font-size: 16px; line-height: 22px; }
     .kk-px__x { width: 32px; height: 22px; }
     .kk-px__add { height: 22px; font-size: 14px; }
-    .kk-px__row { flex-wrap: wrap; gap: 4px 8px; }
-    .kk-px__row > .kk-px__rl { width: 100%; color: var(--k-accent); }
+    .kk-px__row > .kk-px__rl { width: 96px; white-space: normal; line-height: 1.2; }
     .kk-px__f, .kk-px__fake, .kk-px__check { min-height: 44px; }
     .kk-px__f { font-size: 16px; }
     .kk-px__line input { font-size: 16px; }
