@@ -4,6 +4,7 @@ import { languageTag } from "../../scripts/lib/language-code.mjs";
 import { defaultLocale, locales, maintained, strings } from "../lib/i18n.mjs";
 import DatabaseExplainer from "./DatabaseExplainer.astro";
 import GearSystem from "./GearSystem.astro";
+import HeightsExplainer from "./HeightsExplainer.astro";
 
 interface Props {
   locale: string;
@@ -81,6 +82,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
     <a class="nav__logo" href="#top"><img src="/brand/kipukit_horizontal_on_dark.svg" alt="Kipukit" width="107" height="40"></a>
     <nav class="nav__links" aria-label={t.nav.main}>
       <div class="nav__item"><a class="nav__link" href="#editor">{t.nav.editor}</a></div>
+      <div class="nav__item"><a class="nav__link" href="#heights">{t.nav.heights}</a></div>
       <div class="nav__item"><a class="nav__link" href="#events">{t.nav.events}</a></div>
       <div class="nav__item"><a class="nav__link" href="#packs">{t.nav.packs}</a></div>
       <div class="nav__item"><a class="nav__link" href="#database">{t.nav.database}</a></div>
@@ -170,6 +172,12 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
       <div class="grid kk-notes">
         {t.notes.map((note) => <div class="span-4"><p class="kk-note">{note.title}</p><p>{note.text}</p></div>)}
       </div>
+    </div>
+  </section>
+
+  <section class="section kk-sec" id="heights" aria-labelledby="heights-h">
+    <div class="wrap">
+      <HeightsExplainer t={t.heights} />
     </div>
   </section>
 
@@ -274,7 +282,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
           <a class="nav__logo" href="#top"><img src="/brand/kipukit_logo.svg" alt="Kipukit" width="40" height="40" loading="lazy"></a>
           <p class="footer__lede">{t.footer.lede}</p>
         </div>
-        <div class="span-2 start-9 footer__col"><h3>{t.footer.onThisPage}</h3><ul><li><a href="#editor">{t.nav.editor}</a></li><li><a href="#events">{t.nav.events}</a></li><li><a href="#packs">{t.nav.packs}</a></li><li><a href="#database">{t.nav.database}</a></li><li><a href="#compare">{t.nav.compare}</a></li></ul></div>
+        <div class="span-2 start-9 footer__col"><h3>{t.footer.onThisPage}</h3><ul><li><a href="#editor">{t.nav.editor}</a></li><li><a href="#heights">{t.nav.heights}</a></li><li><a href="#events">{t.nav.events}</a></li><li><a href="#packs">{t.nav.packs}</a></li><li><a href="#database">{t.nav.database}</a></li><li><a href="#compare">{t.nav.compare}</a></li></ul></div>
         <div class="span-2 footer__col"><h3>{t.footer.project}</h3><ul><li><a href="/docs/" hreflang={docsLang}>{t.footer.documentation}</a></li><li><a href="https://github.com/kipukit/brand">{t.footer.brandKit}</a></li></ul></div>
       </div>
       <div class="footer__legal">

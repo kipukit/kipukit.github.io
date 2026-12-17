@@ -12,6 +12,7 @@
     "skip": "Salta al contingut",
     "main": "Principal",
     "editor": "Editor",
+    "heights": "Alçades",
     "events": "Esdeveniments",
     "packs": "Packs",
     "database": "Base de dades",
@@ -49,6 +50,85 @@
       "text": "Amaga una capa, abaixa el pont o activa la col·lisió a la pestanya Map. A la pestanya Inspector tens l'script del Ranger, a punt per editar."
     }
   ],
+  "heights": {
+    "title": "Tres alçades en un sol mapa",
+    "lead": "En un mapa de Kipukit cada capa té la seva alçada, i cada personatge només xoca amb el que és a la seva. Aquí un aqüeducte passa per sobre d'un pont que travessa un riu, i per cada nivell hi camina algú. Mentre camines, els mapes del voltant es carreguen i s'alliberen sols.",
+    "label": "Mapa interactiu d'un congost amb tres alçades, dins d'un món de set mapes",
+    "view": "El congost vist des de dalt. Amb el focus aquí, camina amb les fletxes o WASD i parla amb Espai.",
+    "legend": {
+      "camera": "Vista de la càmera",
+      "zone": "Zona de càrrega"
+    },
+    "badge": "alçada {h}",
+    "controls": "Moure i parlar",
+    "keys": {
+      "up": "Amunt",
+      "down": "Avall",
+      "left": "Esquerra",
+      "right": "Dreta",
+      "talk": "Parlar"
+    },
+    "demo": {
+      "pause": "Pausar la demo",
+      "play": "Continuar la demo"
+    },
+    "happening": "Què està passant",
+    "heights": "Alçades",
+    "levels": {
+      "h0": "Terra i riu",
+      "h1": "Pont",
+      "h2": "Aqüeducte"
+    },
+    "you": "Tu",
+    "essentials": "A Essentials, un pont és una etiqueta de terreny i una sola variable global: amb pbBridgeOn, totes les caselles de pont del mapa són terra; amb pbBridgeOff, s'ignoren.",
+    "states": {
+      "current": "actual",
+      "zone": "a la zona",
+      "kept": "es manté",
+      "free": "descarregat"
+    },
+    "rule": "Es carrega cada mapa que toca la vista de la càmera (27 × 15 caselles) més 3 caselles, i s'allibera quan queda a més de 4 caselles d'aquesta zona.",
+    "and": "i",
+    "npc": {
+      "fisher": {
+        "name": "El pescador",
+        "who": "el pescador",
+        "line": "Des d'aquí baix veig tothom passar per sobre."
+      },
+      "hiker": {
+        "name": "L'excursionista",
+        "who": "l'excursionista",
+        "line": "L'aqüeducte passa just per sobre d'aquest pont."
+      },
+      "guard": {
+        "name": "El guarda",
+        "who": "el guarda",
+        "line": "Des de l'aqüeducte es veu tot el congost."
+      }
+    },
+    "status": {
+      "start": "Ets a dalt del congost. Travessa el pont, baixa a la riba per passar-hi per sota o puja a l'aqüeducte: cadascun és a la seva alçada.",
+      "up1": "Puges al pont: aquesta casella et posa a l'alçada 1. D'ara endavant només xoques amb les capes d'aquesta alçada, així que el riu ja no t'atura.",
+      "up2": "Puges a l'aqüeducte: l'escala et posa a l'alçada 2, per sobre del pont.",
+      "down": "Baixes a l'alçada 0: tornes a xocar amb l'aigua i amb les roques.",
+      "under1": "Passes per sota del pont. La seva capa és a l'alçada 1 i es pinta damunt teu.",
+      "under2": "Passes per sota de l'aqüeducte. La seva capa és a l'alçada 2.",
+      "overNpc": "Sota teu hi ha {who}, a l'alçada {h}. Només xoques amb qui és a la teva alçada.",
+      "underNpc": "Damunt teu hi ha {who}, a l'alçada {h}. Només xoques amb qui és a la teva alçada.",
+      "blockedNpc": "{name} és a la teva alçada i et talla el pas.",
+      "talk": "{name}: «{line}»",
+      "otherHeight": "Allà hi ha {who}, però a l'alçada {h}: només parles amb qui és a la teva.",
+      "nobody": "Davant teu no hi ha ningú a la teva alçada.",
+      "edge": "Allà no hi ha cap mapa: el pas es bloqueja.",
+      "enter": "Entres a {map}, que passa a ser el mapa actual, sense pantalla de càrrega.",
+      "load": "Es carrega {maps}: la zona de càrrega ja hi arriba, abans que la càmera el vegi.",
+      "loadMany": "Es carreguen {maps}: la zona de càrrega ja hi arriba, abans que la càmera els vegi.",
+      "keep": "{maps} surt de la zona, però es manté carregat fins que queda a més de 4 caselles. Així, anar i tornar per una vora no el torna a carregar.",
+      "keepMany": "{maps} surten de la zona, però es mantenen carregats fins que queden a més de 4 caselles. Així, anar i tornar per una vora no els torna a carregar.",
+      "release": "S'allibera {maps}: ha quedat a més de 4 caselles de la zona de càrrega.",
+      "releaseMany": "S'alliberen {maps}: han quedat a més de 4 caselles de la zona de càrrega."
+    }
+  },
   "events": {
     "title": "Esdeveniments de RPG, línia a línia",
     "lead": "Cada línia és un pas: mirar el jugador, dir alguna cosa, activar un flag, caminar dues caselles. Cada canvi apareix a git i es llegeix sense esforç.",

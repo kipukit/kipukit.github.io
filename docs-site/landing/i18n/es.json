@@ -12,6 +12,7 @@
     "skip": "Saltar al contenido",
     "main": "Principal",
     "editor": "Editor",
+    "heights": "Alturas",
     "events": "Eventos",
     "packs": "Packs",
     "database": "Base de datos",
@@ -49,6 +50,85 @@
       "text": "Oculta una capa, baja el puente o activa la colisión en la pestaña Map. En la pestaña Inspector tienes el script de Ranger, listo para editar."
     }
   ],
+  "heights": {
+    "title": "Tres alturas en un solo mapa",
+    "lead": "En un mapa de Kipukit cada capa tiene su altura, y cada personaje solo choca con lo que está a la suya. Aquí un acueducto pasa por encima de un puente que cruza un río, y por cada nivel camina alguien. Mientras andas, los mapas de alrededor se cargan y se sueltan solos.",
+    "label": "Mapa interactivo de un desfiladero con tres alturas, dentro de un mundo de siete mapas",
+    "view": "Desfiladero visto desde arriba. Con el foco aquí, camina con las flechas o WASD y habla con Espacio.",
+    "legend": {
+      "camera": "Vista de la cámara",
+      "zone": "Zona de carga"
+    },
+    "badge": "altura {h}",
+    "controls": "Mover y hablar",
+    "keys": {
+      "up": "Arriba",
+      "down": "Abajo",
+      "left": "Izquierda",
+      "right": "Derecha",
+      "talk": "Hablar"
+    },
+    "demo": {
+      "pause": "Pausar demo",
+      "play": "Seguir demo"
+    },
+    "happening": "Qué está pasando",
+    "heights": "Alturas",
+    "levels": {
+      "h0": "Suelo y río",
+      "h1": "Puente",
+      "h2": "Acueducto"
+    },
+    "you": "Tú",
+    "essentials": "En Essentials, un puente es una etiqueta de terreno y una sola variable global: con pbBridgeOn, todas las casillas de puente del mapa son suelo; con pbBridgeOff, se ignoran.",
+    "states": {
+      "current": "actual",
+      "zone": "en la zona",
+      "kept": "se mantiene",
+      "free": "descargado"
+    },
+    "rule": "Se carga cada mapa que toca la vista de la cámara (27 × 15 casillas) más 3 casillas, y se suelta cuando queda a más de 4 casillas de esa zona.",
+    "and": "y",
+    "npc": {
+      "fisher": {
+        "name": "El pescador",
+        "who": "el pescador",
+        "line": "Desde aquí abajo veo a todo el mundo pasar por encima."
+      },
+      "hiker": {
+        "name": "La excursionista",
+        "who": "la excursionista",
+        "line": "El acueducto pasa justo por encima de este puente."
+      },
+      "guard": {
+        "name": "El guarda",
+        "who": "el guarda",
+        "line": "Desde el acueducto se ve el desfiladero entero."
+      }
+    },
+    "status": {
+      "start": "Estás en lo alto del desfiladero. Cruza el puente, baja a la orilla para pasar por debajo o sube al acueducto: cada uno está a su altura.",
+      "up1": "Subes al puente: esta casilla te pone a la altura 1. Desde ahora solo chocas con las capas de esa altura, así que el río ya no te frena.",
+      "up2": "Subes al acueducto: la escalera te pone a la altura 2, por encima del puente.",
+      "down": "Bajas a la altura 0: vuelves a chocar con el agua y con las rocas.",
+      "under1": "Pasas por debajo del puente. Su capa está a la altura 1 y se pinta encima de ti.",
+      "under2": "Pasas por debajo del acueducto. Su capa está a la altura 2.",
+      "overNpc": "Debajo de ti está {who}, a la altura {h}. Solo chocas con quien está a tu altura.",
+      "underNpc": "Encima de ti está {who}, a la altura {h}. Solo chocas con quien está a tu altura.",
+      "blockedNpc": "{name} está a tu altura y te corta el paso.",
+      "talk": "{name}: «{line}»",
+      "otherHeight": "Ahí está {who}, pero a la altura {h}: solo hablas con quien está a la tuya.",
+      "nobody": "Delante no hay nadie a tu altura.",
+      "edge": "Ahí no hay ningún mapa: el paso se bloquea.",
+      "enter": "Entras en {map}, que pasa a ser el mapa actual, sin pantalla de carga.",
+      "load": "Se carga {maps}: la zona de carga ya llega ahí, antes de que lo vea la cámara.",
+      "loadMany": "Se cargan {maps}: la zona de carga ya llega ahí, antes de que los vea la cámara.",
+      "keep": "{maps} sale de la zona, pero se mantiene cargado hasta quedar a más de 4 casillas. Así, ir y volver por un borde no lo recarga.",
+      "keepMany": "{maps} salen de la zona, pero se mantienen cargados hasta quedar a más de 4 casillas. Así, ir y volver por un borde no los recarga.",
+      "release": "Se suelta {maps}: ha quedado a más de 4 casillas de la zona de carga.",
+      "releaseMany": "Se sueltan {maps}: han quedado a más de 4 casillas de la zona de carga."
+    }
+  },
   "events": {
     "title": "Eventos de RPG, línea a línea",
     "lead": "Cada línea es un paso: mirar al jugador, decir algo, activar un flag, andar dos casillas. Cada cambio aparece en git y se lee sin esfuerzo.",
