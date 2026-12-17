@@ -38,6 +38,7 @@ Every language is laid over `en.json` key by key (`landing/lib/i18n.mjs`), so a 
 | Path | Contents |
 | --- | --- |
 | `docs-site/landing/components/Landing.astro` | The page, with the Godot editor mock-ups |
+| `docs-site/landing/components/GearSystem.astro` | The interactive system of gears in the Packs section: switch two packs on and off and watch their gears mesh with the Kipukit core, cover a default gear or add new ones |
 | `docs-site/landing/i18n/*.json` | The page's words, one file per language |
 | `docs-site/landing/pages/` | The routes: `/` and `/<locale>/` |
 | `docs-site/landing.config.mjs` | The landing's Astro config (base `/`, i18n, no HTML compression so the mock-ups keep their spaces) |

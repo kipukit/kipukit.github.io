@@ -64,6 +64,88 @@
     "corePack": "Core pack, required",
     "speciesList": "Species"
   },
+  "gears": {
+    "title": "Kipukit works like a system of gears",
+    "lead": "It is a framework for Godot made of pieces, and every piece of a pack is a gear. A pack can swap a gear for its own or add new gears, and that is how you build the game you want.",
+    "diagram": "Kipukit's system of gears with the pieces of every active pack",
+    "legend": {
+      "defaults": "defaults",
+      "leo": "Leo's pack",
+      "yours": "your pack"
+    },
+    "active": "Active packs",
+    "yours": {
+      "name": "Your game",
+      "text": "Its own Title, in the slot of the defaults one"
+    },
+    "leo": {
+      "name": "Fishing, by Leo",
+      "text": "Two new gears: Fishing and Rod"
+    },
+    "defaults": {
+      "name": "defaults",
+      "text": "Comes with Kipukit: Battle, Maps, Menus, Events, Title",
+      "always": "always"
+    },
+    "order": "The top one wins: if two packs bring the same gear, the gear of the higher pack turns.",
+    "happening": "What is happening",
+    "status": {
+      "yoursOn": "Your pack puts its Title in the slot of the defaults one, which is now covered.",
+      "yoursOff": "Without your pack, the defaults Title turns again.",
+      "leoOn": "Leo's pack hooks Fishing and Rod onto the Maps gear.",
+      "leoOff": "Without Leo's pack there is no fishing: everything else keeps turning without it."
+    },
+    "keysLabel": "What each part means",
+    "keys": [
+      {
+        "title": "Gear",
+        "before": "A ",
+        "em": "piece",
+        "after": " with its id: a screen, some rules, a minigame. The one in the middle is the Kipukit core and drives all the others."
+      },
+      {
+        "title": "Same slot",
+        "before": "If your piece has ",
+        "em": "the same id",
+        "after": " as one below it, it takes that one's place and turns instead."
+      },
+      {
+        "title": "New slot",
+        "before": "A piece with ",
+        "em": "an id nobody else has",
+        "after": " hooks onto the others and joins what is already turning."
+      },
+      {
+        "title": "Covered gear",
+        "before": "The original ",
+        "em": "is still there",
+        "after": ", standing still behind. Remove the pack that covers it and it turns again."
+      }
+    ],
+    "gears": {
+      "battle": "Battle",
+      "maps": "Maps",
+      "menus": "Menus",
+      "events": "Events",
+      "title": "Title",
+      "fishing": "Fishing",
+      "rod": "Rod"
+    },
+    "notes": {
+      "yours": [
+        "Your Title",
+        "same id, same slot"
+      ],
+      "covered": [
+        "The defaults Title",
+        "covered: still, behind"
+      ],
+      "leo": [
+        "Fishing and Rod",
+        "new ids: they add on"
+      ]
+    }
+  },
   "compare": {
     "title": "Kipukit next to Essentials on RPG Maker XP",
     "lead": "Every Kipukit file is text, so git shows exactly what changed and a whole team can work on one game.",

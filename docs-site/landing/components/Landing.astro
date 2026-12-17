@@ -2,6 +2,7 @@
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 import { languageTag } from "../../scripts/lib/language-code.mjs";
 import { defaultLocale, locales, maintained, strings } from "../lib/i18n.mjs";
+import GearSystem from "./GearSystem.astro";
 
 interface Props {
   locale: string;
@@ -227,6 +228,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
           </div>
         </div>
       </div>
+      <GearSystem t={t.gears} />
     </div>
   </section>
 
