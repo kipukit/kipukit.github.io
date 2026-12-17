@@ -4,6 +4,7 @@ import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 import { codeBreaks } from "./scripts/lib/code-breaks.mjs";
 import { eventGrammar } from "./scripts/lib/event-grammar.mjs";
+import { renderedSafety } from "./scripts/lib/safety.mjs";
 
 const enginePublic = process.env.ENGINE_PUBLIC === "true";
 const version = process.env.DOCS_VERSION || "dev";
@@ -16,17 +17,27 @@ function readGenerated(name, fallback) {
   }
 }
 
+const languages = readGenerated("languages.json", []);
+const i18n = languages.length
+  ? {
+      defaultLocale: "root",
+      locales: { root: { label: "English", lang: "en" }, ...Object.fromEntries(languages.map(({ code, label, lang }) => [code, { label, lang }])) },
+    }
+  : {};
+
 export default defineConfig({
   site: "https://kipukit.github.io",
   base: `/docs/${version}`,
   trailingSlash: "always",
-  markdown: { processor: satteri({ hastPlugins: [codeBreaks] }) },
+  markdown: { processor: satteri({ hastPlugins: [codeBreaks, renderedSafety] }) },
   integrations: [
     starlight({
       title: "Kipukit",
       description: "Guides and class reference for Kipukit, a monster-taming RPG framework for Godot.",
       logo: { light: "./src/assets/logo-light.svg", dark: "./src/assets/logo-dark.svg", alt: "Kipukit", replacesTitle: true },
       favicon: "/favicon.ico",
+      ...i18n,
+      routeMiddleware: "./src/routeData.ts",
       social: [{ icon: "github", label: "GitHub", href: enginePublic ? "https://github.com/kipukit/kipukit" : "https://github.com/kipukit" }],
       customCss: ["./src/styles/theme.css"],
       expressiveCode: { shiki: { langs: [eventGrammar(readGenerated("event-keywords.json", null))] } },

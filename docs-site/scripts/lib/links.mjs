@@ -1,4 +1,5 @@
 import path from "node:path";
+import { translatedGuide } from "./languages.mjs";
 
 const GITHUB = "https://github.com/kipukit/kipukit";
 const IMAGE_FOLDERS = ["guides", "contributing"];
@@ -20,13 +21,29 @@ const BLOCK_START = /^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|\||\[[^\]]+\]:)/;
 export function makeLinkRewriter(context) {
   const { base, ref, isDirectory, exists, classByPath, classUrl, warnings, enginePublic = false } = context;
 
-  function pageUrl(repoPath) {
-    const match = repoPath.match(/^docs\/(guides|contributing)\/(.+)\.md$/);
+  // The site path of a guide or contributing page under the version base,
+  // without the language: docs/guides/a.md and docs/es/guides/a.md are both
+  // `guides/a/`. Null for any other file.
+  function pageSlug(repoPath) {
+    const translated = translatedGuide(repoPath);
+    const match = (translated ? `docs/guides/${translated.rest}` : repoPath).match(/^docs\/(guides|contributing)\/(.+)\.md$/);
     if (!match) {
       return null;
     }
     const [, section, stem] = match;
-    return stem === "README" ? `${base}/${section}/` : `${base}/${section}/${stem}/`;
+    return stem === "README" ? `${section}/` : `${section}/${stem}/`;
+  }
+
+  // A link between pages is relative, so it stays in the language of the
+  // page that shows it: an English page shown under /es/ (Starlight's
+  // fallback) links to the Spanish pages, as the engine's Guides tab does.
+  function pageLink(fromFile, slug) {
+    const from = pageSlug(fromFile);
+    if (!from) {
+      return `${base}/${slug}`;
+    }
+    const relative = path.posix.relative(`/${from}`, `/${slug}`);
+    return relative === "" ? "./" : `${relative}/`;
   }
 
   function rewriteTarget(target, fromFile) {
@@ -38,9 +55,9 @@ export function makeLinkRewriter(context) {
     const hash = hashIndex < 0 ? "" : target.slice(hashIndex);
     const repoPath = rawPath.startsWith("/") ? rawPath.slice(1) : path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), rawPath));
 
-    const page = pageUrl(repoPath);
+    const page = pageSlug(repoPath);
     if (page) {
-      return page + hash;
+      return pageLink(fromFile, page) + hash;
     }
     const image = repoPath.match(/^docs\/(guides|contributing)\/images\/(.+)$/);
     if (image && IMAGE_FOLDERS.includes(image[1])) {
@@ -48,7 +65,8 @@ export function makeLinkRewriter(context) {
     }
     const className = classByPath.get(repoPath);
     if (className) {
-      return classUrl(className);
+      const url = classUrl(className);
+      return url.startsWith(`${base}/`) ? pageLink(fromFile, url.slice(base.length + 1)) : url;
     }
     if (!exists(repoPath)) {
       warnings.push(`${fromFile}: link target not found in the repository: ${target}`);
@@ -149,20 +167,24 @@ export function dropTitle(markdown) {
   return lines.join("\n").replace(/^\s+/, "");
 }
 
-export function splitFrontmatter(markdown) {
-  const match = markdown.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
-  if (!match) return { description: null, body: markdown };
-  const field = match[1].match(/^description:[ \t]*(.+?)[ \t]*$/m);
-  let description = null;
-  if (field) {
-    const raw = field[1];
-    try {
-      description = raw.startsWith('"') ? JSON.parse(raw) : raw.replace(/^'(.*)'$/, "$1");
-    } catch {
-      description = raw;
-    }
+const FRONTMATTER = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+
+export function frontmatterField(markdown, name) {
+  const block = markdown.match(FRONTMATTER);
+  const field = block?.[1].match(new RegExp(`^${name}:[ \\t]*(.+?)[ \\t]*$`, "m"));
+  if (!field) return null;
+  const raw = field[1];
+  try {
+    return (raw.startsWith('"') ? JSON.parse(raw) : raw.replace(/^'(.*)'$/, "$1")) || null;
+  } catch {
+    return raw;
   }
-  return { description: description || null, body: markdown.slice(match[0].length) };
+}
+
+export function splitFrontmatter(markdown) {
+  const match = markdown.match(FRONTMATTER);
+  if (!match) return { description: null, body: markdown };
+  return { description: frontmatterField(markdown, "description"), body: markdown.slice(match[0].length) };
 }
 
 export function firstParagraph(markdown, limit = 160) {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dropTitle, firstParagraph, makeLinkRewriter, readerOrder, splitFrontmatter, titleOf } from "./links.mjs";
+import { dropTitle, firstParagraph, frontmatterField, makeLinkRewriter, readerOrder, splitFrontmatter, titleOf } from "./links.mjs";
 
 function setup(enginePublic = true) {
   const warnings = [];
@@ -27,10 +27,32 @@ test("rewrites guide, class, repository and image links", () => {
   assert.equal(
     out,
     [
-      "[a](/docs/dev/guides/event_system/#actors) [b](/docs/dev/contributing/) [c](/docs/dev/reference/game/)",
+      "[a](../event_system/#actors) [b](../../contributing/) [c](../../reference/game/)",
       "[d](https://github.com/kipukit/kipukit/tree/main/engine/core) [e](https://github.com/kipukit/kipukit/blob/main/content/x.tres) [f](/docs/dev/images/guides/a.png) [g](https://x.y) [h](#local)",
     ].join("\n"),
   );
+});
+
+test("links between pages are relative, so they stay in the language that shows them", () => {
+  const { rewrite, warnings } = setup();
+  const source = [
+    "[a](event_system.md#actores) [b](README.md) [c](../../../engine/core/game.gd) [d](../../contributing/conventions.md#names)",
+    "[e](images/diagrams/x.png) [f](../../guides/images/tab.png) [g](../../../content/x.tres) [h](#local) [i](https://x.y)",
+  ].join("\n");
+  assert.equal(
+    rewrite(source, "docs/pt_br/guides/credits.md"),
+    [
+      "[a](../event_system/#actores) [b](../) [c](../../reference/game/) [d](../../contributing/conventions/#names)",
+      "[e](https://github.com/kipukit/kipukit/blob/main/docs/pt_br/guides/images/diagrams/x.png) [f](/docs/dev/images/guides/tab.png) [g](https://github.com/kipukit/kipukit/blob/main/content/x.tres) [h](#local) [i](https://x.y)",
+    ].join("\n"),
+  );
+  assert.deepEqual(warnings, []);
+});
+
+test("links from an index page and to the same page", () => {
+  const { rewrite } = setup();
+  assert.equal(rewrite("[a](overworld.md) [b](README.md#x) [c](../contributing/README.md)", "docs/guides/README.md"), "[a](overworld/) [b](./#x) [c](../contributing/)");
+  assert.equal(rewrite("[a](x.md#y)", "docs/es/guides/x.md"), "[a](./#y)");
 });
 
 test("renders repository paths as plain code while the engine is private", () => {
@@ -42,7 +64,7 @@ test("renders repository paths as plain code while the engine is private", () =>
   assert.equal(
     rewrite(source, "docs/guides/composition.md"),
     [
-      "`engine/core` `content/x.tres` the folder [a](/docs/dev/guides/event_system/) [c](/docs/dev/reference/game/)",
+      "`engine/core` `content/x.tres` the folder [a](../event_system/) [c](../../reference/game/)",
       "[![shot](../../art/shot.png)](https://x.y)",
     ].join("\n"),
   );
@@ -59,11 +81,11 @@ test("rewrites links whose text spans several lines of a paragraph", () => {
   const { rewrite } = setup(false);
   assert.equal(
     rewrite("see the [overworld\nguide](overworld.md)), and more", "docs/guides/event_system.md"),
-    "see the [overworld\nguide](/docs/dev/guides/overworld/)), and more",
+    "see the [overworld\nguide](../overworld/)), and more",
   );
   assert.equal(
     rewrite("- see [the\n  guide](overworld.md#map-identity) and ![a\nshot](images/a.png)", "docs/guides/x.md"),
-    "- see [the\n  guide](/docs/dev/guides/overworld/#map-identity) and ![a\nshot](/docs/dev/images/guides/a.png)",
+    "- see [the\n  guide](../overworld/#map-identity) and ![a\nshot](/docs/dev/images/guides/a.png)",
   );
   assert.equal(rewrite("[a\n\nb](overworld.md)", "docs/guides/x.md"), "[a\n\nb](overworld.md)");
 });
@@ -73,14 +95,14 @@ test("leaves split links inside code untouched", () => {
   const fenced = "```\nthe [overworld\nguide](overworld.md)\n```";
   assert.equal(rewrite(fenced, "docs/guides/x.md"), fenced);
   assert.equal(rewrite("`[overworld\nguide](overworld.md)`", "docs/guides/x.md"), "`[overworld\nguide](overworld.md)`");
-  assert.equal(rewrite("`code\nspan` [a](overworld.md)", "docs/guides/x.md"), "`code\nspan` [a](/docs/dev/guides/overworld/)");
+  assert.equal(rewrite("`code\nspan` [a](overworld.md)", "docs/guides/x.md"), "`code\nspan` [a](../overworld/)");
 });
 
 test("keeps reference definitions working next to paragraph text", () => {
   const { rewrite } = setup();
   assert.equal(
     rewrite("See [the\nguide][g].\n[g]: overworld.md#top\n[h]: ../../engine/core", "docs/guides/x.md"),
-    "See [the\nguide][g].\n[g]: /docs/dev/guides/overworld/#top\n[h]: https://github.com/kipukit/kipukit/tree/main/engine/core",
+    "See [the\nguide][g].\n[g]: ../overworld/#top\n[h]: https://github.com/kipukit/kipukit/tree/main/engine/core",
   );
 });
 
@@ -98,6 +120,14 @@ test("splits the front matter and reads its description", () => {
   assert.equal(splitFrontmatter("---\ndescription: plain text\n---\nbody").description, "plain text");
   assert.deepEqual(splitFrontmatter("# T\n\n---\nnot front matter\n---\n"), { description: null, body: "# T\n\n---\nnot front matter\n---\n" });
   assert.equal(splitFrontmatter("---\ntitle: x\n---\nbody").description, null);
+});
+
+test("reads any front matter field", () => {
+  const page = '---\ndescription: "Una página."\nsource_hash: 92ec761d3184aee14d0ecc1b4fe0e1593432ad91\nlanguage: \'Español\'\n---\n# T';
+  assert.equal(frontmatterField(page, "source_hash"), "92ec761d3184aee14d0ecc1b4fe0e1593432ad91");
+  assert.equal(frontmatterField(page, "language"), "Español");
+  assert.equal(frontmatterField(page, "outdated_note"), null);
+  assert.equal(frontmatterField("# no front matter\nsource_hash: x", "source_hash"), null);
 });
 
 test("takes the first paragraph as a plain description", () => {
