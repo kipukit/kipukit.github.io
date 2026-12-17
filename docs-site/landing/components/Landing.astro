@@ -11,7 +11,11 @@ const { locale } = Astro.props;
 const t = strings[locale];
 const others = locales.filter((l) => l !== locale);
 const canonical = getAbsoluteLocaleUrl(locale, "");
-const docsLang = locale === "en" ? undefined : "en";
+// Languages the guides are translated into (the engine's docs/<lang>/): /docs/
+// opens them in the browser's language. Any other landing language links to
+// English docs, and says so in footer.documentation.
+const guideLanguages = ["en", "es"];
+const docsLang = guideLanguages.includes(locale) ? undefined : "en";
 const scriptStrings = JSON.stringify({ ...t.demo, ...t.ui }).replace(/</g, "\\u003c");
 ---
 <!doctype html>
