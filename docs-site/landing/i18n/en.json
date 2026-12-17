@@ -12,6 +12,7 @@
     "skip": "Skip to content",
     "main": "Main",
     "editor": "Editor",
+    "heights": "Heights",
     "events": "Events",
     "packs": "Packs",
     "database": "Database",
@@ -49,6 +50,85 @@
       "text": "Hide a layer, lower the bridge or switch on collision in the Map tab. The Inspector tab holds the Ranger's script, ready to edit."
     }
   ],
+  "heights": {
+    "title": "Three heights in a single map",
+    "lead": "In a Kipukit map every layer has its height, and every character only collides with what stands at its own. Here an aqueduct crosses above a bridge that crosses a river, and someone walks on each level. As you walk, the maps around you load and unload on their own.",
+    "label": "Interactive map of a gorge with three heights, inside a world of seven maps",
+    "view": "The gorge seen from above. With the focus here, walk with the arrow keys or WASD and talk with Space.",
+    "legend": {
+      "camera": "Camera view",
+      "zone": "Load zone"
+    },
+    "badge": "height {h}",
+    "controls": "Move and talk",
+    "keys": {
+      "up": "Up",
+      "down": "Down",
+      "left": "Left",
+      "right": "Right",
+      "talk": "Talk"
+    },
+    "demo": {
+      "pause": "Pause demo",
+      "play": "Play demo"
+    },
+    "happening": "What is happening",
+    "heights": "Heights",
+    "levels": {
+      "h0": "Ground and river",
+      "h1": "Bridge",
+      "h2": "Aqueduct"
+    },
+    "you": "You",
+    "essentials": "In Essentials, a bridge is a terrain tag and one global variable: after pbBridgeOn, every bridge tile of the map is floor; after pbBridgeOff, they are all ignored.",
+    "states": {
+      "current": "current",
+      "zone": "in the zone",
+      "kept": "kept",
+      "free": "unloaded"
+    },
+    "rule": "Every map the camera's view touches (27 × 15 tiles) plus 3 tiles is loaded, and it is unloaded once it is more than 4 tiles past that zone.",
+    "and": "and",
+    "npc": {
+      "fisher": {
+        "name": "The fisher",
+        "who": "the fisher",
+        "line": "From down here I watch everyone walk over me."
+      },
+      "hiker": {
+        "name": "The hiker",
+        "who": "the hiker",
+        "line": "The aqueduct runs right over this bridge."
+      },
+      "guard": {
+        "name": "The warden",
+        "who": "the warden",
+        "line": "From the aqueduct you can see the whole gorge."
+      }
+    },
+    "status": {
+      "start": "You stand on the rim of the gorge. Cross the bridge, go down to the bank to walk under it, or climb the aqueduct: each one is at its own height.",
+      "up1": "You step onto the bridge: this tile puts you at height 1. From now on you only collide with the layers at that height, so the river no longer stops you.",
+      "up2": "You climb the aqueduct: the stairs put you at height 2, above the bridge.",
+      "down": "You go down to height 0: water and rocks block you again.",
+      "under1": "You walk under the bridge. Its layer is at height 1 and is drawn over you.",
+      "under2": "You walk under the aqueduct. Its layer is at height 2.",
+      "overNpc": "Below you is {who}, at height {h}. You only collide with whoever is at your height.",
+      "underNpc": "Above you is {who}, at height {h}. You only collide with whoever is at your height.",
+      "blockedNpc": "{name} is at your height and blocks the way.",
+      "talk": "{name}: “{line}”",
+      "otherHeight": "{who} is there, but at height {h}: you only talk to whoever is at yours.",
+      "nobody": "There is nobody in front of you at your height.",
+      "edge": "There is no map there: the step is blocked.",
+      "enter": "You enter {map}, which becomes the current map, with no loading screen.",
+      "load": "{maps} loads: the load zone already reaches it, before the camera sees it.",
+      "loadMany": "{maps} load: the load zone already reaches them, before the camera sees them.",
+      "keep": "{maps} leaves the zone, but stays loaded until it is more than 4 tiles away. That way, walking back and forth across an edge does not reload it.",
+      "keepMany": "{maps} leave the zone, but stay loaded until they are more than 4 tiles away. That way, walking back and forth across an edge does not reload them.",
+      "release": "{maps} unloads: it is now more than 4 tiles past the load zone.",
+      "releaseMany": "{maps} unload: they are now more than 4 tiles past the load zone."
+    }
+  },
   "events": {
     "title": "RPG events in plain lines",
     "lead": "Each line is one step: turn to the player, say something, set a flag, walk two tiles. Every edit shows up as a readable change in git.",

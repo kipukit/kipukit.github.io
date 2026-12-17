@@ -1,0 +1,875 @@
+---
+interface Props {
+  t: {
+    title: string;
+    lead: string;
+    label: string;
+    view: string;
+    legend: { camera: string; zone: string };
+    badge: string;
+    controls: string;
+    keys: { up: string; down: string; left: string; right: string; talk: string };
+    demo: { pause: string; play: string };
+    happening: string;
+    heights: string;
+    levels: { h0: string; h1: string; h2: string };
+    you: string;
+    essentials: string;
+    states: { current: string; zone: string; kept: string; free: string };
+    rule: string;
+    and: string;
+    npc: Record<string, { name: string; who: string; line: string }>;
+    status: Record<string, string>;
+  };
+}
+
+const { t } = Astro.props;
+const data = JSON.stringify({ status: t.status, npc: t.npc, states: t.states, badge: t.badge, you: t.you, and: t.and, demo: t.demo }).replace(/</g, "\\u003c");
+---
+<div class="kk-hx" data-kk-hx data-tiles="/art/tiles.png">
+  <div class="grid grid--top kk-hx__head">
+    <h2 id="heights-h" class="span-5">{t.title}</h2>
+    <p class="span-6 start-7 t-lead">{t.lead}</p>
+  </div>
+
+  <div class="kk-hx__stage" role="group" aria-label={t.label}>
+    <div class="kk-hx__main">
+      <div class="kk-hx__view" data-view tabindex="0" role="group" aria-label={t.view}>
+        <canvas data-canvas aria-hidden="true"></canvas>
+        <p class="kk-hx__badge" data-badge aria-hidden="true"></p>
+      </div>
+      <div class="kk-hx__bar">
+        <div class="kk-hx__key-area">
+          <p class="kk-hx__legend" aria-hidden="true">
+            <span><i class="kk-hx__sw kk-hx__sw--cam"></i>{t.legend.camera}</span>
+            <span><i class="kk-hx__sw kk-hx__sw--zone"></i>{t.legend.zone}</span>
+            <span><i class="kk-hx__sw kk-hx__sw--kept"></i>{t.states.kept}</span>
+            <span><i class="kk-hx__sw kk-hx__sw--free"></i>{t.states.free}</span>
+          </p>
+          <p class="kk-hx__small">{t.rule}</p>
+        </div>
+        <div class="kk-hx__pad" role="group" aria-label={t.controls}>
+          <button type="button" class="kk-hx__key" data-dir="left" aria-label={t.keys.left}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+          <button type="button" class="kk-hx__key" data-dir="up" aria-label={t.keys.up}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg></button>
+          <button type="button" class="kk-hx__key" data-dir="down" aria-label={t.keys.down}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+          <button type="button" class="kk-hx__key" data-dir="right" aria-label={t.keys.right}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button type="button" class="kk-hx__key kk-hx__key--talk" data-talk>{t.keys.talk}</button>
+          <button type="button" class="kk-hx__demo" data-demo aria-pressed="false">{t.demo.pause}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kk-hx__side">
+      <div class="kk-hx__card">
+        <p class="kk-hx__label">{t.happening}</p>
+        <p class="kk-hx__status" data-status aria-live="polite">{t.status.start}</p>
+      </div>
+      <div class="kk-hx__card">
+        <p class="kk-hx__label">{t.heights}</p>
+        <ol class="kk-hx__levels" reversed data-levels>
+          <li data-h="2"><b>2</b><span>{t.levels.h2}</span><span class="kk-hx__who" data-who></span></li>
+          <li data-h="1"><b>1</b><span>{t.levels.h1}</span><span class="kk-hx__who" data-who></span></li>
+          <li data-h="0"><b>0</b><span>{t.levels.h0}</span><span class="kk-hx__who" data-who></span></li>
+        </ol>
+        <p class="kk-hx__small">{t.essentials}</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-hx-strings set:html={data}></script>
+</div>
+
+<style is:global>
+  .kk-hx { --hx-deep: #091b1f; --hx-teal: #2a9ba8; --hx-sky: #8fd3da; --hx-coral: #ff6b4a; --hx-cream: #f5efe3; --hx-amber: #f5c542; }
+  .kk-hx__head { align-items: end; margin-bottom: 40px; }
+  .kk-hx__head h2, .kk-hx__head p { margin: 0; }
+  .kk-hx__stage { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px; align-items: start; }
+  .kk-hx__main { min-width: 0; display: grid; gap: 10px; }
+  .kk-hx__view {
+    position: relative; border-radius: 6px; overflow: hidden; background: var(--hx-deep); aspect-ratio: 2 / 1;
+    box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.6); outline: none; touch-action: manipulation;
+  }
+  .kk-hx__view:focus-visible { box-shadow: 0 0 0 2px var(--hx-sky), 0 24px 48px -24px rgb(0 0 0 / 0.6); }
+  .kk-hx__view canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  .kk-hx__badge {
+    position: absolute; right: 10px; top: 10px; margin: 0; padding: 4px 8px; border-radius: 4px; background: rgb(9 27 31 / 0.82);
+    color: var(--hx-cream); font: 12px/16px var(--font-mono); pointer-events: none; white-space: nowrap;
+  }
+  .kk-hx__badge b { color: var(--hx-coral); font-weight: 500; }
+  .kk-hx__bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 24px; }
+  .kk-hx__key-area { display: grid; gap: 6px; min-width: 0; flex: 1 1 auto; max-width: 560px; }
+  .kk-hx__legend { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+  .kk-hx__legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .kk-hx__sw { width: 18px; height: 12px; border-radius: 2px; }
+  .kk-hx__sw--cam { border: 2px solid var(--hx-cream); }
+  .kk-hx__sw--zone { border: 2px dashed var(--hx-teal); background: rgb(42 155 168 / 0.16); }
+  .kk-hx__sw--kept { border: 2px dashed var(--hx-sky); }
+  .kk-hx__sw--free { border: 1px dashed rgb(143 211 218 / 0.6); background: repeating-linear-gradient(135deg, #10333a 0 3px, #1a4249 3px 5px); }
+  .kk-hx__pad { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: none; }
+  .kk-hx__key, .kk-hx__demo {
+    min-width: 40px; min-height: 40px; padding: 0 10px; border-radius: var(--r-md, 6px); border: 1px solid var(--line-strong);
+    background: rgb(14 42 48 / 0.55); color: var(--ink); font: 500 14px/1 var(--font-text); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .kk-hx__key svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .kk-hx__key:hover, .kk-hx__demo:hover { border-color: var(--hx-sky); }
+  .kk-hx__key.is-on { background: var(--hx-teal); border-color: var(--hx-teal); color: #0e2a30; }
+  .kk-hx__key--talk { padding: 0 14px; }
+  .kk-hx__demo { font-size: 13px; color: var(--muted); }
+  .kk-hx__demo[hidden] { display: none; }
+  .kk-hx__key:focus-visible, .kk-hx__demo:focus-visible { outline: 2px solid var(--hx-sky); outline-offset: 1px; }
+
+  .kk-hx__side { display: grid; gap: 12px; min-width: 0; }
+  .kk-hx__card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+  .kk-hx__label { margin: 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .kk-hx__status { margin: 0; font-size: 15px; line-height: 1.45; min-height: 7.25em; }
+  .kk-hx__small { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+  .kk-hx__small code { font: 12px var(--font-mono); color: var(--ink); }
+  .kk-hx__levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .kk-hx__levels li { display: grid; grid-template-columns: 24px auto minmax(0, 1fr); align-items: center; gap: 10px; min-height: 32px; padding: 3px 6px 3px 0; border-radius: 4px; font-size: 14px; }
+  .kk-hx__levels b { font: 500 13px/24px var(--font-mono); text-align: center; color: #0e2a30; border-radius: 4px; }
+  .kk-hx__levels li[data-h="0"] b { background: #6fa8b4; }
+  .kk-hx__levels li[data-h="1"] b { background: #d39a5c; }
+  .kk-hx__levels li[data-h="2"] b { background: #d9d1c1; }
+  .kk-hx__levels li.is-here { background: rgb(255 107 74 / 0.14); }
+  .kk-hx__who { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .kk-hx__who span { display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px 1px 5px; border-radius: 999px; background: rgb(9 27 31 / 0.55); font-size: 12px; line-height: 18px; white-space: nowrap; }
+  .kk-hx__who i { width: 9px; height: 9px; border-radius: 2px; }
+
+  @media (max-width: 1100px) {
+    .kk-hx__stage { grid-template-columns: minmax(0, 1fr); }
+    .kk-hx__side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .kk-hx__status { min-height: 5.8em; }
+  }
+  @media (max-width: 639px) {
+    .kk-hx__head { margin-bottom: 24px; }
+    .kk-hx__head p { margin-top: 16px; }
+    .kk-hx__view { aspect-ratio: 5 / 4; }
+    .kk-hx__bar { flex-direction: column-reverse; align-items: stretch; }
+    .kk-hx__pad { max-width: none; }
+    .kk-hx__side { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .kk-hx__card { padding: 12px 14px; }
+    .kk-hx__status { min-height: 4.4em; }
+    .kk-hx__pad { justify-content: center; }
+    .kk-hx__key, .kk-hx__demo { min-width: 48px; min-height: 48px; }
+    .kk-hx__badge { right: 6px; top: 6px; font-size: 11px; }
+  }
+</style>
+
+<script>
+  // ---- <core>: the world and the rules, no DOM ----
+  // Faithful to engine/overworld on main: MapStreaming (zone, wanted, kept),
+  // MapStreamer (MIN_LOAD_MARGIN_TILES), MapController's exports, StepRouter and
+  // StepRule (a step is judged at the mover's height, transitions apply on
+  // landing), TileOccupancy (entities only meet those at their own height).
+  const VIEW_TILES = { w: 27, h: 15 }; // MapController.fallback_view_tiles: 1280x720 at zoom 1.5, 32 px tiles
+  const LOAD_MARGIN = Math.max(3, 2); // load_margin_tiles, raised to MapStreamer.MIN_LOAD_MARGIN_TILES
+  const UNLOAD_MARGIN = 4; // unload_margin_tiles
+  const MAX_LOADED = 9; // max_loaded_maps
+  const W = 104, H = 66;
+  const MAPS = [
+    { id: "cedar_hill", x: 0, y: 0, w: 52, h: 24 },
+    { id: "old_quarry", x: 52, y: 0, w: 52, h: 24 },
+    { id: "willow_town", x: 0, y: 24, w: 36, h: 18 },
+    { id: "stone_gorge", x: 36, y: 24, w: 32, h: 18 },
+    { id: "ember_fields", x: 68, y: 24, w: 36, h: 18 },
+    { id: "south_meadow", x: 0, y: 42, w: 52, h: 24 },
+    { id: "reed_marsh", x: 52, y: 42, w: 52, h: 24 },
+  ];
+  const BY_ID = Object.fromEntries(MAPS.map((m) => [m.id, m]));
+  const GX = 36, GY = 24; // stone_gorge's world origin
+  const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+  // Tile kinds of the ground (height 0).
+  const K = { GRASS: 0, FLOWERS: 1, PATH: 2, WATER: 3, TREE: 4, BUSH: 5, ROCK: 6, FLOOR: 7, RAMP: 8, HOUSE: 9, SIGN: 10, DECO: 11, STEPS: 12, BOULDER: 13 };
+  const SOLID = new Set([K.WATER, K.TREE, K.BUSH, K.ROCK, K.HOUSE, K.SIGN, K.BOULDER]);
+
+  const hash = (x, y, s = 0) => {
+    let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
+
+  function buildWorld() {
+    const kind = new Uint8Array(W * H);
+    const art = new Int16Array(W * H).fill(-1);
+    const keep = new Uint8Array(W * H); // no tree scatter here
+    const at = (x, y) => y * W + x;
+    const set = (x, y, k, a = -1) => { if (x >= 0 && y >= 0 && x < W && y < H) { kind[at(x, y)] = k; art[at(x, y)] = a; keep[at(x, y)] = 1; } };
+    const rect = (x0, y0, x1, y1, k) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, k); };
+    const clear = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x >= 0 && y >= 0 && x < W && y < H) keep[at(x, y)] = 1; };
+    const path = (x0, y0, x1, y1) => { rect(Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1), K.PATH); clear(Math.min(x0, x1) - 1, Math.min(y0, y1) - 1, Math.max(x0, x1) + 1, Math.max(y0, y1) + 1); };
+    const g = (x, y) => [GX + x, GY + y];
+
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const r = hash(x, y, 1);
+      kind[at(x, y)] = r < 0.05 ? K.FLOWERS : K.GRASS;
+      art[at(x, y)] = r < 0.05 ? 2 : r < 0.3 ? 1 : 0;
+    }
+
+    // Roads that tie the seven maps together.
+    path(4, 26, 99, 26); // north road, over the gorge's north rim
+    path(4, 39, 99, 39); // south road, over its south rim
+    path(18, 6, 18, 60); // willow_town's street, north and south
+    path(86, 6, 86, 60); // ember_fields' track
+    path(10, 10, 90, 10); // through the hills and the quarry
+    path(8, 54, 94, 54); // through the meadow and the marsh
+    path(48, 10, 48, 26);
+    path(60, 39, 60, 54);
+
+    // stone_gorge: a canyon from west to east. Rims are height 0 ground, the
+    // floor too: heights are floors, not altitudes.
+    {
+      const [x0, y0] = g(0, 0);
+      for (let x = 0; x < 32; x++) { set(...g(x, 5), K.ROCK); set(...g(x, 13), K.ROCK); }
+      for (let y = 6; y <= 12; y++) { set(...g(0, y), K.ROCK); set(...g(1, y), K.ROCK); }
+      for (let x = 2; x < 32; x++) {
+        set(...g(x, 6), K.FLOOR);
+        for (let y = 7; y <= 10; y++) set(...g(x, y), K.WATER);
+        set(...g(x, 11), K.FLOOR); set(...g(x, 12), K.FLOOR);
+      }
+      set(...g(12, 5), K.RAMP); // down from the north rim to the north bank
+      set(...g(9, 13), K.RAMP); // and from the south rim to the south bank
+      path(...g(12, 2), ...g(12, 4));
+      path(...g(9, 14), ...g(9, 15));
+      // The bridge's ends sit on the rims: the "to height 1" tiles.
+      for (const x of [20, 21]) { set(...g(x, 5), K.PATH); set(...g(x, 13), K.PATH); }
+      path(...g(20, 2), ...g(21, 4)); path(...g(20, 14), ...g(21, 15));
+      // The aqueduct's stairs stand on the north rim: the "to height 2" tiles.
+      set(...g(5, 4), K.STEPS); set(...g(26, 4), K.STEPS);
+      path(...g(5, 2), ...g(5, 3)); path(...g(26, 2), ...g(26, 3));
+      clear(x0, y0, x0 + 31, y0 + 17);
+      for (const [x, y] of [[2, 0], [8, 1], [15, 0], [24, 1], [30, 0], [3, 16], [14, 17], [25, 16], [30, 16], [0, 14], [31, 3]]) set(...g(x, y), K.TREE, 9 + (x % 2));
+      for (const [x, y] of [[17, 1], [28, 3], [6, 16], [16, 14]]) set(...g(x, y), K.DECO, 12);
+    }
+
+    // ember_fields: the canyon opens into a lake.
+    rect(68, 29, 69, 29, K.ROCK); rect(68, 37, 69, 37, K.ROCK);
+    rect(68, 30, 71, 30, K.FLOOR); rect(68, 35, 71, 36, K.FLOOR);
+    rect(68, 31, 71, 34, K.WATER);
+    rect(72, 28, 84, 37, K.WATER); rect(74, 27, 82, 27, K.WATER);
+    set(70, 29, K.RAMP); set(70, 37, K.RAMP);
+    path(70, 26, 70, 28); path(70, 38, 70, 39);
+    clear(66, 26, 88, 40);
+    for (let y = 28; y <= 38; y += 1) for (let x = 88; x <= 98; x++) if (hash(x, y, 7) < 0.22) set(x, y, K.FLOWERS, 2);
+
+    // willow_town: three houses on a lane.
+    path(4, 32, 31, 32);
+    for (const hx of [6, 12, 24]) {
+      [[13, 14, 15], [16, 17, 18], [19, 20, 19]].forEach((row, dy) => row.forEach((a, dx) => set(hx + dx, 29 + dy, K.HOUSE, a)));
+    }
+    set(17, 33, K.SIGN, 24);
+    clear(2, 27, 33, 40);
+    for (let y = 28; y <= 37; y++) for (let x = 31; x <= 35; x++) if (!(y === 32 && x <= 31)) set(x, y, hash(x, y, 3) < 0.5 ? K.TREE : K.BUSH, hash(x, y, 3) < 0.5 ? 9 : 10);
+    for (const [x, y] of [[9, 35], [21, 35], [27, 29], [4, 36], [14, 37]]) set(x, y, K.TREE, 9 + (x % 2));
+
+    // old_quarry: a pit of bare ground with boulders.
+    rect(60, 3, 80, 8, K.FLOOR);
+    for (const [x, y] of [[62, 4], [66, 7], [71, 5], [75, 4], [78, 7], [69, 3]]) set(x, y, K.BOULDER);
+    clear(58, 2, 82, 9);
+
+    // reed_marsh and south_meadow: ponds and reeds.
+    for (const [cx, cy, rx, ry] of [[71, 47, 4, 2], [76, 59, 5, 3], [96, 46, 3, 2], [30, 48, 3, 2], [8, 60, 3, 1]]) {
+      for (let y = cy - ry; y <= cy + ry; y++) for (let x = cx - rx; x <= cx + rx; x++) if (((x - cx) / (rx + 0.5)) ** 2 + ((y - cy) / (ry + 0.5)) ** 2 <= 1) set(x, y, K.WATER);
+      clear(cx - rx - 1, cy - ry - 1, cx + rx + 1, cy + ry + 1);
+    }
+
+    // Trees everywhere else, denser in the hills.
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const edge = x < 2 || y < 2 || x >= W - 2 || y >= H - 2;
+      if (edge) { set(x, y, K.TREE, 9 + ((x + y) % 2)); continue; }
+      if (keep[at(x, y)]) continue;
+      const m = MAPS.find((mm) => x >= mm.x && y >= mm.y && x < mm.x + mm.w && y < mm.y + mm.h);
+      const dense = { cedar_hill: 0.32, old_quarry: 0.16, willow_town: 0.06, stone_gorge: 0, ember_fields: 0.08, south_meadow: 0.1, reed_marsh: 0.12 }[m.id];
+      const r = hash(x, y, 5);
+      if (r < dense) set(x, y, K.TREE, r < dense * 0.45 ? 9 : r < dense * 0.85 ? 10 : 8);
+      else if (m.id === "reed_marsh" && r < dense + 0.08) { kind[at(x, y)] = K.DECO; art[at(x, y)] = 12; }
+      else if (m.id === "south_meadow" && r < dense + 0.1) { kind[at(x, y)] = K.FLOWERS; art[at(x, y)] = 2; }
+    }
+    return { kind, art };
+  }
+
+  // stone_gorge's upper floors, in world tiles. Height 1: the bridge, north to
+  // south. Height 2: the aqueduct, down from the north rim, along the canyon
+  // over the bridge, and back up.
+  const key = (x, y) => x + "," + y;
+  const BRIDGE = new Set();
+  for (let y = 5; y <= 13; y++) { BRIDGE.add(key(GX + 20, GY + y)); BRIDGE.add(key(GX + 21, GY + y)); }
+  const AQUEDUCT = new Set();
+  for (let y = 4; y <= 7; y++) { AQUEDUCT.add(key(GX + 5, GY + y)); AQUEDUCT.add(key(GX + 26, GY + y)); }
+  for (let x = 5; x <= 26; x++) { AQUEDUCT.add(key(GX + x, GY + 7)); AQUEDUCT.add(key(GX + x, GY + 8)); }
+  const FLOORS = { 1: BRIDGE, 2: AQUEDUCT };
+  // The HeightTransition tiles: stepping onto one sets the height (Map.get_height_transition).
+  const TRANSITION = new Map([
+    [key(GX + 20, GY + 4), 0], [key(GX + 20, GY + 5), 1], [key(GX + 20, GY + 13), 1], [key(GX + 20, GY + 14), 0],
+    [key(GX + 21, GY + 4), 0], [key(GX + 21, GY + 5), 1], [key(GX + 21, GY + 13), 1], [key(GX + 21, GY + 14), 0],
+    [key(GX + 5, GY + 3), 0], [key(GX + 5, GY + 4), 2], [key(GX + 26, GY + 3), 0], [key(GX + 26, GY + 4), 2],
+  ]);
+  // block_direction painted at height 0: the bridge's ends are only climbed from
+  // the rim, the aqueduct's stairs only from the north.
+  const BLOCK_DIR0 = new Map([
+    [key(GX + 20, GY + 5), ["up"]], [key(GX + 20, GY + 13), ["down"]],
+    [key(GX + 21, GY + 5), ["up"]], [key(GX + 21, GY + 13), ["down"]],
+    [key(GX + 5, GY + 4), ["left", "right"]], [key(GX + 26, GY + 4), ["left", "right"]],
+  ]);
+
+  const mapAt = (x, y) => MAPS.find((m) => x >= m.x && y >= m.y && x < m.x + m.w && y < m.y + m.h) || null;
+  const heightOn = (x, y, h) => (TRANSITION.has(key(x, y)) ? TRANSITION.get(key(x, y)) : h);
+
+  // Map.get_behaviour_data at a height: only the layers of that height count.
+  // Above the ground, the railings and parapets block every step that leaves
+  // the deck, except onto a transition tile.
+  function blockedAt(world, fx, fy, x, y, h, dir) {
+    if (h === 0) {
+      const k = world.kind[y * W + x];
+      if (SOLID.has(k)) return true;
+      const sides = BLOCK_DIR0.get(key(x, y));
+      return !!sides && sides.includes(dir);
+    }
+    const deck = FLOORS[h];
+    if (!deck || !deck.has(key(fx, fy))) return false;
+    if (deck.has(key(x, y))) return false;
+    return !TRANSITION.has(key(x, y));
+  }
+
+  // StepRouter.resolve: the destination must be on a loaded map; then the tile
+  // at the mover's height; then a solid entity at the height it would stand at.
+  function resolveStep(world, loaded, mover, dir, entities, canChangeMap) {
+    const [dx, dy] = DIRS[dir];
+    const x = mover.x + dx, y = mover.y + dy;
+    const map = mapAt(x, y);
+    if (!map || !loaded.has(map.id)) return { kind: "edge" };
+    if (!canChangeMap && map !== mapAt(mover.x, mover.y)) return { kind: "blocked" };
+    if (blockedAt(world, mover.x, mover.y, x, y, mover.h, dir)) return { kind: "blocked" };
+    const h = heightOn(x, y, mover.h);
+    const other = entities.find((e) => e !== mover && e.present !== false && e.x === x && e.y === y && e.h === h);
+    if (other) return { kind: "occupied", other };
+    return { kind: "step", x, y, h };
+  }
+
+  // MapStreaming.
+  const grow = (r, n) => ({ x: r.x - n, y: r.y - n, w: r.w + 2 * n, h: r.h + 2 * n });
+  const intersects = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  function viewZone(cx, cy, margin) {
+    const sx = Math.floor((cx * 32 - VIEW_TILES.w * 16) / 32), sy = Math.floor((cy * 32 - VIEW_TILES.h * 16) / 32);
+    const ex = Math.ceil((cx * 32 + VIEW_TILES.w * 16) / 32), ey = Math.ceil((cy * 32 + VIEW_TILES.h * 16) / 32);
+    return grow({ x: sx, y: sy, w: ex - sx, h: ey - sy }, margin);
+  }
+  const zoneAround = (tx, ty) => viewZone(tx + 0.5, ty + 0.5, LOAD_MARGIN);
+  const distance = (tx, ty, r) => Math.max(Math.max(r.x - tx, tx - (r.x + r.w - 1), 0), Math.max(r.y - ty, ty - (r.y + r.h - 1), 0));
+  const byDistance = (ids, tx, ty) => ids.map((id, i) => [id, i]).sort((a, b) => distance(tx, ty, BY_ID[a[0]]) - distance(tx, ty, BY_ID[b[0]]) || a[1] - b[1]).map((p) => p[0]);
+  function wanted(currentId, tx, ty, zone) {
+    const found = MAPS.filter((m) => m.id !== currentId && intersects(m, zone)).map((m) => m.id);
+    return [currentId, ...byDistance(found, tx, ty)];
+  }
+  function kept(currentId, tx, ty, zone, loaded) {
+    const result = wanted(currentId, tx, ty, zone);
+    const wider = wanted(currentId, tx, ty, grow(zone, UNLOAD_MARGIN));
+    const retained = byDistance(wider.filter((id) => loaded.has(id) && !result.includes(id)), tx, ty);
+    for (const id of retained) { if (result.length >= MAX_LOADED) break; result.push(id); }
+    return result;
+  }
+
+  // Breadth-first walk for the demo, over the same step rule, around the
+  // tiles in [avoid] ("x,y,h").
+  function findPath(world, from, to, avoid = new Set()) {
+    const all = new Set(MAPS.map((m) => m.id));
+    const start = { x: from.x, y: from.y, h: from.h };
+    const id = (s) => s.x + "," + s.y + "," + s.h;
+    const prev = new Map([[id(start), null]]);
+    const queue = [start];
+    while (queue.length) {
+      const s = queue.shift();
+      if (s.x === to.x && s.y === to.y && s.h === to.h) {
+        const out = [];
+        for (let k = id(s); prev.get(k); k = prev.get(k)[0]) out.unshift(prev.get(k)[1]);
+        return out;
+      }
+      for (const dir of Object.keys(DIRS)) {
+        const r = resolveStep(world, all, s, dir, [], true);
+        if (r.kind !== "step") continue;
+        const n = { x: r.x, y: r.y, h: r.h };
+        if (prev.has(id(n)) || avoid.has(id(n))) continue;
+        prev.set(id(n), [id(s), dir]);
+        queue.push(n);
+      }
+    }
+    return null;
+  }
+
+  const NPCS = [
+    { id: "fisher", h: 0, a: [GX + 10, GY + 11], b: [GX + 27, GY + 11], color: "#2a9ba8" },
+    { id: "hiker", h: 1, a: [GX + 21, GY + 6], b: [GX + 21, GY + 12], color: "#8fd3da" },
+    { id: "guard", h: 2, a: [GX + 8, GY + 8], b: [GX + 24, GY + 8], color: "#f5c542" },
+  ];
+  const START = { x: GX + 20, y: GY + 2, h: 0, dir: "down" };
+  // The demo walk: over the bridge under the aqueduct, under the bridge on the
+  // south bank, round by the lake, along the aqueduct over the bridge, then into
+  // willow_town and back.
+  const DEMO = [
+    { x: GX + 20, y: GY + 7, h: 1, wait: 2200 },
+    { x: GX + 20, y: GY + 15, h: 0, wait: 600 },
+    { x: GX + 17, y: GY + 12, h: 0, wait: 300 },
+    { x: GX + 24, y: GY + 12, h: 0, wait: 1800 },
+    { x: GX + 26, y: GY + 4, h: 2, wait: 1200 },
+    { x: GX + 20, y: GY + 7, h: 2, wait: 2400 },
+    { x: GX + 5, y: GY + 3, h: 0, wait: 800 },
+    { x: 10, y: 32, h: 0, wait: 2400 },
+    { x: START.x, y: START.y, h: 0, wait: 2400 },
+  ];
+  // ---- </core> ----
+
+  const TILE = 16;
+
+  function mount(host) {
+    const S = JSON.parse(host.querySelector("[data-hx-strings]").textContent);
+    const $ = (sel) => host.querySelector(sel);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const world = buildWorld();
+    const view = $("[data-view]"), canvas = $("[data-canvas]"), ctx = canvas.getContext("2d");
+    const badge = $("[data-badge]"), statusEl = $("[data-status]");
+    const tiles = new Image();
+
+    // ---- state ----
+    const player = { id: "player", x: START.x, y: START.y, h: START.h, dir: START.dir, fx: START.x, fy: START.y, color: "#ff6b4a" };
+    const npcs = NPCS.map((n) => ({ ...n, x: n.a[0], y: n.a[1], fx: n.a[0], fy: n.a[1], dir: "down", to: "b", rest: 0, present: true }));
+    const entities = () => [player, ...npcs];
+    let loaded = new Set();
+    let zone = zoneAround(player.x, player.y);
+    let current = mapAt(player.x, player.y).id;
+    const stateOf = new Map();
+    // MapStreamer.ids_around on arrival: the current map and the maps in the zone.
+    for (const id of wanted(current, player.x, player.y, zone)) loaded.add(id);
+
+    function classify() {
+      const inZone = new Set(wanted(current, player.x, player.y, zone));
+      for (const m of MAPS) stateOf.set(m.id, m.id === current ? "current" : !loaded.has(m.id) ? "free" : inZone.has(m.id) ? "zone" : "kept");
+    }
+    classify();
+
+    // ---- words ----
+    const list = (ids) => ids.length < 2 ? ids.join("") : ids.slice(0, -1).join(", ") + " " + S.and + " " + ids[ids.length - 1];
+    const fill = (k, v = {}) => S.status[k].replace(/\{(\w+)\}/g, (_, n) => v[n] ?? "");
+    const say = (...parts) => { const text = parts.filter(Boolean).join(" "); if (text) statusEl.textContent = text; };
+    const setLive = (on) => { statusEl.setAttribute("aria-live", on ? "polite" : "off"); };
+
+    // ---- streaming (MapStreamer.update) ----
+    function stream() {
+      const before = new Map(stateOf);
+      zone = zoneAround(player.x, player.y);
+      const keep = kept(current, player.x, player.y, zone, loaded);
+      const freed = [...loaded].filter((id) => !keep.includes(id) && id !== current);
+      const added = keep.filter((id) => !loaded.has(id));
+      for (const id of freed) loaded.delete(id);
+      for (const id of added) loaded.add(id);
+      if (added.includes("stone_gorge")) for (const n of npcs) Object.assign(n, { x: n.a[0], y: n.a[1], fx: n.a[0], fy: n.a[1], to: "b", rest: 0 });
+      for (const n of npcs) n.present = loaded.has("stone_gorge");
+      classify();
+      const nowKept = MAPS.map((m) => m.id).filter((id) => stateOf.get(id) === "kept" && before.get(id) !== "kept" && before.get(id) !== "free");
+      const msg = [];
+      if (added.length) msg.push(fill(added.length > 1 ? "loadMany" : "load", { maps: list(added) }));
+      if (freed.length) msg.push(fill(freed.length > 1 ? "releaseMany" : "release", { maps: list(freed) }));
+      if (!msg.length && nowKept.length) msg.push(fill(nowKept.length > 1 ? "keepMany" : "keep", { maps: list(nowKept) }));
+      renderSide();
+      return msg.join(" ");
+    }
+
+    // ---- moving ----
+    const STEP_MS = 170, NPC_MS = 300;
+    let anim = null;
+    function tweenTo(e, ms) {
+      if (reduce.matches || !ms) { e.fx = e.x; e.fy = e.y; return; }
+      e.from = [e.fx, e.fy]; e.t0 = performance.now(); e.ms = ms;
+      kick();
+    }
+    let underWas = 0;
+    function tryMove(dir) {
+      if (moving) return false;
+      player.dir = dir;
+      const r = resolveStep(world, loaded, player, dir, entities(), true);
+      if (r.kind !== "step") {
+        if (r.kind === "edge") say(fill("edge"));
+        else if (r.kind === "occupied") say(fill("blockedNpc", { name: S.npc[r.other.id].name }));
+        draw();
+        return false;
+      }
+      const hBefore = player.h;
+      player.x = r.x; player.y = r.y; player.h = r.h;
+      moving = true;
+      tweenTo(player, STEP_MS);
+      setTimeout(() => { moving = false; }, reduce.matches ? 0 : STEP_MS);
+      // The landing: the map under the player becomes current, then streaming.
+      const m = mapAt(player.x, player.y);
+      let enter = "";
+      if (m.id !== current) { current = m.id; enter = fill("enter", { map: current }); }
+      const streamed = stream();
+      let height = "";
+      if (player.h !== hBefore) height = fill(player.h === 0 ? "down" : player.h === 1 ? "up1" : "up2");
+      const cover = player.h < 2 && AQUEDUCT.has(key(player.x, player.y)) ? 2 : player.h < 1 && BRIDGE.has(key(player.x, player.y)) ? 1 : 0;
+      if (!height && cover && cover !== underWas) height = fill(cover === 2 ? "under2" : "under1");
+      underWas = cover;
+      const crossed = npcs.find((n) => n.present && n.x === player.x && n.y === player.y && n.h !== player.h);
+      if (!height && crossed) height = fill(crossed.h < player.h ? "overNpc" : "underNpc", { who: S.npc[crossed.id].who, h: crossed.h });
+      say(height, enter, streamed);
+      if (reduce.matches) npcTick();
+      draw();
+      return true;
+    }
+    let moving = false;
+
+    function talk() {
+      const [dx, dy] = DIRS[player.dir];
+      const x = player.x + dx, y = player.y + dy;
+      const h = heightOn(x, y, player.h);
+      const here = npcs.filter((n) => n.present && n.x === x && n.y === y);
+      const same = here.find((n) => n.h === h);
+      if (same) say(fill("talk", { name: S.npc[same.id].name, line: S.npc[same.id].line }));
+      else if (here.length) say(fill("otherHeight", { who: S.npc[here[0].id].who, h: here[0].h }));
+      else say(fill("nobody"));
+    }
+
+    // Each actor walks between its two ends; it waits while someone at its own
+    // height stands in the way, and anyone at another height lets it through.
+    function npcTick() {
+      if (!loaded.has("stone_gorge")) return;
+      for (const n of npcs) {
+        if (n.rest > 0) { n.rest--; continue; }
+        const goal = n[n.to];
+        if (n.x === goal[0] && n.y === goal[1]) { n.to = n.to === "a" ? "b" : "a"; n.rest = 3; continue; }
+        const dir = goal[0] > n.x ? "right" : goal[0] < n.x ? "left" : goal[1] > n.y ? "down" : "up";
+        n.dir = dir;
+        const r = resolveStep(world, loaded, n, dir, entities(), false);
+        // Blocked by the player, it turns back; by anything else, it waits.
+        if (r.kind === "occupied" && r.other === player) { n.to = n.to === "a" ? "b" : "a"; n.rest = 1; continue; }
+        if (r.kind !== "step") continue;
+        n.x = r.x; n.y = r.y; n.h = r.h;
+        tweenTo(n, NPC_MS);
+      }
+      renderSide();
+      draw();
+    }
+    let npcTimer = null;
+    function npcLoop(on) {
+      clearInterval(npcTimer);
+      npcTimer = on && !reduce.matches ? setInterval(npcTick, NPC_MS + 80) : null;
+    }
+
+    // ---- input ----
+    let held = null, holdTimer = null;
+    const dirOfKey = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };
+    function hold(dir) {
+      held = dir;
+      clearTimeout(holdTimer);
+      const loop = () => { if (held !== dir) return; tryMove(dir); holdTimer = setTimeout(loop, STEP_MS + 10); };
+      loop();
+    }
+    function release(dir) { if (!dir || held === dir) { held = null; clearTimeout(holdTimer); } }
+    host.addEventListener("keydown", (e) => {
+      if (e.target.closest("input, textarea, select")) return;
+      const dir = dirOfKey[e.key];
+      if (dir) {
+        e.preventDefault();
+        if (!e.repeat && held !== dir) { userTook(); hold(dir); }
+        return;
+      }
+      if ((e.key === " " || e.key === "Enter" || e.key === "e" || e.key === "E") && e.target === view) { e.preventDefault(); userTook(); talk(); }
+    });
+    host.addEventListener("keyup", (e) => { const dir = dirOfKey[e.key]; if (dir) release(dir); });
+    view.addEventListener("blur", () => release());
+    for (const b of host.querySelectorAll("[data-dir]")) {
+      const dir = b.dataset.dir;
+      b.addEventListener("pointerdown", (e) => { e.preventDefault(); userTook(); b.setPointerCapture?.(e.pointerId); b.classList.add("is-on"); hold(dir); });
+      const up = () => { b.classList.remove("is-on"); release(dir); };
+      b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("lostpointercapture", up);
+      // Enter or Space on the button: one step.
+      b.addEventListener("click", (e) => { if (e.detail === 0) { userTook(); tryMove(dir); } });
+    }
+    $("[data-talk]").addEventListener("click", () => { userTook(); talk(); });
+
+    // ---- demo, as the other panels of the page: it stops for good once the
+    // visitor takes over, and never starts with reduced motion ----
+    const demoBtn = $("[data-demo]");
+    let demoOn = !reduce.matches, demoPaused = false, visible = false, plan = [], avoid = new Set(), waitUntil = 0, target = 0, demoTimer = null;
+    function userTook() {
+      if (!demoOn) return;
+      demoOn = false; demoBtn.hidden = true; clearTimeout(demoTimer); setLive(true);
+    }
+    demoBtn.addEventListener("click", () => {
+      demoPaused = !demoPaused;
+      demoBtn.setAttribute("aria-pressed", String(demoPaused));
+      demoBtn.textContent = demoPaused ? S.demo.play : S.demo.pause;
+      setLive(demoPaused);
+      if (!demoPaused) demoStep();
+    });
+    if (!demoOn) demoBtn.hidden = true;
+    function demoStep() {
+      clearTimeout(demoTimer);
+      if (!demoOn || demoPaused || !visible) return;
+      setLive(false);
+      if (performance.now() < waitUntil) { demoTimer = setTimeout(demoStep, waitUntil - performance.now()); return; }
+      const goal = DEMO[target];
+      if (player.x === goal.x && player.y === goal.y && player.h === goal.h) {
+        waitUntil = performance.now() + goal.wait;
+        target = (target + 1) % DEMO.length;
+        plan = [];
+        demoTimer = setTimeout(demoStep, goal.wait);
+        return;
+      }
+      if (!plan.length) plan = findPath(world, player, goal, avoid) || [];
+      if (!plan.length) { avoid = new Set(); demoTimer = setTimeout(demoStep, 400); return; }
+      if (tryMove(plan[0])) { plan.shift(); avoid = new Set(); }
+      else {
+        // Someone at the player's height stands in the way: walk around them.
+        avoid = new Set(npcs.filter((n) => n.present).map((n) => n.x + "," + n.y + "," + n.h));
+        plan = [];
+      }
+      demoTimer = setTimeout(demoStep, STEP_MS + 40);
+    }
+    new IntersectionObserver((en) => {
+      visible = en[0].isIntersecting;
+      npcLoop(visible);
+      if (visible) demoStep(); else clearTimeout(demoTimer);
+    }).observe(view);
+
+    // ---- side panel ----
+    const levelRows = [...host.querySelectorAll("[data-levels] li")];
+    function renderSide() {
+      for (const li of levelRows) {
+        const h = Number(li.dataset.h);
+        const who = [player, ...npcs.filter((n) => n.present)].filter((e) => e.h === h);
+        li.classList.toggle("is-here", player.h === h);
+        const box = li.querySelector("[data-who]");
+        box.replaceChildren(...who.map((e) => {
+          const pill = document.createElement("span");
+          const dot = document.createElement("i");
+          dot.style.background = e.color;
+          pill.append(dot, e === player ? S.you : S.npc[e.id].name);
+          return pill;
+        }));
+      }
+      badge.replaceChildren(current + " \u00b7 ", Object.assign(document.createElement("b"), { textContent: S.badge.replace("{h}", player.h) }));
+    }
+
+    // ---- drawing ----
+    let ground = null, deck1 = null, deck2 = null;
+    const sheet = (c, a, x, y) => c.drawImage(tiles, a * 16, 0, 16, 16, x * TILE, y * TILE, TILE, TILE);
+    function prerender() {
+      ground = document.createElement("canvas"); ground.width = W * TILE; ground.height = H * TILE;
+      const c = ground.getContext("2d");
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const k = world.kind[y * W + x], a = world.art[y * W + x], px = x * TILE, py = y * TILE;
+        const grassUnder = () => sheet(c, hash(x, y, 1) < 0.3 ? 1 : 0, x, y);
+        if (k === K.WATER) {
+          c.fillStyle = "#3f8fc6"; c.fillRect(px, py, TILE, TILE);
+          c.fillStyle = "#6fb4e2"; c.fillRect(px + Math.floor(hash(x, y, 2) * 10), py + 4 + ((x + y) % 3) * 4, 4, 1);
+          const up = y > 0 ? world.kind[(y - 1) * W + x] : K.WATER;
+          if (up !== K.WATER) { c.fillStyle = "rgba(9,27,31,0.35)"; c.fillRect(px, py, TILE, 3); }
+        } else if (k === K.FLOOR) {
+          c.fillStyle = "#b98a57"; c.fillRect(px, py, TILE, TILE);
+          c.fillStyle = "#a77a4a"; c.fillRect(px + Math.floor(hash(x, y, 4) * 12), py + Math.floor(hash(x, y, 6) * 12), 3, 2);
+        } else if (k === K.ROCK) {
+          c.fillStyle = "#7a6656"; c.fillRect(px, py, TILE, TILE);
+          c.fillStyle = "#5e4c40"; c.fillRect(px, py + 10, TILE, 6);
+          c.fillStyle = "#8f7a68"; c.fillRect(px + 2 + Math.floor(hash(x, y, 8) * 8), py + 3, 5, 3);
+          c.fillStyle = "#4a3c33"; c.fillRect(px, py + 15, TILE, 1);
+        } else if (k === K.RAMP) {
+          c.fillStyle = "#c99a62"; c.fillRect(px, py, TILE, TILE);
+          c.fillStyle = "#a77a4a"; for (let i = 2; i < TILE; i += 4) c.fillRect(px + 2, py + i, TILE - 4, 1);
+        } else if (k === K.STEPS) {
+          c.fillStyle = "#9d9384"; c.fillRect(px, py, TILE, TILE);
+          c.fillStyle = "#c8c0b0"; for (let i = 1; i < TILE; i += 5) c.fillRect(px + 1, py + i, TILE - 2, 3);
+        } else if (k === K.BOULDER) {
+          c.fillStyle = "#b98a57"; c.fillRect(px, py, TILE, TILE);
+          c.fillStyle = "#6b5a4c"; c.beginPath(); c.ellipse(px + 8, py + 9, 6.5, 5.5, 0, 0, 7); c.fill();
+          c.fillStyle = "#8f7a68"; c.fillRect(px + 4, py + 5, 5, 2);
+        } else if (k === K.PATH) {
+          sheet(c, 3, x, y);
+        } else {
+          if (k !== K.GRASS && k !== K.FLOWERS) grassUnder();
+          sheet(c, k === K.GRASS ? Math.max(0, a) : k === K.FLOWERS ? 2 : a, x, y);
+        }
+      }
+      // The canyon lies deep: its floor and river are shaded, a cliff face drops
+      // under the north rim, and the south rim casts a lip.
+      for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++) {
+        const k = world.kind[y * W + x], up = world.kind[(y - 1) * W + x], dn = world.kind[(y + 1) * W + x];
+        const inCanyon = x >= GX && x < GX + 36 && y > GY + 5 && y < GY + 13;
+        if (inCanyon && (k === K.FLOOR || k === K.WATER)) { c.fillStyle = "rgba(9,27,31,0.2)"; c.fillRect(x * TILE, y * TILE, TILE, TILE); }
+        if ((k === K.FLOOR || k === K.WATER) && up === K.ROCK) { c.fillStyle = "rgba(9,27,31,0.35)"; c.fillRect(x * TILE, y * TILE, TILE, 6); }
+        if (k === K.ROCK && (dn === K.FLOOR || dn === K.WATER)) {
+          c.fillStyle = "#5e4c40"; c.fillRect(x * TILE, y * TILE + 4, TILE, TILE - 4);
+          c.fillStyle = "#4a3c33"; for (let i = 2; i < TILE; i += 5) c.fillRect(x * TILE + i, y * TILE + 6, 1, TILE - 6);
+          c.fillStyle = "#a08a74"; c.fillRect(x * TILE, y * TILE, TILE, 4);
+        }
+        if (k === K.ROCK && (up === K.FLOOR || up === K.WATER)) {
+          c.fillStyle = "#8f7a68"; c.fillRect(x * TILE, y * TILE, TILE, 3);
+          c.fillStyle = "rgba(9,27,31,0.3)"; c.fillRect(x * TILE, (y - 1) * TILE + 12, TILE, 4);
+        }
+      }
+
+      deck1 = document.createElement("canvas"); deck1.width = W * TILE; deck1.height = H * TILE;
+      const b = deck1.getContext("2d");
+      b.fillStyle = "rgba(9,27,31,0.32)";
+      for (const k of BRIDGE) { const [x, y] = k.split(",").map(Number); b.fillRect(x * TILE + 5, y * TILE + 8, TILE, TILE); }
+      for (const k of BRIDGE) {
+        const [x, y] = k.split(",").map(Number), px = x * TILE, py = y * TILE;
+        const west = !BRIDGE.has(key(x - 1, y)), east = !BRIDGE.has(key(x + 1, y));
+        b.fillStyle = "#c2874b"; b.fillRect(px, py, TILE, TILE);
+        b.fillStyle = "#94602f"; for (let i = 3; i < TILE; i += 4) b.fillRect(px, py + i, TILE, 1);
+        b.fillStyle = "#6e4320";
+        if (west) b.fillRect(px, py, 3, TILE);
+        if (east) b.fillRect(px + TILE - 3, py, 3, TILE);
+        b.fillStyle = "#e0a96b"; if (west) b.fillRect(px + 3, py, 1, TILE);
+      }
+
+      deck2 = document.createElement("canvas"); deck2.width = W * TILE; deck2.height = H * TILE;
+      const d = deck2.getContext("2d");
+      d.fillStyle = "rgba(9,27,31,0.42)";
+      for (const k of AQUEDUCT) { const [x, y] = k.split(",").map(Number); d.fillRect(x * TILE + 6, y * TILE + 12, TILE, TILE); }
+      const has = (x, y) => AQUEDUCT.has(key(x, y));
+      for (const k of AQUEDUCT) {
+        const [x, y] = k.split(",").map(Number), px = x * TILE, py = y * TILE;
+        d.fillStyle = "#d6c9b0"; d.fillRect(px, py, TILE, TILE);
+        d.fillStyle = "#b8aa90"; d.fillRect(px + ((x + y) % 2 ? 3 : 11), py + 3, 1, 10); d.fillRect(px, py + 8, TILE, 1);
+        d.fillStyle = "#6f6352";
+        if (!has(x, y - 1) && !TRANSITION.has(key(x, y - 1))) d.fillRect(px, py, TILE, 3);
+        if (!has(x, y + 1)) d.fillRect(px, py + TILE - 3, TILE, 3);
+        if (!has(x - 1, y)) d.fillRect(px, py, 3, TILE);
+        if (!has(x + 1, y)) d.fillRect(px + TILE - 3, py, 3, TILE);
+        if (TRANSITION.has(k)) { d.fillStyle = "#bdb3a1"; for (let i = 3; i < TILE; i += 5) d.fillRect(px + 3, py + i, TILE - 6, 2); }
+      }
+      // A water channel along the aqueduct's long run.
+      d.fillStyle = "#4f97c9";
+      d.fillRect((GX + 6) * TILE, (GY + 8) * TILE - 2, 20 * TILE, 3);
+      d.fillStyle = "#8cc7ec";
+      for (let x = GX + 6; x < GX + 26; x += 2) d.fillRect(x * TILE + 4, (GY + 8) * TILE - 1, 3, 1);
+    }
+
+    let cols = 48, rows = 27;
+    function resize() {
+      const w = view.clientWidth;
+      if (!w) return;
+      cols = w < 640 ? 28 : 48;
+      // Rows follow the box's shape: 24 on the 2:1 desktop box, 24 on the 5:4 phone box.
+      rows = Math.round(cols * view.clientHeight / w);
+      canvas.width = cols * TILE; canvas.height = rows * TILE;
+      draw();
+    }
+    new ResizeObserver(resize).observe(view);
+
+    function drawEntity(e, ox, oy, ghost) {
+      const px = (e.fx - ox) * TILE, py = (e.fy - oy) * TILE;
+      ctx.save();
+      if (ghost) {
+        // Hidden under a deck: its outline shows through.
+        ctx.fillStyle = e.color; ctx.globalAlpha = 0.3; ctx.fillRect(px + 3, py + 2, 10, 12);
+        ctx.globalAlpha = 1; ctx.setLineDash([2, 1.5]); ctx.strokeStyle = e.color; ctx.lineWidth = 1.5;
+        ctx.strokeRect(px + 3, py + 2, 10, 12); ctx.restore(); return;
+      }
+      ctx.fillStyle = "rgba(9,27,31,0.35)"; ctx.beginPath(); ctx.ellipse(px + 8, py + 14, 5, 2, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#0e2a30"; ctx.fillRect(px + 3, py + 5, 10, 10);
+      ctx.fillStyle = e.color; ctx.fillRect(px + 4, py + 6, 8, 8);
+      ctx.fillStyle = "#0e2a30"; ctx.fillRect(px + 4, py + 1, 8, 6);
+      ctx.fillStyle = "#f5d6b8"; ctx.fillRect(px + 5, py + 2, 6, 4);
+      ctx.fillStyle = "#0e2a30";
+      const eye = { down: [[6, 4], [9, 4]], up: [], left: [[5, 4]], right: [[10, 4]] }[e.dir] || [];
+      for (const [ex, ey] of eye) ctx.fillRect(px + ex, py + ey, 1, 1);
+      if (e.dir === "up") { ctx.fillStyle = e.color; ctx.fillRect(px + 5, py + 2, 6, 3); }
+      ctx.restore();
+    }
+
+    function draw() {
+      if (!ground) return;
+      const now = performance.now();
+      let busy = false;
+      for (const e of entities()) {
+        if (!e.from) continue;
+        const k = Math.min(1, (now - e.t0) / e.ms);
+        e.fx = e.from[0] + (e.x - e.from[0]) * k; e.fy = e.from[1] + (e.y - e.from[1]) * k;
+        if (k >= 1) e.from = null; else busy = true;
+      }
+      // The view follows the player, held inside the world.
+      const ox = Math.max(0, Math.min(W - cols, player.fx + 0.5 - cols / 2));
+      const oy = Math.max(0, Math.min(H - rows, player.fy + 0.5 - rows / 2));
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = "#0b2126"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const vis = { x: ox, y: oy, w: cols, h: rows };
+      const clipTo = (m, fn) => {
+        const x0 = Math.max(m.x, Math.floor(ox)), y0 = Math.max(m.y, Math.floor(oy));
+        const x1 = Math.min(m.x + m.w, Math.ceil(ox + cols)), y1 = Math.min(m.y + m.h, Math.ceil(oy + rows));
+        if (x1 > x0 && y1 > y0) fn(x0, y0, x1 - x0, y1 - y0);
+      };
+      const blit = (src, m) => clipTo(m, (x, y, w, h) => ctx.drawImage(src, x * TILE, y * TILE, w * TILE, h * TILE, (x - ox) * TILE, (y - oy) * TILE, w * TILE, h * TILE));
+      for (const m of MAPS) {
+        if (!intersects(m, { x: Math.floor(vis.x), y: Math.floor(vis.y), w: cols + 1, h: rows + 1 })) continue;
+        if (loaded.has(m.id)) blit(ground, m);
+        else clipTo(m, (x, y, w, h) => {
+          ctx.fillStyle = "#10333a"; ctx.fillRect((x - ox) * TILE, (y - oy) * TILE, w * TILE, h * TILE);
+          ctx.strokeStyle = "rgba(143,211,218,0.08)"; ctx.lineWidth = 1;
+          for (let i = -h; i < w; i += 2) { ctx.beginPath(); ctx.moveTo((x + i - ox) * TILE, (y + h - oy) * TILE); ctx.lineTo((x + i + h - ox) * TILE, (y - oy) * TILE); ctx.stroke(); }
+        });
+      }
+      const gorge = loaded.has("stone_gorge");
+      const people = [player, ...npcs.filter((n) => n.present && gorge)];
+      const covered = (e) => (e.h < 2 && AQUEDUCT.has(key(e.x, e.y))) || (e.h < 1 && BRIDGE.has(key(e.x, e.y)));
+      for (const lvl of [0, 1, 2]) {
+        if (lvl === 1 && gorge) blit(deck1, BY_ID.stone_gorge);
+        if (lvl === 2 && gorge) blit(deck2, BY_ID.stone_gorge);
+        for (const e of people) if (e.h === lvl) drawEntity(e, ox, oy, false);
+      }
+      for (const e of people) if (covered(e)) drawEntity(e, ox, oy, true);
+      // A marker over the player, whatever covers it.
+      {
+        const px = (player.fx - ox) * TILE + 8, py = (player.fy - oy) * TILE - 3;
+        ctx.fillStyle = "#ff6b4a"; ctx.strokeStyle = "#0e2a30"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(px - 4, py - 4); ctx.lineTo(px + 4, py - 4); ctx.lineTo(px, py); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+
+      // Map borders and names, sized in CSS pixels whatever the canvas scale.
+      const u = canvas.width / (view.clientWidth || canvas.width);
+      const badgeWidth = (badge.offsetWidth + 20) * u, badgeBottom = (badge.offsetTop + badge.offsetHeight + 4) * u;
+      ctx.font = `500 ${Math.round(10 * u)}px 'JetBrains Mono', ui-monospace, monospace`;
+      ctx.textBaseline = "top";
+      for (const m of MAPS) {
+        const px = (m.x - ox) * TILE, py = (m.y - oy) * TILE;
+        if (px > canvas.width || py > canvas.height || px + m.w * TILE < 0 || py + m.h * TILE < 0) continue;
+        const on = loaded.has(m.id), st = stateOf.get(m.id);
+        ctx.setLineDash(st === "zone" || st === "current" ? [] : [4 * u, 3 * u]);
+        ctx.strokeStyle = st === "kept" ? "#8fd3da" : on ? "rgba(245,239,227,0.35)" : "rgba(143,211,218,0.35)";
+        ctx.lineWidth = (st === "kept" ? 2 : 1) * u;
+        ctx.strokeRect(px + ctx.lineWidth / 2, py + ctx.lineWidth / 2, m.w * TILE - ctx.lineWidth, m.h * TILE - ctx.lineWidth);
+        const label = st === "zone" || st === "current" ? m.id : m.id + " \u00b7 " + S.states[st];
+        const lx = Math.max(px + 5 * u, 5 * u), ly = Math.max(py + 5 * u, 5 * u);
+        const tw = ctx.measureText(label).width;
+        // A label only shows when it fits in the part of its map on screen.
+        if (lx + tw + 5 * u > Math.min(px + m.w * TILE, canvas.width) || ly + 16 * u > Math.min(py + m.h * TILE, canvas.height)) continue;
+        // Nor under the badge in the corner.
+        if (ly < badgeBottom && lx + tw + 5 * u > canvas.width - badgeWidth) continue;
+        ctx.setLineDash([]);
+        ctx.fillStyle = on ? "rgba(9,27,31,0.72)" : "rgba(9,27,31,0.55)";
+        ctx.fillRect(lx - 3 * u, ly - 2 * u, tw + 6 * u, 15 * u);
+        ctx.fillStyle = st === "current" ? "#ff6b4a" : st === "kept" ? "#8fd3da" : on ? "#f5efe3" : "#8fd3da";
+        ctx.fillText(label, lx, ly);
+      }
+
+      // The load zone and the camera's view, centred on the player.
+      const cx = player.fx + 0.5, cy = player.fy + 0.5;
+      const z = { x: cx - VIEW_TILES.w / 2 - LOAD_MARGIN, y: cy - VIEW_TILES.h / 2 - LOAD_MARGIN, w: VIEW_TILES.w + 2 * LOAD_MARGIN, h: VIEW_TILES.h + 2 * LOAD_MARGIN };
+      ctx.fillStyle = "rgba(42,155,168,0.07)";
+      ctx.fillRect((z.x - ox) * TILE, (z.y - oy) * TILE, z.w * TILE, z.h * TILE);
+      ctx.setLineDash([6 * u, 4 * u]); ctx.strokeStyle = "#2a9ba8"; ctx.lineWidth = 2 * u;
+      ctx.strokeRect((z.x - ox) * TILE, (z.y - oy) * TILE, z.w * TILE, z.h * TILE);
+      ctx.setLineDash([]); ctx.strokeStyle = "rgba(245,239,227,0.9)"; ctx.lineWidth = 2 * u;
+      ctx.strokeRect((cx - VIEW_TILES.w / 2 - ox) * TILE, (cy - VIEW_TILES.h / 2 - oy) * TILE, VIEW_TILES.w * TILE, VIEW_TILES.h * TILE);
+
+      if (busy) kick();
+    }
+    function kick() { if (!anim) anim = requestAnimationFrame(() => { anim = null; draw(); }); }
+
+    tiles.onload = () => { prerender(); resize(); };
+    tiles.src = host.dataset.tiles;
+    renderSide();
+  }
+
+  document.querySelectorAll("[data-kk-hx]").forEach(mount);
+</script>
