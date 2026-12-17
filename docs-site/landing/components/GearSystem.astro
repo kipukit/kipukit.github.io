@@ -1,0 +1,364 @@
+---
+interface Props {
+  t: {
+    title: string;
+    lead: string;
+    diagram: string;
+    legend: { defaults: string; leo: string; yours: string };
+    active: string;
+    yours: { name: string; text: string };
+    leo: { name: string; text: string };
+    defaults: { name: string; text: string; always: string };
+    order: string;
+    happening: string;
+    status: { yoursOn: string; yoursOff: string; leoOn: string; leoOff: string };
+    keysLabel: string;
+    keys: { title: string; before: string; em: string; after: string }[];
+    gears: Record<string, string>;
+    notes: { yours: string[]; covered: string[]; leo: string[] };
+  };
+}
+
+const { t } = Astro.props;
+const data = JSON.stringify({ status: t.status, gears: t.gears, notes: t.notes }).replace(/</g, "\\u003c");
+---
+<div class="kk-ge" data-kk-gears role="group" aria-labelledby="gears-h">
+  <div class="grid grid--top kk-ge__head">
+    <h3 id="gears-h" class="span-5 t-h2">{t.title}</h3>
+    <p class="span-6 start-7 t-lead">{t.lead}</p>
+  </div>
+
+  <div class="kk-ge__stage">
+    <figure class="kk-ge__fig">
+      <svg data-machine viewBox="760 70 1130 850" role="img" aria-label={t.diagram}></svg>
+      <figcaption>
+        <span><i style="background:#2a9ba8"></i>{t.legend.defaults}</span>
+        <span><i style="background:#8fd3da"></i>{t.legend.leo}</span>
+        <span><i style="background:#ff6b4a"></i>{t.legend.yours}</span>
+      </figcaption>
+    </figure>
+
+    <div class="kk-ge__side">
+      <div class="kk-ge__card">
+        <p class="kk-ge__label">{t.active}</p>
+        <button class="kk-ge__pack" type="button" data-gear-pack="yours" aria-pressed="true">
+          <span class="kk-ge__sw" style="background:#ff6b4a"></span>
+          <span><b>{t.yours.name}</b><small>{t.yours.text}</small></span>
+          <span class="kk-ge__toggle" aria-hidden="true"></span>
+        </button>
+        <button class="kk-ge__pack" type="button" data-gear-pack="leo" aria-pressed="true">
+          <span class="kk-ge__sw" style="background:#8fd3da"></span>
+          <span><b>{t.leo.name}</b><small>{t.leo.text}</small></span>
+          <span class="kk-ge__toggle" aria-hidden="true"></span>
+        </button>
+        <div class="kk-ge__pack is-fixed">
+          <span class="kk-ge__sw" style="background:#2a9ba8"></span>
+          <span><b>{t.defaults.name}</b><small>{t.defaults.text}</small></span>
+          <span class="kk-ge__lock">{t.defaults.always}</span>
+        </div>
+        <p class="kk-ge__order">{t.order}</p>
+      </div>
+      <div class="kk-ge__card">
+        <p class="kk-ge__label">{t.happening}</p>
+        <p class="kk-ge__status" data-status aria-live="polite">{t.status.yoursOn} {t.status.leoOn}</p>
+      </div>
+    </div>
+  </div>
+
+  <ul class="kk-ge__keys" aria-label={t.keysLabel}>
+    {t.keys.map((key) => <li><p class="kk-note">{key.title}</p><p>{key.before}<em>{key.em}</em>{key.after}</p></li>)}
+  </ul>
+
+  <script type="application/json" data-gear-strings set:html={data}></script>
+</div>
+
+<style>
+  .kk-ge { margin-top: 96px; }
+  .kk-ge__head { align-items: end; margin-bottom: 40px; }
+  .kk-ge__head h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); }
+  .kk-ge__head p { margin: 0; }
+  .kk-ge__stage { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+  .kk-ge__fig {
+    margin: 0; position: relative; min-width: 0; border-radius: var(--r-lg); overflow: hidden;
+    background-color: #12343a;
+    background-image: linear-gradient(rgb(42 155 168 / 0.1) 1px, transparent 1px), linear-gradient(90deg, rgb(42 155 168 / 0.1) 1px, transparent 1px);
+    background-size: 48px 48px;
+    border: 1px solid var(--line-strong);
+  }
+  .kk-ge__fig svg { display: block; width: 100%; height: auto; }
+  .kk-ge__fig figcaption { position: absolute; left: 16px; top: 14px; display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .kk-ge__fig figcaption span { display: inline-flex; align-items: center; gap: 7px; }
+  .kk-ge__fig figcaption i { width: 14px; height: 14px; border-radius: 4px; }
+  .kk-ge__side { display: grid; gap: 16px; min-width: 0; }
+  .kk-ge__card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; display: grid; gap: 12px; }
+  .kk-ge__label { margin: 0; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .kk-ge__pack {
+    display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+    padding: 12px; border-radius: var(--r-md); background: rgb(14 42 48 / 0.55); border: 1px solid transparent;
+    font: inherit; color: inherit; text-align: left; width: 100%; min-height: 44px; cursor: pointer;
+  }
+  .kk-ge__pack.is-fixed { cursor: default; }
+  .kk-ge__pack:hover:not(.is-fixed) { border-color: var(--line-strong); }
+  .kk-ge__pack:focus-visible { outline: 2px solid #8fd3da; outline-offset: 2px; }
+  .kk-ge__sw { width: 12px; height: 40px; border-radius: 4px; }
+  .kk-ge__pack b { display: block; font-weight: 600; font-size: 15px; }
+  .kk-ge__pack small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .kk-ge__toggle { width: 44px; height: 26px; border-radius: 13px; background: #355a60; position: relative; flex: none; transition: background .2s; }
+  .kk-ge__toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #f5efe3; transition: transform .2s; }
+  .kk-ge__pack[aria-pressed="true"] .kk-ge__toggle { background: #2a9ba8; }
+  .kk-ge__pack[aria-pressed="true"] .kk-ge__toggle::after { transform: translateX(18px); }
+  .kk-ge__lock { font-size: 12px; color: var(--muted); border: 1px solid var(--line-strong); padding: 3px 8px; border-radius: 999px; }
+  .kk-ge__order { margin: 0; font-size: 13px; color: var(--muted); }
+  .kk-ge__status { margin: 0; font-size: 14px; min-height: 3em; }
+  .kk-ge__keys { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .kk-ge__keys li { min-width: 0; border-top: 3px solid #2a9ba8; padding-top: 16px; }
+  .kk-ge__keys li:nth-child(2) { border-color: #ff6b4a; }
+  .kk-ge__keys li:nth-child(3) { border-color: #8fd3da; }
+  .kk-ge__keys li:nth-child(4) { border-color: #5d7f84; }
+  .kk-ge__keys p { margin: 0; }
+  .kk-ge__keys p + p { color: var(--muted); font-size: var(--t-small); }
+  .kk-ge__keys em { font-style: normal; color: var(--ink); font-weight: 600; }
+  @media (max-width: 1023px) {
+    .kk-ge__stage { grid-template-columns: minmax(0, 1fr); }
+    .kk-ge__keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 639px) {
+    .kk-ge { margin-top: 72px; }
+    .kk-ge__head { margin-bottom: 24px; }
+    .kk-ge__head p { margin-top: 16px; }
+    .kk-ge__fig figcaption { position: static; padding: 0 14px 12px; }
+    .kk-ge__keys { grid-template-columns: minmax(0, 1fr); margin-top: 32px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kk-ge__toggle, .kk-ge__toggle::after { transition: none; }
+  }
+</style>
+
+<script>
+  const K = 1.3;
+  const NS = "http://www.w3.org/2000/svg";
+  const C = { main: "#2A9BA8", light: "#8FD3DA", accent: "#FF6B4A", cream: "#F5EFE3", ground: "#0E2A30", muted: "#A9C9CC" };
+  const HERO = "M195.1 117L208 117L208 139L195.1 139A68 68 0 0 1 188.75 158.54L199.19 166.12L186.26 183.92L175.82 176.34A68 68 0 0 1 159.2 188.42L163.18 200.69L142.26 207.48L138.27 195.22A68 68 0 0 1 117.73 195.22L113.74 207.48L92.82 200.69L96.8 188.42A68 68 0 0 1 80.18 176.34L69.74 183.92L56.81 166.12L67.25 158.54A68 68 0 0 1 60.9 139L48 139L48 117L60.9 117A68 68 0 0 1 67.25 97.46L56.81 89.88L69.74 72.08L80.18 79.66A68 68 0 0 1 96.8 67.58L92.82 55.31L113.74 48.52L117.73 60.78A68 68 0 0 1 138.27 60.78L142.26 48.52L163.18 55.31L159.2 67.58A68 68 0 0 1 175.82 79.66L186.26 72.08L199.19 89.88L188.75 97.46A68 68 0 0 1 195.1 117Z";
+  const FONT = '"Sora", system-ui, sans-serif';
+
+  type Gear = { id: string; N: number; p?: string; a?: number; x?: number; y?: number; label?: string; fill: string };
+  type Pose = { o: number; dx: number; dy: number; s: number; act: number; gh: number };
+
+  const rp = (N: number) => 7.4 * N * K;
+
+  function gearPath(N: number) {
+    const R = (7.4 * N - 6) * K, R1 = (7.4 * N + 6) * K, h = 11 * K, t0 = Math.sqrt(R * R - h * h), f = (v: number) => v.toFixed(1);
+    let d = "";
+    for (let i = 0; i < N; i++) {
+      const a = i * 2 * Math.PI / N, ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux;
+      const pts = [[ux * t0 - nx * h, uy * t0 - ny * h], [ux * R1 - nx * h, uy * R1 - ny * h], [ux * R1 + nx * h, uy * R1 + ny * h], [ux * t0 + nx * h, uy * t0 + ny * h]];
+      d += (i ? "A" + f(R) + " " + f(R) + " 0 0 1 " : "M") + f(pts[0][0]) + " " + f(pts[0][1]) + pts.slice(1).map((p) => "L" + f(p[0]) + " " + f(p[1])).join("");
+    }
+    return d + "A" + f(R) + " " + f(R) + " 0 0 1 " + f(t0) + " " + f(-h) + "Z";
+  }
+
+  const mix = (a: string, b: string, k: number) => {
+    const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const x = p(a), y = p(b);
+    return "rgb(" + x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(",") + ")";
+  };
+
+  function mount(host: HTMLElement) {
+    const strings = JSON.parse(host.querySelector("[data-gear-strings]")!.textContent!);
+    const L = strings.gears;
+    const GEARS: Gear[] = [
+      { id: "titulo", N: 9, p: "hero", a: 75, label: L.title, fill: C.main },
+      { id: "hero", N: 10, x: 1200, y: 520, fill: C.main },
+      { id: "combate", N: 14, p: "hero", a: 195, label: L.battle, fill: C.main },
+      { id: "mapas", N: 12, p: "hero", a: -40, label: L.maps, fill: C.main },
+      { id: "menus", N: 8, p: "combate", a: 115, label: L.menus, fill: C.main },
+      { id: "eventos", N: 8, p: "mapas", a: -105, label: L.events, fill: C.main },
+      { id: "pesca", N: 9, p: "mapas", a: 35, label: L.fishing, fill: C.light },
+      { id: "cana", N: 6, p: "pesca", a: 100, label: L.rod, fill: C.light },
+      { id: "titulo2", N: 9, p: "hero", a: 75, label: L.title, fill: C.accent },
+    ];
+    const by: Record<string, Gear> = {};
+    for (const g of GEARS) by[g.id] = g;
+    const place = (g: Gear) => {
+      if (g.x != null) return;
+      const P = by[g.p!];
+      place(P);
+      const d = rp(P.N) + rp(g.N) + 2, a = g.a! * Math.PI / 180;
+      g.x = P.x! + d * Math.cos(a);
+      g.y = P.y! + d * Math.sin(a);
+    };
+    GEARS.forEach(place);
+
+    const svg = host.querySelector<SVGSVGElement>("[data-machine]")!;
+    const el = (tag: string, attrs: Record<string, string | number>, parent?: Element) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, String(attrs[k]));
+      if (parent) parent.append(e);
+      return e;
+    };
+    const defs = el("defs", {}, svg);
+    const rg = el("radialGradient", { id: "kk-ge-glow" }, defs);
+    el("stop", { offset: "0", "stop-color": C.main, "stop-opacity": "0.22" }, rg);
+    el("stop", { offset: "1", "stop-color": C.main, "stop-opacity": "0" }, rg);
+    el("circle", { cx: 1200, cy: 520, r: 520, fill: "url(#kk-ge-glow)" }, svg);
+
+    type Part = { g: Gear; root: Element; sh: Element; sp: Element; gh: Element | null; lab: SVGTextElement | null; cur: Pose; frozen: number | null };
+    const parts: Record<string, Part> = {};
+    const labels: [SVGTextElement, number, number][] = [];
+    for (const g of GEARS) {
+      const root = el("g", {}, svg);
+      const sh = el("g", { opacity: "0.3" }, root), sp = el("g", {}, root);
+      const gh = g.id === "titulo" ? el("g", { opacity: 0 }, root) : null;
+      if (gh) el("path", { d: gearPath(g.N), fill: "rgba(143,211,218,0.1)", stroke: C.light, "stroke-width": 3.5, "stroke-dasharray": "12 9" }, gh);
+      if (g.id === "hero") {
+        el("path", { d: HERO, fill: "#000", transform: "scale(" + K + ") translate(-128 -128)" }, sh);
+        el("path", { d: HERO, fill: g.fill, transform: "scale(" + K + ") translate(-128 -128)" }, sp);
+      } else {
+        const R = (7.4 * g.N - 6) * K, pr = R * 0.64, d = gearPath(g.N);
+        el("path", { d, fill: "#000" }, sh);
+        el("path", { d, fill: g.fill }, sp);
+        el("path", { d: "M" + (-R * 0.9).toFixed(1) + " 0A" + (R * 0.9).toFixed(1) + " " + (R * 0.9).toFixed(1) + " 0 0 1 " + (R * 0.64).toFixed(1) + " " + (-R * 0.64).toFixed(1), fill: "none", stroke: mix(g.fill, C.cream, 0.45), "stroke-width": 5, "stroke-linecap": "round", opacity: 0.7 }, sp);
+        el("circle", { r: pr.toFixed(1), fill: mix(C.ground, g.fill, 0.3) }, sp);
+        el("circle", { r: (pr - 9).toFixed(1), fill: "none", stroke: mix(C.ground, g.fill, 0.55), "stroke-width": 2.6 }, sp);
+        const nb = g.N > 10 ? 6 : 4;
+        for (let i = 0; i < nb; i++) {
+          const a = (i + 0.5) * 2 * Math.PI / nb;
+          el("circle", { cx: (Math.cos(a) * R * 0.82).toFixed(1), cy: (Math.sin(a) * R * 0.82).toFixed(1), r: 6.5, fill: mix(C.ground, g.fill, 0.45) }, sp);
+        }
+      }
+      let lab: SVGTextElement | null = null;
+      if (g.label) {
+        const size = g.N <= 6 ? 24 : 28;
+        lab = el("text", { "text-anchor": "middle", "dominant-baseline": "central", fill: C.cream, "font-family": FONT, "font-weight": 700, "font-size": size, stroke: C.ground, "stroke-width": 7, "stroke-linejoin": "round", "paint-order": "stroke" }, root) as SVGTextElement;
+        lab.textContent = g.label;
+        labels.push([lab, 2 * (7.4 * g.N + 6) * K, size]);
+      }
+      parts[g.id] = { g, root, sh, sp, gh, lab, cur: { o: 1, dx: 0, dy: 0, s: 1, act: 1, gh: 0 }, frozen: null };
+    }
+    // a long translated label shrinks until it fits across its gear
+    const fit = () => {
+      for (const [lab, max, size] of labels) {
+        lab.setAttribute("font-size", String(size));
+        const w = lab.getComputedTextLength();
+        if (w > max) lab.setAttribute("font-size", (size * max / w).toFixed(1));
+      }
+    };
+    document.fonts?.ready.then(fit);
+    fit();
+
+    const notes = el("g", { "font-family": FONT }, svg);
+    const note = (lines: string[], x: number, y: number, anchor: string, color: string, path: string) => {
+      const g = el("g", {}, notes);
+      el("path", { d: path, fill: "none", stroke: color, "stroke-width": 2.5, "stroke-dasharray": "6 6" }, g);
+      lines.forEach((t, i) => {
+        const tx = el("text", { x, y: y + i * 32, "text-anchor": anchor, fill: i ? C.muted : color, "font-size": i ? 22 : 24, "font-weight": i ? 500 : 700 }, g);
+        tx.textContent = t;
+      });
+      return g as SVGGElement;
+    };
+    const nNew = note(strings.notes.yours, 1080, 838, "end", C.accent, "M1090 830 L1172 770");
+    const nOld = note(strings.notes.covered, 1380, 838, "start", C.light, "M1372 830 L1300 760");
+    const nLeo = note(strings.notes.leo, 1600, 360, "start", C.light, "M1600 380 L1560 420");
+
+    // on a phone the callouts go and the view closes in on the gears, so the labels stay readable
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const g of GEARS) {
+      const r = (7.4 * g.N + 6) * K + 16;
+      x0 = Math.min(x0, g.x! - r); y0 = Math.min(y0, g.y! - r);
+      x1 = Math.max(x1, g.x! + r); y1 = Math.max(y1, g.y! + r);
+    }
+    const wide = svg.getAttribute("viewBox")!, tight = [x0, y0, x1 - x0, y1 - y0].map(Math.round).join(" ");
+    const phone = matchMedia("(max-width: 639px)");
+    const frameView = () => {
+      svg.setAttribute("viewBox", phone.matches ? tight : wide);
+      notes.style.display = phone.matches ? "none" : "";
+    };
+    phone.addEventListener("change", frameView);
+    frameView();
+
+    const state = { leo: true, yours: true };
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const targets = (): Record<string, Partial<Pose>> => ({
+      titulo: state.yours ? { o: 1, dx: 26, dy: -30, s: 0.95, act: 0, gh: 1 } : { o: 1, dx: 0, dy: 0, s: 1, act: 1, gh: 0 },
+      titulo2: state.yours ? { o: 1, dx: 0, dy: 0, s: 1, act: 1 } : { o: 0, dx: -40, dy: 200, s: 1.4, act: 1 },
+      pesca: state.leo ? { o: 1, dx: 0, dy: 0, s: 1, act: 1 } : { o: 0, dx: 420, dy: 0, s: 1, act: 1 },
+      cana: state.leo ? { o: 1, dx: 0, dy: 0, s: 1, act: 1 } : { o: 0, dx: 0, dy: 380, s: 1, act: 1 },
+    });
+
+    const status = host.querySelector<HTMLElement>("[data-status]")!;
+    const describe = () => {
+      const s = strings.status;
+      status.textContent = (state.yours ? s.yoursOn : s.yoursOff) + " " + (state.leo ? s.leoOn : s.leoOff);
+      nNew.style.opacity = nOld.style.opacity = state.yours ? "1" : "0";
+      nLeo.style.opacity = state.leo ? "1" : "0";
+    };
+    for (const b of host.querySelectorAll<HTMLButtonElement>("[data-gear-pack]")) {
+      const key = b.dataset.gearPack as "yours" | "leo";
+      b.addEventListener("click", () => {
+        state[key] = !state[key];
+        b.setAttribute("aria-pressed", String(state[key]));
+        describe();
+        wake();
+      });
+    }
+    describe();
+
+    let angle = 0, last: number | null = null, visible = false, raf = 0;
+    function frame(now: number) {
+      raf = 0;
+      const reduce = motion.matches;
+      const dt = last == null ? 0 : Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (!reduce) angle += 22 * dt;
+      const tg = targets(), k = reduce ? 1 : 1 - Math.exp(-dt * 6);
+      const ang: Record<string, number> = {};
+      const meshA = (id: string): number => {
+        if (ang[id] != null) return ang[id];
+        const g = by[id];
+        if (!g.p) return (ang[id] = angle);
+        const P = by[g.p], pa = meshA(g.p);
+        const m = -(P.N / g.N) * (pa - g.a!) + g.a! + 180 + 180 / g.N;
+        const p = parts[id];
+        // a covered gear stops where it was; when it comes back it eases into mesh again
+        if (p.cur.act < 0.999) {
+          if (p.cur.act < 0.02 && p.frozen == null) p.frozen = m;
+          if (p.frozen == null) return (ang[id] = m);
+          const step = 360 / g.N;
+          let d = m - p.frozen;
+          d -= Math.round(d / step) * step;
+          return (ang[id] = p.frozen + d * p.cur.act);
+        }
+        p.frozen = null;
+        return (ang[id] = m);
+      };
+      for (const id in parts) {
+        const p = parts[id], t = tg[id];
+        if (t) for (const key in t) p.cur[key as keyof Pose] += (t[key as keyof Pose]! - p.cur[key as keyof Pose]) * k;
+        const c = p.cur, g = p.g, a = meshA(id).toFixed(2);
+        p.root.setAttribute("transform", "translate(" + (g.x! + c.dx).toFixed(1) + " " + (g.y! + c.dy).toFixed(1) + ") scale(" + c.s.toFixed(3) + ")");
+        p.root.setAttribute("opacity", c.o.toFixed(3));
+        p.sp.setAttribute("transform", "rotate(" + a + ")");
+        p.sh.setAttribute("transform", "translate(5 9) rotate(" + a + ")");
+        if (p.gh) {
+          p.gh.setAttribute("transform", "rotate(" + a + ")");
+          p.gh.setAttribute("opacity", c.gh.toFixed(3));
+          p.sp.setAttribute("opacity", (1 - c.gh).toFixed(3));
+          p.sh.setAttribute("opacity", (0.3 * (1 - c.gh)).toFixed(3));
+        }
+        if (p.lab) p.lab.setAttribute("opacity", id === "titulo" ? Math.max(0, 1 - c.gh * 1.6).toFixed(2) : "1");
+      }
+      if (visible && !reduce) raf = requestAnimationFrame(frame);
+      else last = null;
+    }
+    const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) wake();
+    }).observe(svg);
+    motion.addEventListener("change", wake);
+    wake();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-kk-gears]").forEach(mount);
+</script>

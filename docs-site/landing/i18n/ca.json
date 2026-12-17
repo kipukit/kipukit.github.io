@@ -64,6 +64,88 @@
     "corePack": "Pack Core, obligatori",
     "speciesList": "Espècies"
   },
+  "gears": {
+    "title": "Kipukit funciona com un sistema d'engranatges",
+    "lead": "És un framework per a Godot fet de peces, i cada peça d'un pack és un engranatge. Un pack pot canviar un engranatge pel seu o afegir-ne de nous, i així muntes el joc que vols.",
+    "diagram": "Sistema d'engranatges de Kipukit amb les peces de cada pack actiu",
+    "legend": {
+      "defaults": "defaults",
+      "leo": "pack d'en Leo",
+      "yours": "el teu pack"
+    },
+    "active": "Packs actius",
+    "yours": {
+      "name": "El teu joc",
+      "text": "El seu propi Títol, al buit del de defaults"
+    },
+    "leo": {
+      "name": "Pesca, d'en Leo",
+      "text": "Dos engranatges nous: Pesca i Canya"
+    },
+    "defaults": {
+      "name": "defaults",
+      "text": "Ve amb Kipukit: Combat, Mapes, Menús, Esdeveniments, Títol",
+      "always": "sempre"
+    },
+    "order": "Mana el de dalt: si dos packs porten el mateix engranatge, gira el del pack de més amunt.",
+    "happening": "Què està passant",
+    "status": {
+      "yoursOn": "El teu pack posa el seu Títol al buit del de defaults, que queda tapat.",
+      "yoursOff": "Sense el teu pack, el Títol de defaults torna a girar.",
+      "leoOn": "El pack d'en Leo enganxa Pesca i Canya a l'engranatge de Mapes.",
+      "leoOff": "Sense el pack d'en Leo no hi ha pesca: tota la resta continua girant sense ella."
+    },
+    "keysLabel": "Què vol dir cada part",
+    "keys": [
+      {
+        "title": "Engranatge",
+        "before": "Una ",
+        "em": "peça",
+        "after": " amb el seu id: una pantalla, unes regles, un minijoc. El central és el nucli de Kipukit i mou tota la resta."
+      },
+      {
+        "title": "Mateix buit",
+        "before": "Si la teva peça té ",
+        "em": "el mateix id",
+        "after": " que una de les de sota, n'ocupa el lloc i gira en comptes d'ella."
+      },
+      {
+        "title": "Buit nou",
+        "before": "Una peça amb ",
+        "em": "un id que no té ningú",
+        "after": " s'enganxa als altres i se suma al que ja gira."
+      },
+      {
+        "title": "Engranatge tapat",
+        "before": "L'original ",
+        "em": "continua allà",
+        "after": ", quiet al darrere. Si treus el pack que el tapa, torna a girar."
+      }
+    ],
+    "gears": {
+      "battle": "Combat",
+      "maps": "Mapes",
+      "menus": "Menús",
+      "events": "Esdeveniments",
+      "title": "Títol",
+      "fishing": "Pesca",
+      "rod": "Canya"
+    },
+    "notes": {
+      "yours": [
+        "El teu Títol",
+        "mateix id, mateix buit"
+      ],
+      "covered": [
+        "El Títol de defaults",
+        "tapat: quiet, al darrere"
+      ],
+      "leo": [
+        "Pesca i Canya",
+        "ids nous: se sumen"
+      ]
+    }
+  },
   "compare": {
     "title": "Kipukit al costat d'Essentials a RPG Maker XP",
     "lead": "Tots els fitxers de Kipukit són text, així que git mostra exactament què ha canviat i un equip sencer pot treballar en el mateix joc.",

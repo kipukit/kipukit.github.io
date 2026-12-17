@@ -64,6 +64,88 @@
     "corePack": "Pack Core, obligatorio",
     "speciesList": "Especies"
   },
+  "gears": {
+    "title": "Kipukit funciona como un sistema de engranajes",
+    "lead": "Es un framework para Godot hecho de piezas, y cada pieza de un pack es un engranaje. Un pack puede cambiar un engranaje por el suyo o añadir engranajes nuevos, y así montas el juego que quieres.",
+    "diagram": "Sistema de engranajes de Kipukit con las piezas de cada pack activo",
+    "legend": {
+      "defaults": "defaults",
+      "leo": "pack de Leo",
+      "yours": "tu pack"
+    },
+    "active": "Packs activos",
+    "yours": {
+      "name": "Tu juego",
+      "text": "Su propio Título, en el hueco del de defaults"
+    },
+    "leo": {
+      "name": "Pesca, de Leo",
+      "text": "Dos engranajes nuevos: Pesca y Caña"
+    },
+    "defaults": {
+      "name": "defaults",
+      "text": "Viene con Kipukit: Combate, Mapas, Menús, Eventos, Título",
+      "always": "siempre"
+    },
+    "order": "Arriba manda: si dos packs traen el mismo engranaje, gira el del pack de más arriba.",
+    "happening": "Qué está pasando",
+    "status": {
+      "yoursOn": "Tu pack pone su Título en el hueco del de defaults, que queda tapado.",
+      "yoursOff": "Sin tu pack, el Título de defaults vuelve a girar.",
+      "leoOn": "El pack de Leo engancha Pesca y Caña al engranaje de Mapas.",
+      "leoOff": "Sin el pack de Leo no hay pesca: todo lo demás sigue girando sin ella."
+    },
+    "keysLabel": "Qué significa cada parte",
+    "keys": [
+      {
+        "title": "Engranaje",
+        "before": "Una ",
+        "em": "pieza",
+        "after": " con su id: una pantalla, unas reglas, un minijuego. El central es el núcleo de Kipukit y mueve todo lo demás."
+      },
+      {
+        "title": "Mismo hueco",
+        "before": "Si tu pieza tiene ",
+        "em": "el mismo id",
+        "after": " que una de abajo, ocupa su sitio y gira en su lugar."
+      },
+      {
+        "title": "Hueco nuevo",
+        "before": "Una pieza con ",
+        "em": "un id que nadie tiene",
+        "after": " se engancha a los demás y se suma a lo que ya gira."
+      },
+      {
+        "title": "Engranaje tapado",
+        "before": "El original ",
+        "em": "sigue ahí",
+        "after": ", quieto detrás. Si quitas el pack que lo tapa, vuelve a girar."
+      }
+    ],
+    "gears": {
+      "battle": "Combate",
+      "maps": "Mapas",
+      "menus": "Menús",
+      "events": "Eventos",
+      "title": "Título",
+      "fishing": "Pesca",
+      "rod": "Caña"
+    },
+    "notes": {
+      "yours": [
+        "Tu Título",
+        "mismo id, mismo hueco"
+      ],
+      "covered": [
+        "El Título de defaults",
+        "tapado: quieto, detrás"
+      ],
+      "leo": [
+        "Pesca y Caña",
+        "ids nuevos: se suman"
+      ]
+    }
+  },
   "compare": {
     "title": "Kipukit junto a Essentials en RPG Maker XP",
     "lead": "Todos los archivos de Kipukit son texto, así que git muestra exactamente qué ha cambiado y un equipo entero puede trabajar en el mismo juego.",
