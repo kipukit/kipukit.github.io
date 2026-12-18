@@ -334,7 +334,7 @@
   },
   "footer": {
     "title": "Follow Kipukit on the way to 1.0",
-    "text": "There is no release yet. The first one will open in the standard Godot 4.7.2 editor and work offline.",
+    "text": "There is no release yet. The first one will open in the standard Godot {godotVersion} editor and work offline.",
     "lede": "Monster-taming RPGs, made in Godot.",
     "onThisPage": "On this page",
     "project": "Project",
@@ -344,6 +344,14 @@
     "tiles": "Tiles: Kenney (CC0).",
     "godot": "Kipukit is not affiliated with or endorsed by the Godot Foundation.",
     "community": "Community translation. Spotted a mistake? Suggest a fix on GitHub."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page may have moved or the link may be incorrect.",
+    "navigation": "Where to go next",
+    "home": "Kipukit home",
+    "guides": "Read the guides",
+    "englishGuides": "Read the guides in English"
   },
   "demo": {
     "pause": "Pause demo",

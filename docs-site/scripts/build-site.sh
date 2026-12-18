@@ -5,7 +5,7 @@
 # Environment:
 #   ENGINE   path to a git checkout of kipukit/kipukit with its tags (required)
 #   DEV_REF  engine ref built as "dev" (default: main)
-#   GODOT    Godot 4.7 binary (default: godot)
+#   GODOT    Godot binary (default: godot, see docs-site/site.mjs for the version)
 #   OUT      output folder (default: <repo>/_site)
 #   WORK     scratch folder for engine snapshots (default: a temporary folder)
 set -euo pipefail
@@ -55,9 +55,7 @@ build_version() {
   )
   rm -rf "$OUT/docs/$label"
   cp -r "$site/dist" "$OUT/docs/$label"
-  if [ "$label" != latest ]; then
-    rm -f "$OUT/docs/$label"/sitemap-*.xml
-  fi
+  rm -f "$OUT/docs/$label"/sitemap-*.xml
 }
 
 dev_ref="$(resolve_ref "$DEV_REF")"

@@ -1,8 +1,9 @@
 ---
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 import { languageTag } from "../../scripts/lib/language-code.mjs";
-import { siteUrl, socialImage } from "../../site.mjs";
+import { godotVersion, siteUrl, socialImage } from "../../site.mjs";
 import { defaultLocale, locales, maintained, strings } from "../lib/i18n.mjs";
+import { latestDocs } from "../lib/docs-link.mjs";
 import DatabaseExplainer from "./DatabaseExplainer.astro";
 import GearSystem from "./GearSystem.astro";
 import HeightsExplainer from "./HeightsExplainer.astro";
@@ -15,10 +16,7 @@ const { locale } = Astro.props;
 const t = strings[locale];
 const others = locales.filter((l) => l !== locale);
 const canonical = getAbsoluteLocaleUrl(locale, "");
-const guideLanguages: string[] = JSON.parse(process.env.LATEST_DOCS_LANGUAGES ?? "[]");
-const docsLocale = [locale, locale.split("_")[0]].find((code) => code !== defaultLocale && guideLanguages.includes(code));
-const docsHref = docsLocale ? `/docs/latest/${docsLocale}/` : "/docs/latest/";
-const docsLang = languageTag(docsLocale ?? defaultLocale);
+const { href: docsHref, hreflang: docsLang } = latestDocs(locale);
 const home = getAbsoluteLocaleUrl(defaultLocale, "");
 const organizationId = `${home}#organization`;
 const structuredData = {
@@ -30,7 +28,7 @@ const structuredData = {
       name: "Kipukit",
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Windows, macOS, Linux",
-      runtimePlatform: "Godot 4.7",
+      runtimePlatform: `Godot ${godotVersion}`,
       offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
       license: "https://spdx.org/licenses/MIT.html",
       url: canonical,
@@ -305,7 +303,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
     <div class="closing__cta close--type">
       <div class="section-head">
         <h2 id="close-h">{t.footer.title}</h2>
-        <p>{t.footer.text}</p>
+        <p>{t.footer.text.replace("{godotVersion}", godotVersion)}</p>
       </div>
       <a class="btn btn--primary btn--xl btn--wide" href="https://github.com/kipukit">{t.nav.follow}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>

@@ -1,24 +1,48 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { languageTag } from "../../scripts/lib/language-code.mjs";
+import { latestDocs } from "../lib/docs-link.mjs";
+import { defaultLocale, locales, strings } from "../lib/i18n.mjs";
+---
 <!doctype html>
-<html lang="en">
+<html lang={defaultLocale}>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#0e2a30">
-    <title>Page not found | Kipukit</title>
+    <title>{strings[defaultLocale].notFound.title} | Kipukit</title>
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="icon" href="/brand/kipukit_logo.svg" type="image/svg+xml">
   </head>
   <body>
-    <main>
-      <img src="/brand/kipukit_horizontal_on_dark.svg" alt="Kipukit" width="134" height="50">
-      <h1><span>404</span> Page not found</h1>
-      <p>The page may have moved or the link may be incorrect.</p>
-      <nav aria-label="Where to go next">
-        <a href="/">Kipukit home</a>
-        <a href="/docs/latest/guides/">Read the guides</a>
-      </nav>
-    </main>
+    {locales.map((locale) => {
+      const t = strings[locale].notFound;
+      const guides = latestDocs(locale, "guides/");
+      const Container = locale === defaultLocale ? "main" : "template";
+      const attrs = locale === defaultLocale ? {} : { "data-locale": locale, lang: languageTag(locale), "data-title": `${t.title} | Kipukit` };
+      return (
+        <Container {...attrs}>
+          <img src="/brand/kipukit_horizontal_on_dark.svg" alt="Kipukit" width="134" height="50">
+          <h1><span>404</span> {t.title}</h1>
+          <p>{t.description}</p>
+          <nav aria-label={t.navigation}>
+            <a href={getRelativeLocaleUrl(locale, "")}>{t.home}</a>
+            <a href={guides.href} hreflang={guides.hreflang}>{locale !== defaultLocale && guides.hreflang === "en" ? t.englishGuides : t.guides}</a>
+          </nav>
+        </Container>
+      );
+    })}
+    <script is:inline>
+      const [, first, , docsLocale] = location.pathname.split("/");
+      const locale = first === "docs" ? docsLocale : first;
+      const translation = [...document.querySelectorAll("template[data-locale]")].find((item) => item.dataset.locale === locale);
+      if (translation) {
+        document.documentElement.lang = translation.lang;
+        document.title = translation.dataset.title;
+        document.querySelector("main").replaceChildren(translation.content.cloneNode(true));
+      }
+    </script>
   </body>
 </html>
 

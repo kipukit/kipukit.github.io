@@ -94,7 +94,7 @@ Every version is a separate Starlight build with its own base and its own search
 
 ### Build and preview locally
 
-Requirements: Node 22, Godot 4.7.2 (headless) and a checkout of the engine with its tags.
+Requirements: Node 22, the headless Godot version pinned in `docs-site/site.mjs`, and a checkout of the engine with its tags.
 
 ```sh
 cd docs-site && npm ci && cd ..
@@ -104,7 +104,7 @@ node docs-site/scripts/check-seo.mjs _site
 python3 -m http.server -d _site 8000
 ```
 
-`build-site.sh` assembles `_site/` from all documentation versions and the landing. It runs `check-anchors.mjs` on every documentation version. `build-landing.sh` copies the tracked files outside `docs-site/`, except for `.github/`, `README.md` and dot files, and builds the landing in every language. The root `robots.txt` advertises `sitemap-index.xml`, which lists the landing sitemap and the latest docs sitemaps. Development and numbered versions use `noindex, follow`. Set `WORK` to keep the engine snapshots between runs.
+`build-site.sh` assembles `_site/` from all documentation versions and the landing. It runs `check-anchors.mjs` on every documentation version. `build-landing.sh` copies the tracked files outside `docs-site/`, except for `.github/`, `README.md` and dot files, and builds the landing in every language. The root `robots.txt` advertises `sitemap-index.xml`, which lists the landing sitemap and the canonical, indexable pages in the latest docs. The docs list `hreflang` alternates only when the translated page exists. Development and numbered versions use `noindex, follow`. Set `WORK` to keep the engine snapshots between runs.
 
 To work on a single version: `node docs-site/scripts/sync-engine.mjs --engine <path> --version dev --ref main`, then `cd docs-site && DOCS_VERSION=dev npx astro dev` (served under `/docs/dev/`). `npm test` runs the unit tests of the generator.
 

@@ -1,6 +1,7 @@
 ---
 import Default from "@astrojs/starlight/components/Footer.astro";
 import { landingUrl } from "../lib/landing";
+import { godotVersion } from "../../site.mjs";
 const enginePublic = process.env.ENGINE_PUBLIC === "true";
 const repository = enginePublic ? "https://github.com/kipukit/kipukit" : "https://github.com/kipukit";
 ---
@@ -11,7 +12,7 @@ const repository = enginePublic ? "https://github.com/kipukit/kipukit" : "https:
   <p>
     Kipukit is an independent project. It is not affiliated with or endorsed by the Godot Foundation. Godot is a trademark of its respective owners.
   </p>
-  <p>Kipukit is made for Godot 4.7. <a href={repository}>{enginePublic ? "Source on GitHub" : "Kipukit on GitHub"}</a>.</p>
+  <p>Kipukit is made for Godot {godotVersion}. <a href={repository}>{enginePublic ? "Source on GitHub" : "Kipukit on GitHub"}</a>.</p>
 </div>
 
 <script>
