@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0e2a30">
+    <title>Page not found | Kipukit</title>
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" href="/brand/kipukit_logo.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <main>
+      <img src="/brand/kipukit_horizontal_on_dark.svg" alt="Kipukit" width="134" height="50">
+      <h1><span>404</span> Page not found</h1>
+      <p>The page may have moved or the link may be incorrect.</p>
+      <nav aria-label="Where to go next">
+        <a href="/">Kipukit home</a>
+        <a href="/docs/latest/guides/">Read the guides</a>
+      </nav>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-height: 100svh;
+    margin: 0;
+    padding: 1.5rem;
+    background: #0e2a30;
+    color: #f5efe3;
+    font: 1rem/1.6 system-ui, sans-serif;
+  }
+  main {
+    width: min(100%, 34rem);
+  }
+  h1 {
+    margin: 2rem 0 0;
+    font-size: clamp(2.4rem, 8vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+  h1 span {
+    display: block;
+    margin-bottom: 0.6rem;
+    color: #8fd3da;
+    font: 600 1rem ui-monospace, monospace;
+    letter-spacing: 0.12em;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  a {
+    padding: 0.55rem 1rem;
+    border: 1px solid currentColor;
+    border-radius: 2rem;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a:first-child {
+    border-color: #ff6b4a;
+    background: #ff6b4a;
+    color: #0e2a30;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  a:focus-visible {
+    outline: 2px solid #8fd3da;
+    outline-offset: 3px;
+  }
+</style>

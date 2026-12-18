@@ -5,6 +5,7 @@ import { defineConfig } from "astro/config";
 import { codeBreaks } from "./scripts/lib/code-breaks.mjs";
 import { eventGrammar } from "./scripts/lib/event-grammar.mjs";
 import { renderedSafety } from "./scripts/lib/safety.mjs";
+import { siteUrl, socialImage } from "./site.mjs";
 
 const enginePublic = process.env.ENGINE_PUBLIC === "true";
 const version = process.env.DOCS_VERSION || "dev";
@@ -26,7 +27,7 @@ const i18n = languages.length
   : {};
 
 export default defineConfig({
-  site: "https://kipukit.github.io",
+  site: siteUrl,
   base: `/docs/${version}`,
   trailingSlash: "always",
   markdown: { processor: satteri({ hastPlugins: [codeBreaks, renderedSafety] }) },
@@ -36,6 +37,14 @@ export default defineConfig({
       description: "Guides and class reference for Kipukit, a monster-taming RPG framework for Godot.",
       logo: { light: "./src/assets/logo-light.svg", dark: "./src/assets/logo-dark.svg", alt: "Kipukit", replacesTitle: true },
       favicon: "/favicon.ico",
+      head: [
+        { tag: "meta", attrs: { property: "og:image", content: socialImage.url } },
+        { tag: "meta", attrs: { name: "twitter:image", content: socialImage.url } },
+        ...(version === "latest" ? [] : [
+          { tag: "meta", attrs: { name: "robots", content: "noindex, follow" } },
+          { tag: "link", attrs: { rel: "sitemap", href: "/sitemap-index.xml" } },
+        ]),
+      ],
       ...i18n,
       routeMiddleware: "./src/routeData.ts",
       social: [{ icon: "github", label: "GitHub", href: enginePublic ? "https://github.com/kipukit/kipukit" : "https://github.com/kipukit" }],

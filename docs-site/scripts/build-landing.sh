@@ -21,4 +21,5 @@ echo "landing: copied $landing files"
 
 (cd "$site" && npx astro build --config landing.config.mjs)
 cp -r "$site/dist-landing/." "$OUT/"
+node "$here/build-favicon.mjs" "$OUT"
 echo "landing: pages $(cd "$site/dist-landing" && find . -name index.html | sort | tr '\n' ' ')"

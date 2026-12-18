@@ -1,5 +1,6 @@
 import { readdirSync } from "node:fs";
 import { defineConfig } from "astro/config";
+import { siteUrl } from "./site.mjs";
 
 const locales = readdirSync(new URL("./landing/i18n/", import.meta.url))
   .filter((name) => name.endsWith(".json"))
@@ -7,7 +8,7 @@ const locales = readdirSync(new URL("./landing/i18n/", import.meta.url))
   .sort((a, b) => (a === "en" ? -1 : b === "en" ? 1 : a.localeCompare(b)));
 
 export default defineConfig({
-  site: "https://kipukit.github.io",
+  site: siteUrl,
   srcDir: "./landing",
   publicDir: "./landing/public",
   outDir: "./dist-landing",

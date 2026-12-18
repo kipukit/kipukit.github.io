@@ -77,6 +77,10 @@ jobs:
         if: env.HAS_ENGINE_KEY == 'true'
         run: node docs-site/scripts/check-links.mjs _site
 
+      - name: Check SEO output
+        if: env.HAS_ENGINE_KEY == 'true'
+        run: node docs-site/scripts/check-seo.mjs _site
+
       - name: Build the landing only (pull request without access to the engine)
         if: env.HAS_ENGINE_KEY != 'true' && github.event_name == 'pull_request'
         run: |

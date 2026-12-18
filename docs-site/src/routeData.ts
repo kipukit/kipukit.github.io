@@ -21,5 +21,7 @@ export const onRequest = defineRouteMiddleware((context) => {
       entry.attrs.content = english(entry.attrs.content);
     }
   }
-  route.head.push({ tag: "meta", attrs: { name: "robots", content: "noindex" } });
+  if (!route.head.some((entry) => entry.tag === "meta" && entry.attrs?.name === "robots")) {
+    route.head.push({ tag: "meta", attrs: { name: "robots", content: "noindex" } });
+  }
 });

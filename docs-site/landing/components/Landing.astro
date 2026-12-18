@@ -1,6 +1,7 @@
 ---
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 import { languageTag } from "../../scripts/lib/language-code.mjs";
+import { siteUrl, socialImage } from "../../site.mjs";
 import { defaultLocale, locales, maintained, strings } from "../lib/i18n.mjs";
 import DatabaseExplainer from "./DatabaseExplainer.astro";
 import GearSystem from "./GearSystem.astro";
@@ -14,11 +15,38 @@ const { locale } = Astro.props;
 const t = strings[locale];
 const others = locales.filter((l) => l !== locale);
 const canonical = getAbsoluteLocaleUrl(locale, "");
-// Languages the guides are translated into (the engine's docs/<lang>/): /docs/
-// opens them in the browser's language. Any other landing language links to
-// English docs, and says so in footer.documentation.
-const guideLanguages = ["en", "es"];
-const docsLang = guideLanguages.includes(locale) ? undefined : "en";
+const guideLanguages: string[] = JSON.parse(process.env.LATEST_DOCS_LANGUAGES ?? "[]");
+const docsLocale = [locale, locale.split("_")[0]].find((code) => code !== defaultLocale && guideLanguages.includes(code));
+const docsHref = docsLocale ? `/docs/latest/${docsLocale}/` : "/docs/latest/";
+const docsLang = languageTag(docsLocale ?? defaultLocale);
+const home = getAbsoluteLocaleUrl(defaultLocale, "");
+const organizationId = `${home}#organization`;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${home}#software`,
+      name: "Kipukit",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Windows, macOS, Linux",
+      runtimePlatform: "Godot 4.7",
+      offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+      license: "https://spdx.org/licenses/MIT.html",
+      url: canonical,
+      image: socialImage.url,
+      publisher: { "@id": organizationId },
+    },
+    {
+      "@type": "Organization",
+      "@id": organizationId,
+      name: "Kipukit",
+      url: home,
+      logo: `${siteUrl}/brand/kipukit_logo.svg`,
+      sameAs: ["https://github.com/kipukit"],
+    },
+  ],
+};
 const scriptStrings = JSON.stringify({ ...t.demo, ...t.ui }).replace(/</g, "\\u003c");
 ---
 <!doctype html>
@@ -32,16 +60,21 @@ const scriptStrings = JSON.stringify({ ...t.demo, ...t.ui }).replace(/</g, "\\u0
 <meta property="og:title" content={t.meta.title}>
 <meta property="og:description" content={t.meta.ogDescription}>
 <meta property="og:url" content={canonical}>
+<meta property="og:site_name" content="Kipukit">
 <meta property="og:locale" content={t.locale.og}>
 {others.map((l) => <meta property="og:locale:alternate" content={strings[l].locale.og}>)}
-<meta property="og:image" content="https://kipukit.github.io/brand/github_social_preview_1280x640.png">
+<meta property="og:image" content={socialImage.url}>
+<meta property="og:image:width" content={socialImage.width}>
+<meta property="og:image:height" content={socialImage.height}>
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/brand/favicon.ico" sizes="any">
+<meta name="twitter:image" content={socialImage.url}>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/brand/kipukit_logo.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0e2a30">
 <link rel="canonical" href={canonical}>
 {locales.map((l) => <link rel="alternate" hreflang={languageTag(l)} href={getAbsoluteLocaleUrl(l, "")}>)}
-<link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl(defaultLocale, "")}>
+<link rel="alternate" hreflang="x-default" href={home}>
+<script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,7 +120,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
       <div class="nav__item"><a class="nav__link" href="#packs">{t.nav.packs}</a></div>
       <div class="nav__item"><a class="nav__link" href="#database">{t.nav.database}</a></div>
       <div class="nav__item"><a class="nav__link" href="#compare">{t.nav.compare}</a></div>
-      <div class="nav__item"><a class="nav__link" href="/docs/" hreflang={docsLang}>{t.nav.docs}</a></div>
+      <div class="nav__item"><a class="nav__link" href={docsHref} hreflang={docsLang}>{t.nav.docs}</a></div>
     </nav>
     <div class="nav__actions">
       <div class="kk-lang">
@@ -283,7 +316,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
           <p class="footer__lede">{t.footer.lede}</p>
         </div>
         <div class="span-2 start-9 footer__col"><h3>{t.footer.onThisPage}</h3><ul><li><a href="#editor">{t.nav.editor}</a></li><li><a href="#heights">{t.nav.heights}</a></li><li><a href="#events">{t.nav.events}</a></li><li><a href="#packs">{t.nav.packs}</a></li><li><a href="#database">{t.nav.database}</a></li><li><a href="#compare">{t.nav.compare}</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>{t.footer.project}</h3><ul><li><a href="/docs/" hreflang={docsLang}>{t.footer.documentation}</a></li><li><a href="https://github.com/kipukit/brand">{t.footer.brandKit}</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>{t.footer.project}</h3><ul><li><a href={docsHref} hreflang={docsLang}>{t.footer.documentation}</a></li><li><a href="https://github.com/kipukit/brand">{t.footer.brandKit}</a></li></ul></div>
       </div>
       <div class="footer__legal">
         <span>&copy; 2026 Kipukit &nbsp; {t.footer.licence}</span>

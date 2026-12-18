@@ -37,8 +37,6 @@ rm -rf "$OUT"
 mkdir -p "$OUT/docs"
 touch "$OUT/.nojekyll"
 
-"$here/build-landing.sh" "$OUT"
-
 build_version() {
   local label="$1" ref="$2" display_ref="$3"
   local commit
@@ -57,6 +55,9 @@ build_version() {
   )
   rm -rf "$OUT/docs/$label"
   cp -r "$site/dist" "$OUT/docs/$label"
+  if [ "$label" != latest ]; then
+    rm -f "$OUT/docs/$label"/sitemap-*.xml
+  fi
 }
 
 dev_ref="$(resolve_ref "$DEV_REF")"
@@ -122,5 +123,11 @@ const codes = fs.readdirSync(dir).filter((name) => /^[a-z]{2,3}(_[a-z0-9]{2,8})?
 console.log(JSON.stringify(codes));
 ' "$OUT/docs/latest")"
 sed -i "s|LANGUAGES;|$latest_languages;|" "$OUT/docs/index.html"
+
+LATEST_DOCS_LANGUAGES="$latest_languages" "$here/build-landing.sh" "$OUT"
+for label in latest dev "${built_labels[@]}"; do
+  cp "$OUT/favicon.ico" "$OUT/docs/$label/favicon.ico"
+done
+node "$here/build-sitemap-index.mjs" "$OUT"
 
 echo "built $OUT (latest = $latest_label)"
