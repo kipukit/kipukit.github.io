@@ -35,7 +35,7 @@ const types = ["Bug", "Dark", "Dragon", "Electric", "Fairy", "Fighting", "Fire",
       <p class="kk-dbx__label">{t.txt.side}</p>
       <p class="kk-dbx__sub">{t.txt.sideText}</p>
       <div class="kk-dbx__file">
-        <div class="kk-dbx__filebar" aria-hidden="true"><span>PBS/species.txt</span></div>
+        <div class="kk-dbx__filebar" aria-hidden="true"><span>species.txt</span></div>
         <pre class="kk-dbx__txt" data-txt role="region" aria-label={t.txt.label}></pre>
         <p class="kk-dbx__fileline" data-txt-note>{t.txt.quiet}</p>
       </div>
@@ -384,7 +384,6 @@ const types = ["Bug", "Dark", "Dragon", "Electric", "Fairy", "Fighting", "Fire",
   const ITEMS = [["capsule", "Capsule"], ["potion", "Potion"], ["revive", "Revive"], ["tide_stone", "Tide Stone"]];
   const TRIGGERS = ["FriendshipTrigger", "ItemTrigger", "LevelUpTrigger", "TradeTrigger"];
   const STATS = [["HP", "hp"], ["Attack", "attack"], ["Defense", "defense"], ["Sp. Attack", "special_attack"], ["Sp. Defense", "special_defense"], ["Speed", "speed"]];
-  // Essentials writes base stats as HP, Attack, Defense, Speed, Sp. Atk, Sp. Def.
   const TXT_STATS = ["hp", "attack", "defense", "speed", "special_attack", "special_defense"];
 
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

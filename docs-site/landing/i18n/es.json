@@ -39,7 +39,7 @@
   "notes": [
     {
       "title": "Capas a cualquier altura",
-      "text": "RPG Maker XP da a cada mapa tres capas de tiles. Los mapas de Kipukit admiten todas las que añadas, cada una a su altura, para puentes y desniveles."
+      "text": "Los mapas de Kipukit admiten tantas capas de tiles como añadas, cada una a su altura, para puentes y desniveles."
     },
     {
       "title": "Mapas que se cargan según caminas",
@@ -80,7 +80,6 @@
       "h2": "Acueducto"
     },
     "you": "Tú",
-    "essentials": "En Essentials, un puente es una etiqueta de terreno y una sola variable global: con pbBridgeOn, todas las casillas de puente del mapa son suelo; con pbBridgeOff, se ignoran.",
     "states": {
       "current": "actual",
       "zone": "en la zona",
@@ -288,11 +287,11 @@
   },
   "database": {
     "title": "Los datos del juego, en un formulario",
-    "lead": "En Essentials, especies y movimientos viven en archivos .txt que editas a mano. En Kipukit tienen su propia pestaña Database dentro del editor de Godot. Edita a Pondle en el formulario y compara los dos lados.",
+    "lead": "En Kipukit editas las especies y los movimientos en la pestaña Database del editor. Edita a Pondle en el formulario y compara los dos lados.",
     "txt": {
-      "side": "Como en Essentials",
+      "side": "En texto plano",
       "sideText": "Un archivo .txt que editas a mano, fuera del editor.",
-      "label": "La misma especie, Pondle, como bloque de un archivo .txt al estilo de los PBS de Essentials",
+      "label": "La misma especie, Pondle, como bloque de un archivo .txt",
       "quiet": "Texto plano: el archivo no sabe qué es un tipo ni un movimiento.",
       "broken": "Nada te avisa mientras editas. El fallo sale cuando el juego compila los archivos, o más tarde, jugando.",
       "single": "Aquí no hay packs: hay un solo bloque [PONDLE] y, para cambiarlo, editas ese mismo bloque."
