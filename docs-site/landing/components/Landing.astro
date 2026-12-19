@@ -7,6 +7,7 @@ import { latestDocs } from "../lib/docs-link.mjs";
 import DatabaseExplainer from "./DatabaseExplainer.astro";
 import GearSystem from "./GearSystem.astro";
 import HeightsExplainer from "./HeightsExplainer.astro";
+import PiecesExplainer from "./PiecesExplainer.astro";
 
 interface Props {
   locale: string;
@@ -214,20 +215,7 @@ html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --gr
 
   <section class="section kk-sec" id="events" aria-labelledby="events-h">
     <div class="wrap">
-      <div class="grid grid--top kk-flip">
-        <div class="span-4 start-9 stack-4">
-          <h2 id="events-h">{t.events.title}</h2>
-          <p class="t-lead">{t.events.lead}</p>
-          <p>{t.events.text}</p>
-        </div>
-        <div class="span-7 kk-stack">
-          <div class="gd" role="img" aria-label={t.events.scriptLabel}>
-            <div class="gd-tabs" aria-hidden="true"><span class="gd-tab is-on">event_action_heal.gd</span></div>
-            <div class="gd-code kk-static" aria-hidden="true"><span><span class="k">class_name</span> <span class="u">EventActionHeal</span></span><span><span class="k">extends</span> <span class="u">EventAction</span></span><span> </span><span><span class="k">func</span> <span class="fn">event_keywords</span><span class="y">()</span> <span class="y">-&gt;</span> <span class="t">Array</span><span class="y">[</span><span class="t">String</span><span class="y">]:</span></span><span>    <span class="f">return</span> <span class="y">[</span><span class="s">"heal"</span><span class="y">]</span></span><span> </span><span><span class="k">func</span> <span class="fn">compile_event</span><span class="y">(</span>ctx<span class="y">:</span> <span class="u">EventParseContext</span><span class="y">)</span> <span class="y">-&gt;</span> <span class="u">EventAction</span><span class="y">:</span></span><span>    <span class="f">if</span> ctx<span class="y">.</span>words<span class="y">.</span><span class="fn">size</span><span class="y">()</span> <span class="y">!=</span> <span class="n">1</span><span class="y">:</span></span><span>        <span class="f">return</span> ctx<span class="y">.</span><span class="fn">error</span><span class="y">(</span><span class="s">"heal takes no arguments"</span><span class="y">)</span></span><span>    <span class="f">return</span> <span class="k">self</span></span><span> </span><span><span class="k">func</span> <span class="fn">execute</span><span class="y">(</span>_actor<span class="y">:</span> <span class="u">Entity</span><span class="y">,</span></span><span>        context<span class="y">:</span> <span class="u">EventContext</span><span class="y">)</span> <span class="y">-&gt;</span> <span class="k">void</span><span class="y">:</span></span><span>    context<span class="y">.</span>session<span class="y">.</span>game_state<span class="y">.</span>party<span class="y">.</span><span class="fn">heal_all</span><span class="y">()</span></span></div>
-          </div>
-          <pre class="gd-term" data-diff aria-live="polite" aria-label={t.events.diffLabel}></pre>
-        </div>
-      </div>
+      <PiecesExplainer events={t.events} t={t.pieces} />
     </div>
   </section>
 

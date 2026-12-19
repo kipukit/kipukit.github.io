@@ -1,0 +1,864 @@
+---
+interface Props {
+  events: { title: string; lead: string; text: string; diffLabel: string };
+  t: {
+    label: string;
+    examples: string;
+    kinds: { move: string; evo: string; event: string };
+    script: string;
+    editor: string;
+    addField: string;
+    removeField: string;
+    className: string;
+    keyword: string;
+    fieldName: string;
+    fieldType: string;
+    fieldValue: string;
+    form: string;
+    picker: string;
+    source: string;
+    suggestions: string;
+    inn: string;
+    happening: string;
+    controls: Record<string, string>;
+    status: Record<string, string>;
+    essentials: { move: string; evo: string; event: string };
+  };
+}
+
+const { events, t } = Astro.props;
+const data = JSON.stringify(t).replace(/</g, "\\u003c");
+const kinds = ["move", "evo", "event"] as const;
+---
+<div class="grid grid--top kk-px" data-kk-px>
+  <div class="span-4 start-9 stack-4 kk-px__text">
+    <h2 id="events-h">{events.title}</h2>
+    <p class="t-lead">{events.lead}</p>
+    <p>{events.text}</p>
+  </div>
+
+  <div class="span-7 kk-px__stage" role="group" aria-label={t.label}>
+    <div class="gd kk-px__code">
+      <div class="gd-tabs kk-px__kinds" role="tablist" aria-label={t.examples}>
+        {kinds.map((kind, i) => <button type="button" role="tab" class="gd-tab" id={`kk-px-tab-${kind}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? undefined : "-1"} data-kind={kind}>{t.kinds[kind]}</button>)}
+      </div>
+      <div class="kk-px__panel" id="kk-px-panel" role="tabpanel" aria-labelledby="kk-px-tab-move">
+        <div class="gd-code kk-px__src" data-src role="group" aria-label={t.script}></div>
+        <p class="kk-px__dir" data-dir></p>
+      </div>
+    </div>
+    <div class="gd kk-px__ed" role="region" aria-label={t.editor}>
+      <div class="kk-px__screen" data-screen></div>
+    </div>
+    <div class="kk-px__now">
+      <p class="kk-px__label">{t.happening}</p>
+      <p class="kk-px__status" data-status aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="span-4 start-9 kk-px__side">
+    <p class="kk-px__ess" data-essentials></p>
+    <pre class="gd-term" data-diff aria-live="polite" aria-label={events.diffLabel}></pre>
+  </div>
+
+  <script type="application/json" data-px-strings set:html={data}></script>
+</div>
+
+<style is:global>
+  /* The script is Godot's script editor (its default dark highlighting); the
+     editor side wears the Kipukit editor theme (addons/kipukit_editor_theme),
+     as the Database explainer does. */
+  .kk-px {
+    --k-bg: #0e2a30; --k-surface: #10333a; --k-field: #091b1f; --k-raised: #14434a; --k-hover: #185059;
+    --k-border: #2a6f78; --k-sel: rgb(42 155 168 / 0.45); --k-text: #f5efe3; --k-accent: #8fd3da;
+    --k-muted: rgb(245 239 227 / 0.62); --k-error: #fd8c70; --k-warn: #f5c542; --k-new: #ff6b4a;
+  }
+  @media (min-width: 1024px) {
+    .kk-px__text { grid-row: 1; }
+    .kk-px__stage { grid-row: 1 / span 2; grid-column: 1 / span 7; }
+    .kk-px__side { grid-row: 2; }
+  }
+  .kk-px__text h2 { margin: 0; }
+  .kk-px__stage { min-width: 0; display: grid; gap: 12px; }
+  .kk-px__panel { min-width: 0; }
+  .kk-px__side { min-width: 0; display: grid; gap: 24px; align-content: start; }
+  .kk-px__label { margin: 0; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .kk-px__ess { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  @media (min-width: 1024px) { .kk-px__ess { margin-top: -12px; } }
+
+  /* The three examples are the script editor's open files. */
+  .kk-px__kinds { flex-wrap: wrap; }
+  .kk-px__kinds button { border: 0; font: inherit; padding: 6px 14px; cursor: pointer; background: none; }
+  .kk-px__kinds button:hover { color: var(--gd-text); background: rgb(255 255 255 / 0.05); }
+  .kk-px__kinds button[aria-selected="true"] { background: var(--gd-code); color: var(--gd-text); box-shadow: inset 0 2px 0 #ff6b4a; }
+  .kk-px__kinds button:focus-visible { outline: 2px solid #57b3ff; outline-offset: -2px; }
+
+  /* ---- the script ---- */
+  .kk-px__dir { margin: 0; padding: 2px 12px; background: var(--gd-bar); font: 12px/20px var(--gd-mono); color: var(--gd-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .kk-px__src { overflow-x: auto; padding: 8px 0; line-height: 20px; }
+  .gd-code.kk-px__src > span:not(.gd-pop) { width: max-content; min-width: 100%; padding-left: 0; padding-right: 12px; }
+  .gd-code.kk-px__src > span:not(.gd-pop)::before { position: sticky; left: 0; display: inline-block; width: 52px; padding-right: 16px; box-sizing: border-box; background: var(--gd-code); z-index: 1; }
+  .kk-px__src .a { color: #ffb373; }
+  .kk-px__src .m { color: #bce0ff; }
+  .kk-px__src .sn { color: #ffc2a6; }
+  .kk-px__src > span.is-edit { background: rgb(255 255 255 / 0.04); }
+  .kk-px__src > span.is-new { animation: kk-px-line 1.4s ease-out; }
+  @keyframes kk-px-line { from { background: rgb(255 107 74 / 0.22); } to { background: rgb(255 255 255 / 0.04); } }
+  /* An editable part of the script: same colour as the code, a dotted underline. */
+  .kk-px__in {
+    font: inherit; color: inherit; background: rgb(255 255 255 / 0.05); border: 0; border-bottom: 1px dashed rgb(171 201 255 / 0.55);
+    border-radius: 2px; padding: 0 2px; margin: 0; min-width: 2ch; height: 20px; vertical-align: top; box-sizing: content-box;
+  }
+  .kk-px__in:hover { background: rgb(255 255 255 / 0.1); }
+  .kk-px__in:focus-visible { outline: 2px solid #57b3ff; outline-offset: 0; background: rgb(87 179 255 / 0.12); }
+  select.kk-px__in { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 12px; background: rgb(255 255 255 / 0.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23abc9ff' stroke-width='1.6'/%3E%3C/svg%3E") right 2px center / 8px 5px no-repeat; }
+  select.kk-px__in option { background: #1f1f1f; color: #e0e0e0; }
+  .kk-px__in.t { color: var(--gd-type); }
+  .kk-px__in.u { color: var(--gd-user); }
+  .kk-px__in.s { color: var(--gd-str); }
+  .kk-px__in.n { color: var(--gd-num); }
+  .kk-px__in.k { color: var(--gd-kw); }
+  .kk-px__in.m { color: #bce0ff; }
+  .kk-px__x {
+    margin-left: 10px; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--gd-muted);
+    vertical-align: top; cursor: pointer; font: 14px/20px var(--gd-ui);
+  }
+  .kk-px__x:hover { background: rgb(255 255 255 / 0.1); color: #ff8a8a; }
+  .kk-px__x:focus-visible, .kk-px__add:focus-visible { outline: 2px solid #57b3ff; outline-offset: 0; }
+  .kk-px__add {
+    margin: 0; padding: 0 6px; height: 20px; border: 1px dashed rgb(171 201 255 / 0.4); border-radius: 3px; background: none;
+    color: var(--gd-sym); font: 13px/18px var(--gd-ui); cursor: pointer; vertical-align: top;
+  }
+  .kk-px__add:hover { background: rgb(171 201 255 / 0.1); }
+  .kk-px__add:disabled { opacity: 0.45; cursor: default; }
+
+  /* ---- the editor ---- */
+  .kk-px__ed { border-color: #0f0f0f; }
+  .kk-px__screen { background: var(--k-bg); color: var(--k-text); font: 14px/20px var(--gd-ui); display: flex; flex-direction: column; min-width: 0; }
+  .kk-px__tabs { display: flex; gap: 2px; padding: 6px 6px 0; overflow: hidden; }
+  .kk-px__tabs > span:first-child { display: inline-flex; align-items: center; gap: 6px; color: #8fd3da; padding-left: 4px; }
+  .kk-px__tabs > span { flex: none; padding: 4px 12px; border-radius: 4px 4px 0 0; white-space: nowrap; color: var(--k-muted); border-top: 2px solid transparent; }
+  .kk-px__tabs > span.is-on { background: var(--k-surface); color: var(--k-text); border-top-color: #2a9ba8; }
+  .kk-px__pane { background: var(--k-surface); padding: 8px; display: grid; gap: 8px; min-width: 0; }
+  .kk-px__entry { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 4px 8px; border-radius: 3px; background: var(--k-sel); min-width: 0; }
+  .kk-px__entry .b { color: var(--k-muted); }
+  .kk-px__pk { margin-left: auto; font: 12px/20px var(--gd-mono); color: #ff6b4a; }
+  .kk-px__split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 16.5rem); gap: 10px; align-items: start; min-width: 0; }
+  .kk-px__form, .kk-px__pick { min-width: 0; display: grid; gap: 6px; align-content: start; }
+  .kk-px__sec { color: var(--k-accent); font-weight: 500; }
+  .kk-px__row { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 28px; }
+  .kk-px__row > .kk-px__rl { width: 120px; flex: none; color: var(--k-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kk-px__row > :not(.kk-px__rl) { flex: 1 1 auto; min-width: 0; }
+  .kk-px__row.is-new { animation: kk-px-row 1.4s ease-out; border-radius: 4px; }
+  @keyframes kk-px-row { from { background: rgb(255 107 74 / 0.25); } to { background: rgb(255 107 74 / 0); } }
+  .kk-px__block { display: grid; gap: 4px; padding: 6px 8px 8px; border-radius: 4px; background: rgb(9 27 31 / 0.45); box-shadow: inset 0 0 0 1px rgb(42 111 120 / 0.6); min-width: 0; }
+  .kk-px__bhead { display: flex; align-items: center; gap: 4px; min-height: 28px; min-width: 0; }
+  .kk-px__bhead > span:first-child { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kk-px__ico { width: 26px; height: 26px; display: inline-grid; place-items: center; border-radius: 4px; background: var(--k-raised); color: var(--k-muted); flex: none; }
+  .kk-px__ico svg { width: 14px; height: 14px; }
+  .kk-px__ico--del { color: var(--k-error); }
+  .kk-px__none { color: var(--k-muted); font-size: 13px; }
+  .kk-px__f {
+    min-height: 28px; width: 100%; padding: 0 8px; border-radius: 4px; border: 1px solid transparent; background: var(--k-field); color: var(--k-text);
+    font: inherit; min-width: 0; box-sizing: border-box;
+  }
+  .kk-px__f[type="number"] { font-variant-numeric: tabular-nums; }
+  select.kk-px__f {
+    appearance: none; -webkit-appearance: none; padding-right: 26px; cursor: pointer; text-overflow: ellipsis;
+    background: var(--k-raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238fd3da' stroke-width='1.6'/%3E%3C/svg%3E") right 9px center / 10px 6px no-repeat;
+  }
+  select.kk-px__f option { background: #0e2a30; color: #f5efe3; }
+  .kk-px__f:focus-visible, .kk-px__check input:focus-visible + i, .kk-px__line input:focus-visible { outline: 2px solid #8fd3da; outline-offset: 1px; }
+  .kk-px__fake { display: flex; align-items: center; min-height: 28px; padding: 0 8px; border-radius: 4px; background: var(--k-raised); color: var(--k-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .kk-px__fake--field { background: var(--k-field); }
+  .kk-px__sel { gap: 6px; }
+  .kk-px__sel > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .kk-px__sel::after { content: ""; flex: none; width: 10px; height: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238fd3da' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .kk-px__check { display: inline-flex; align-items: center; min-height: 30px; cursor: pointer; flex: 0 0 auto !important; }
+  .kk-px__check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .kk-px__check i { width: 16px; height: 16px; border-radius: 3px; background: var(--k-field); box-shadow: inset 0 0 0 1px var(--k-border); }
+  .kk-px__check input:checked + i { background: #2a9ba8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.5l2.5 2.5L11 4.5' fill='none' stroke='%230e2a30' stroke-width='2'/%3E%3C/svg%3E") center / 14px no-repeat; box-shadow: none; }
+  .kk-px__addrow { display: flex; gap: 4px; min-width: 0; }
+  .kk-px__addrow > :first-child { flex: 1 1 auto; }
+  .kk-px__addrow > :not(:first-child) { flex: none; padding: 0 8px; }
+  .kk-px__menu { list-style: none; margin: 0; padding: 4px; border-radius: 4px; background: #061316; box-shadow: 0 0 0 1px var(--k-border), 0 12px 24px -12px rgb(0 0 0 / 0.7); display: grid; gap: 1px; min-width: 0; }
+  .kk-px__menu li { padding: 2px 8px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--k-text); }
+  .kk-px__menu li.is-yours { box-shadow: inset 3px 0 0 var(--k-new); background: rgb(255 107 74 / 0.12); }
+  .kk-px__menu li.is-new { animation: kk-px-item 1.6s ease-out; }
+  @keyframes kk-px-item { 0% { background: rgb(255 107 74 / 0.55); transform: translateX(6px); } 30% { transform: none; } 100% { background: rgb(255 107 74 / 0.12); } }
+  .kk-px__menu li .p { color: var(--k-new); font: 12px/20px var(--gd-mono); }
+
+  /* the actor's Interact Source, a CodeEdit with KipuScript */
+  .kk-px__insp { display: grid; gap: 6px; padding: 8px; background: var(--k-surface); min-width: 0; }
+  .kk-px__cls { margin-left: auto; color: var(--k-muted); font-weight: 400; font-size: 13px; }
+  .kk-px__head { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 4px; background: var(--k-raised); font-weight: 500; }
+  .kk-px__head::before { content: ""; border: 5px solid transparent; border-top-color: var(--k-accent); margin-top: 5px; }
+  .kk-px__ks { position: relative; margin: 0; padding: 6px 0; border-radius: 4px; background: var(--k-field); font: 14px/22px var(--gd-mono); counter-reset: ln; min-width: 0; }
+  .kk-px__ks > div { position: relative; padding-left: 40px; padding-right: 8px; counter-increment: ln; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+  .kk-px__ks > div::before { content: counter(ln); position: absolute; left: 0; width: 28px; text-align: right; color: rgb(245 239 227 / 0.4); }
+  .kk-px__ks .k { color: #ff7085; } .kk-px__ks .f { color: #ff8ccc; } .kk-px__ks .s { color: #ffeda1; } .kk-px__ks .n { color: #a1ffe0; }
+  .kk-px__ks .e { text-decoration: underline wavy #fd8c70; text-underline-offset: 3px; }
+  .kk-px__line { position: relative; height: 22px; }
+  .kk-px__line pre, .kk-px__line input {
+    position: absolute; inset: 0 8px 0 40px; margin: 0; padding: 0; font: inherit; white-space: pre; overflow: hidden; border: 0; background: none;
+  }
+  .kk-px__line pre { color: var(--k-text); pointer-events: none; }
+  .kk-px__line input { width: calc(100% - 48px); color: transparent; caret-color: #f5efe3; border-radius: 2px; }
+  .kk-px__line input::selection { color: transparent; background: rgb(143 211 218 / 0.35); }
+  .kk-px__line.is-cur { background: rgb(143 211 218 / 0.09); }
+  .kk-px__sug { list-style: none; margin: 2px 0 4px 40px; padding: 4px; width: max-content; min-width: 12rem; max-width: calc(100% - 48px); border-radius: 4px; background: #061316; box-shadow: 0 0 0 1px var(--k-border), 0 12px 24px -12px rgb(0 0 0 / 0.7); font: 14px/22px var(--gd-mono); }
+  .kk-px__sug[hidden] { display: none; }
+  .kk-px__sug li { display: flex; align-items: center; gap: 8px; padding: 1px 8px; border-radius: 3px; cursor: pointer; white-space: nowrap; }
+  .kk-px__sug li::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: #8fd3da; opacity: 0.6; flex: none; }
+  .kk-px__sug li:hover { background: rgb(42 155 168 / 0.25); }
+  .kk-px__sug li[aria-selected="true"] { background: var(--k-sel); }
+  .kk-px__sug li.is-yours { box-shadow: inset 3px 0 0 var(--k-new); }
+  .kk-px__sug li.is-yours::before { background: var(--k-new); opacity: 1; }
+  .kk-px__sug li.is-new { animation: kk-px-item 1.6s ease-out; }
+  .kk-px__sug mark { background: none; color: #8fd3da; font-weight: 600; }
+  .kk-px__out { margin: 0; padding: 6px 8px; border-radius: 4px; background: #061316; font: 12px/18px var(--gd-mono); color: var(--k-muted); overflow-wrap: anywhere; }
+  .kk-px__out[hidden] { display: none; }
+  .kk-px__out .e { color: var(--k-error); }
+
+  .kk-px__now { display: grid; gap: 4px; padding: 2px 0 2px 14px; border-left: 3px solid #ff6b4a; min-width: 0; }
+  .kk-px__status { margin: 0; font-size: 15px; line-height: 1.45; min-height: 4.35em; }
+  .kk-px__side .gd-term { min-height: 0; font-size: 13px; line-height: 20px; }
+
+  @media (max-width: 1279px) {
+    .gd-code.kk-px__src > span:not(.gd-pop)::before { width: 44px; padding-right: 14px; }
+  }
+  @media (max-width: 759px) {
+    .kk-px__wide { display: none !important; }
+    .kk-px__split { grid-template-columns: minmax(0, 1fr); }
+    .kk-px__status { min-height: 5.8em; }
+  }
+  @media (max-width: 639px) {
+    .kk-px__kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kk-px__kinds button { min-height: 48px; padding: 6px 4px; white-space: normal; line-height: 1.2; text-align: center; }
+    .gd-code.kk-px__src { font-size: 12px; line-height: 22px; }
+    .gd-code.kk-px__src > span:not(.gd-pop)::before { width: 34px; padding-right: 10px; }
+    .kk-px__in { height: 22px; font-size: 16px; line-height: 22px; }
+    .kk-px__x { width: 32px; height: 22px; }
+    .kk-px__add { height: 22px; font-size: 14px; }
+    .kk-px__row > .kk-px__rl { width: 96px; white-space: normal; line-height: 1.2; }
+    .kk-px__f, .kk-px__fake, .kk-px__check { min-height: 44px; }
+    .kk-px__f { font-size: 16px; }
+    .kk-px__line input { font-size: 16px; }
+    .kk-px__ks { font-size: 13px; }
+    .kk-px__sug li { min-height: 36px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kk-px__src > span.is-new, .kk-px__row.is-new, .kk-px__menu li.is-new, .kk-px__sug li.is-new { animation: none; }
+  }
+</style>
+
+<script>
+  // Every name the editor shows stays in English, as Godot and Kipukit show it.
+  const PACK = "my_game";
+  const PACK_DIR = "res://content/my_game/";
+  // The registered pieces of the framework (engine/data/model/moves/effects),
+  // as ScriptCatalog.subclasses_of returns them. Kipukit ships no EvolutionEffect.
+  const BUILTIN = {
+    MoveEffect: ["ApplyStatusEffect", "DrainEffect", "FlinchEffect", "HealEffect", "RecoilEffect", "StatChangeEffect"],
+    EvolutionEffect: [],
+  };
+  // EventCompiler.all_keywords(): the keywords of the framework's EventAction classes
+  // and the reserved control-flow words.
+  const RESERVED = ["if", "else", "end", "ask", "when"];
+  // Each keyword with the file of engine/events/behaviours/actions/ that declares it.
+  const OWNER = {
+    add_money: "money", battle: "battle", clear_flag: "set_flag", clear_local_flag: "set_local_flag", clear_session_flag: "set_session_flag",
+    cutscene: "cutscene", fade: "fade", gd: "script", give_item: "give_item", heal: "heal", launch_mode: "launch_mode", look_player: "look_player",
+    move: "move", move_actor: "move", name_entry: "name_entry", pc: "storage", play_animation: "play_animation", print: "print",
+    recover_all: "recover_all", reflection: "reflection", remove_money: "money", say: "say", set_flag: "set_flag", set_gender: "set_gender",
+    set_local_flag: "set_local_flag", set_mode: "set_mode", set_recovery_point: "set_recovery_point", set_session_flag: "set_session_flag",
+    storage: "storage", wait: "wait", warp: "warp", zindex: "z_index", set_var: "set_var", add_var: "set_var", set_local_var: "set_var",
+    add_local_var: "set_var", set_session_var: "set_var", add_session_var: "set_var",
+  };
+  const KEYWORDS = Object.keys(OWNER);
+  // Classes that already exist, so a piece cannot take their name.
+  const TAKEN = new Set(["MoveEffect", "EvolutionEffect", "EventAction", "Resource", "Item", "Battle", "Battler", "MonsterMove", "Entity",
+    "EventContext", "EventParseContext", "EvolutionContext", "ScriptCatalog", ...BUILTIN.MoveEffect, "EventActionHeal", "EventActionWait",
+    "EventActionSay", "EventActionMoney", "Vector2", "String", "StringName", "Object", "Node", "Array", "Dictionary"]);
+  const GD_WORDS = new Set(["class_name", "extends", "func", "var", "const", "return", "if", "elif", "else", "for", "while", "match", "pass",
+    "break", "continue", "await", "self", "true", "false", "null", "not", "and", "or", "in", "void", "static", "signal", "enum", "class", "super"]);
+  const FREE_TYPES = ["int", "float", "bool", "String", "Vector2"];
+  const ITEMS = ["Molted Husk", "Tide Stone", "Reed Rope"];
+
+  const EXAMPLES = {
+    move: {
+      cls: "SapSiphonEffect", base: "MoveEffect", folder: "move_effects", file: "sap_siphon_effect.gd",
+      // MoveEffect's own exports, first in get_property_list.
+      inherited: [
+        { label: "Chance", control: "spin", value: 100, min: 0, max: 100 },
+        { label: "Effect Target", control: "option", choices: ["Target", "User"] },
+      ],
+      fields: [
+        { id: "share", name: "heal_share", type: "float", types: ["float"], value: "0.25" },
+        { id: "msg", name: "message", type: "String", types: ["String", "StringName"], value: "drinks the sap!" },
+      ],
+      body: [
+        "",
+        "func apply(battle: Battle, user: Battler, target: Battler,",
+        "\t\tmove: MonsterMove, damage_dealt: int) -> void:",
+        "\tif damage_dealt <= 0 or not roll(battle):",
+        "\t\treturn",
+        "\tvar healed: int = maxi(1, roundi(damage_dealt * {share}))",
+        "\tbattle.heal(user, healed, user.display_name() + \" \" + {msg})",
+      ],
+    },
+    evo: {
+      cls: "MoltHuskEffect", base: "EvolutionEffect", folder: "evolution_effects", file: "molt_husk_effect.gd",
+      inherited: [],
+      fields: [
+        { id: "item", name: "item", type: "Item", types: ["Item"], value: null },
+        { id: "amount", name: "amount", type: "int", types: ["int"], value: "1" },
+        { id: "msg", name: "message", type: "String", types: ["String", "StringName"], value: "It left its old husk behind." },
+      ],
+      body: [
+        "",
+        "func apply(context: EvolutionContext) -> void:",
+        "\tcontext.session.game_state.inventory.add({item}, {amount})",
+        "\tcontext.announce({msg})",
+      ],
+    },
+    event: {
+      cls: "EventActionRest", base: "EventAction", folder: "event_actions", file: "event_action_rest.gd", keyword: "rest",
+      inherited: [],
+      fields: [
+        { id: "fee", name: "fee", type: "int", types: ["int"], value: "20" },
+      ],
+      body: [
+        "",
+        "func event_keywords() -> Array[String]:",
+        "\treturn [{keyword}]",
+        "",
+        "func compile_event(ctx: EventParseContext) -> EventAction:",
+        "\tif ctx.words.size() > 1: {fee} = ctx.words[1].to_int()",
+        "\treturn self",
+        "",
+        "func execute(_actor: Entity, context: EventContext) -> void:",
+        "\tcontext.session.game_state.remove_money({fee})",
+        "\tcontext.session.game_state.party.heal_all()",
+      ],
+    },
+  };
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const cmp = (a, b) => a.localeCompare(b, "en", { sensitivity: "base", numeric: true });
+  // String.capitalize: words split at underscores and at a lower-to-upper case change.
+  const capitalize = (name) => name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").split(/_+/).filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+  const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (all, k) => (k in vars ? vars[k] : all));
+  // The page's placeholder guard (assets/system.js) looks for a [bracketed text]
+  // in one text node, so each bracket goes in a text node of its own.
+  const bracketed = (text) => String(text).split(/([[\]])/).filter(Boolean);
+  const el = (tag, props = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const k in props) {
+      const v = props[k];
+      if (k === "class") n.className = v;
+      else if (k === "text") n.append(...bracketed(v));
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids) if (kid != null && kid !== false) n.append(...(typeof kid === "string" ? bracketed(kid) : [kid]));
+    return n;
+  };
+  const DB_ICON = () => { const s = svg('<path fill="#2a9ba8" d="M2 4v8c0 1.66 2.69 3 6 3s6-1.34 6-3V4c0 1.66-2.69 3-6 3S2 5.66 2 4z"/><ellipse cx="8" cy="4" rx="6" ry="2.5" fill="#8fd3da"/><path fill="#ff6b4a" d="M2 7.6c0 1.6 2.69 2.9 6 2.9s6-1.3 6-2.9v1.7c0 1.6-2.69 2.9-6 2.9S2 10.9 2 9.3z"/>'); s.setAttribute("width", "14"); s.setAttribute("height", "14"); return s; };
+  const svg = (d) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("aria-hidden", "true"); s.innerHTML = d; return s; };
+
+  // A small GDScript highlighter with Godot's default colours.
+  function gd(text) {
+    const out = [];
+    const re = /(#.*$)|("[^"]*")|(@\w+)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_\d"#@])/g;
+    let m, prevDot = false;
+    while ((m = re.exec(text))) {
+      const [all, comment, str, ann, num, word, space, sym] = m;
+      if (comment) out.push(el("span", { class: "c", text: comment }));
+      else if (str) out.push(el("span", { class: "s", text: str }));
+      else if (ann) out.push(el("span", { class: "a", text: ann }));
+      else if (num) out.push(el("span", { class: "n", text: num }));
+      else if (word) {
+        const call = text.charAt(m.index + word.length) === "(";
+        if (["if", "elif", "else", "for", "while", "return", "match", "pass", "break", "continue"].includes(word)) out.push(el("span", { class: "f", text: word }));
+        else if (GD_WORDS.has(word)) out.push(el("span", { class: "k", text: word }));
+        else if (["int", "float", "bool", "String", "StringName", "Array", "Vector2", "Dictionary"].includes(word)) out.push(el("span", { class: "t", text: word }));
+        else if (/^[A-Z]/.test(word)) out.push(el("span", { class: "u", text: word }));
+        else if (call) out.push(el("span", { class: "fn", text: word }));
+        else if (prevDot) out.push(el("span", { class: "m", text: word }));
+        else out.push(word);
+      } else if (space) out.push(space.replace(/\t/g, "    "));
+      else if (sym) out.push(el("span", { class: "y", text: sym }));
+      prevDot = sym === ".";
+      if (!all) break;
+    }
+    return out;
+  }
+  // KipuScript, as EventCodeEdit colours it: a command or control word first.
+  function kipu(line, known) {
+    const out = [];
+    const re = /("[^"]*"?)|(#.*$)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_\d"#]+)/g;
+    let m, first = true;
+    while ((m = re.exec(line))) {
+      if (m[1]) out.push(el("span", { class: "s", text: m[1] }));
+      else if (m[2]) out.push(el("span", { class: "c", text: m[2] }));
+      else if (m[3]) out.push(el("span", { class: "n", text: m[3] }));
+      else if (m[4]) {
+        const w = m[4];
+        if (first && RESERVED.includes(w)) out.push(el("span", { class: "f", text: w }));
+        else if (first && known.has(w)) out.push(el("span", { class: "k", text: w }));
+        // A first word that is still being typed is not marked yet.
+        else if (first && /\s/.test(line.slice(m.index + w.length))) out.push(el("span", { class: "e", text: w }));
+        else if (first) out.push(w);
+        else out.push(w);
+        first = false;
+      } else out.push(m[0]);
+    }
+    return out;
+  }
+
+  function mount(host) {
+    const S = JSON.parse(host.querySelector("[data-px-strings]").textContent);
+    const $ = (sel) => host.querySelector(sel);
+    const src = $("[data-src]"), screen = $("[data-screen]");
+    const status = $("[data-status]"), essentials = $("[data-essentials]");
+    const panel = $("#kk-px-panel");
+    const tabs = [...host.querySelectorAll("[data-kind]")];
+
+    // Each example keeps its own edits while the visitor looks at another.
+    const state = {};
+    for (const [kind, ex] of Object.entries(EXAMPLES)) {
+      state[kind] = {
+        cls: ex.cls, keyword: ex.keyword ?? null, nextId: 1,
+        fields: ex.fields.map((f) => ({ ...f, body: true, form: null })),
+        inherited: ex.inherited.map((f) => ({ ...f })),
+        line: "re",
+      };
+    }
+    let kind = "move";
+    let seen = false;
+    let fresh = new Set();
+    const say = (key, vars = {}) => { status.textContent = fill(S.status[key], vars); };
+    const cur = () => state[kind];
+    const ex = () => EXAMPLES[kind];
+
+    // ---- the script ----
+    const width = (input) => { input.style.width = Math.max(2, input.value.length) + "ch"; };
+    function textIn(value, cls, label, onCommit, onType) {
+      const input = el("input", { class: "kk-px__in " + cls, type: "text", value, "aria-label": label, spellcheck: "false", autocomplete: "off", autocapitalize: "off" });
+      width(input);
+      input.addEventListener("input", () => { if (onType) onType(input); width(input); });
+      // Enter keeps the focus on the field; leaving it commits without pulling the focus back.
+      input.addEventListener("change", () => onCommit(input, false));
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); onCommit(input, true); } });
+      return input;
+    }
+    function selectIn(value, options, cls, label, onPick) {
+      const s = el("select", { class: "kk-px__in " + cls, "aria-label": label });
+      for (const o of options) s.append(el("option", { value: o, text: o }));
+      s.value = value;
+      s.style.width = (value.length + 2) + "ch";
+      s.addEventListener("change", () => onPick(s.value));
+      return s;
+    }
+    const lit = (f) => f.type === "String" ? "\"" + f.value + "\"" : f.type === "StringName" ? "&\"" + f.value + "\"" : f.type === "Vector2" ? "Vector2.ZERO" : String(f.value);
+
+    function fieldLine(f, n) {
+      const line = el("span", { class: "is-edit" + (fresh.has(f.uid) ? " is-new" : ""), "data-f": f.uid });
+      line.append(el("span", { class: "a", text: "@export" }), " ", el("span", { class: "k", text: "var" }), " ");
+      line.append(textIn(f.name, "m", fill(S.fieldName, { n }), (input, keep) => renameField(f, input, keep), (input) => { input.value = input.value.replace(/[^A-Za-z0-9_]/g, ""); }));
+      line.append(el("span", { class: "y", text: ":" }), " ");
+      const types = f.body ? f.types : FREE_TYPES;
+      if (types.length > 1) line.append(selectIn(f.type, types, /^[A-Z]/.test(f.type) && f.type !== "String" && f.type !== "StringName" && f.type !== "Vector2" ? "u" : "t", fill(S.fieldType, { n }), (v) => retype(f, v)));
+      else line.append(el("span", { class: f.type === "Item" ? "u" : "t", text: f.type }));
+      if (f.type === "Item") { /* a resource starts empty: no default */ }
+      else {
+        line.append(" ", el("span", { class: "y", text: "=" }), " ");
+        if (f.type === "bool") line.append(selectIn(String(f.value), ["false", "true"], "k", fill(S.fieldValue, { n }), (v) => setDefault(f, v)));
+        else if (f.type === "Vector2") line.append(el("span", { class: "u", text: "Vector2" }), el("span", { class: "y", text: "." }), el("span", { class: "m", text: "ZERO" }));
+        else if (f.type === "String" || f.type === "StringName") {
+          line.append(el("span", { class: "s", text: f.type === "StringName" ? "&\"" : "\"" }));
+          line.append(textIn(f.value, "s", fill(S.fieldValue, { n }), (input) => setDefault(f, input.value), (input) => { input.value = input.value.replace(/"/g, ""); }));
+          line.append(el("span", { class: "s", text: "\"" }));
+        } else {
+          const input = textIn(String(f.value), "n", fill(S.fieldValue, { n }), (i) => setDefault(f, i.value, i), (i) => { i.value = i.value.replace(f.type === "int" ? /[^0-9-]/g : /[^0-9.-]/g, ""); });
+          input.setAttribute("inputmode", f.type === "int" ? "numeric" : "decimal");
+          line.append(input);
+        }
+      }
+      if (!f.body) line.append(el("button", { type: "button", class: "kk-px__x", "aria-label": fill(S.removeField, { name: f.name }), title: fill(S.removeField, { name: f.name }), text: "×", onclick: () => removeField(f) }));
+      return line;
+    }
+
+    function renderScript(focusKey) {
+      const s = cur(), e = ex();
+      const lines = [];
+      const classLine = el("span", { class: "is-edit" }, el("span", { class: "k", text: "class_name" }), " ");
+      classLine.append(textIn(s.cls, "u", S.className, (input, keep) => renameClass(input, keep), (input) => { input.value = input.value.replace(/[^A-Za-z0-9_]/g, ""); }));
+      lines.push(classLine);
+      lines.push(el("span", {}, el("span", { class: "k", text: "extends" }), " ", el("span", { class: "u", text: e.base })));
+      lines.push(el("span", {}, " "));
+      s.fields.forEach((f, i) => lines.push(fieldLine(f, i + 1)));
+      const add = el("button", { type: "button", class: "kk-px__add", text: "+ " + S.addField, "data-k": "add", onclick: addField, disabled: s.fields.length >= 6 });
+      lines.push(el("span", {}, add));
+      const names = Object.fromEntries(s.fields.map((f) => [f.id, f.name]));
+      for (const raw of e.body) {
+        if (raw.includes("{keyword}")) {
+          const line = el("span", { class: "is-edit" });
+          const [before, after] = raw.split("{keyword}");
+          line.append(...gd(before), el("span", { class: "s", text: "\"" }));
+          const kw = textIn(s.keyword, "s", S.keyword, (input, keep) => setKeyword(input, keep), (input) => { input.value = input.value.toLowerCase().replace(/[^a-z0-9_]/g, ""); });
+          kw.dataset.k = "keyword";
+          line.append(kw, el("span", { class: "s", text: "\"" }), ...gd(after));
+          lines.push(line);
+          continue;
+        }
+        const text = raw.replace(/\{(\w+)\}/g, (all, id) => names[id] ?? all);
+        lines.push(el("span", {}, ...(text ? gd(text) : [" "])));
+      }
+      src.replaceChildren(...lines);
+      fresh = new Set();
+      $("[data-dir]").textContent = PACK_DIR + "scripts/" + e.folder + "/" + e.file;
+      if (focusKey) src.querySelector(focusKey)?.focus();
+    }
+
+    // ---- the editor ----
+    const labelOf = (f) => capitalize(f.name);
+    const pieceLabel = (name, pack) => pack ? name + " [" + pack + "]" : name;
+
+    // FormEditor._field_control: the control for each exported type; null skips the row.
+    function control(f, id) {
+      const v = f.form ?? f.value;
+      const set = (value) => { f.form = value; say("edited"); };
+      if (f.type === "bool") {
+        const input = el("input", { type: "checkbox", id });
+        input.checked = String(v) === "true";
+        input.addEventListener("change", () => set(String(input.checked)));
+        return el("label", { class: "kk-px__check" }, input, el("i"));
+      }
+      if (f.type === "int" || f.type === "float") {
+        const input = el("input", { class: "kk-px__f", type: "number", id, step: f.type === "int" ? 1 : 0.01, min: -100000, max: 100000, value: v, inputmode: f.type === "int" ? "numeric" : "decimal" });
+        input.addEventListener("change", () => set(input.value));
+        return input;
+      }
+      if (f.type === "String" || f.type === "StringName") {
+        const input = el("input", { class: "kk-px__f", type: "text", id, value: v, autocomplete: "off", spellcheck: "false" });
+        input.addEventListener("change", () => set(input.value));
+        return input;
+      }
+      if (f.type === "Item") {
+        const s = el("select", { class: "kk-px__f", id });
+        s.append(el("option", { value: "", text: "<empty>" }), ...ITEMS.map((x) => el("option", { value: x, text: x })));
+        s.value = v ?? "";
+        s.addEventListener("change", () => set(s.value || null));
+        return s;
+      }
+      return null;
+    }
+    const kindOf = (type) => ({ bool: "check", int: "spin", float: "spinFloat", String: "line", StringName: "line", Item: "picker" })[type];
+
+    function pieceBlock() {
+      const s = cur();
+      const block = el("div", { class: "kk-px__block", role: "group", "aria-label": S.form });
+      block.append(el("div", { class: "kk-px__bhead", "aria-hidden": "true" }, el("span", { text: pieceLabel(s.cls, PACK) }),
+        el("span", { class: "kk-px__ico" }, svg('<path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6"/>')),
+        el("span", { class: "kk-px__ico" }, svg('<path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/>')),
+        el("span", { class: "kk-px__ico kk-px__ico--del" }, svg('<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>'))));
+      s.inherited.forEach((f, i) => {
+        const id = "kk-px-i-" + kind + i;
+        let c;
+        if (f.control === "spin") {
+          c = el("input", { class: "kk-px__f", type: "number", id, min: f.min, max: f.max, step: 1, value: f.value, inputmode: "numeric" });
+          c.addEventListener("change", () => { f.value = c.value; say("edited"); });
+        } else {
+          c = el("select", { class: "kk-px__f", id });
+          for (const x of f.choices) c.append(el("option", { value: x, text: x }));
+          c.value = f.value ?? f.choices[0];
+          c.addEventListener("change", () => { f.value = c.value; say("edited"); });
+        }
+        block.append(el("div", { class: "kk-px__row" }, el("label", { class: "kk-px__rl", for: id, text: f.label }), c));
+      });
+      s.fields.forEach((f) => {
+        const id = "kk-px-f-" + kind + f.uid;
+        const c = control(f, id);
+        if (!c) return;
+        block.append(el("div", { class: "kk-px__row" + (fresh.has("row" + f.uid) ? " is-new" : ""), "data-row": f.uid }, el("label", { class: "kk-px__rl", for: id, text: labelOf(f) }), c));
+      });
+      return block;
+    }
+
+    function pickerList(isNew) {
+      const s = cur(), e = ex();
+      const choices = [...BUILTIN[e.base].map((name) => ({ name, pack: "" })), { name: s.cls, pack: PACK }]
+        .sort((a, b) => cmp(a.name, b.name));
+      const first = choices[0];
+      const pick = el("div", { class: "kk-px__pick" });
+      pick.append(el("div", { class: "kk-px__addrow", "aria-hidden": "true" }, el("span", { class: "kk-px__fake kk-px__sel" }, el("span", { text: pieceLabel(first.name, first.pack) })),
+        el("span", { class: "kk-px__fake", text: "+ Add effect" }), el("span", { class: "kk-px__fake kk-px__wide", text: "New..." })));
+      const menu = el("ul", { class: "kk-px__menu", "aria-label": S.picker });
+      for (const c of choices) {
+        const mine = c.pack === PACK;
+        menu.append(el("li", { class: mine ? "is-yours" + (isNew ? " is-new" : "") : null }, c.name, mine ? " " : null, mine ? el("span", { class: "p", text: "[" + c.pack + "]" }) : null));
+      }
+      pick.append(menu);
+      return pick;
+    }
+
+    function renderDatabase(isNew) {
+      const isMove = kind === "move";
+      const tabs = ["Species", "Moves", "Items", "Item Categories", "Types", "Natures", "Type Chart", "Issues"];
+      const on = isMove ? "Moves" : "Species";
+      const wrap = el("div", { class: "kk-px__tabs", "aria-hidden": "true" }, el("span", {}, DB_ICON(), "Database"), ...tabs.map((x, i) => el("span", { class: (x === on ? "is-on" : "") + (i > 2 && i < 7 ? " kk-px__wide" : ""), text: x })));
+      const pane = el("div", { class: "kk-px__pane" });
+      const form = el("div", { class: "kk-px__form" });
+      if (!isMove) {
+        form.append(el("div", { class: "kk-px__row", "aria-hidden": "true" }, el("span", { class: "kk-px__rl", text: "Evolves into" }), el("span", { class: "kk-px__fake", text: "Pondrake" })));
+        form.append(el("div", { class: "kk-px__row", "aria-hidden": "true" }, el("span", { class: "kk-px__rl", text: "Trigger" }), el("span", { class: "kk-px__fake", text: "LevelUpTrigger" })));
+      }
+      form.append(el("div", { class: "kk-px__sec", "aria-hidden": "true", text: "Effects" }), pieceBlock());
+      pane.append(el("div", { class: "kk-px__split" }, form, pickerList(isNew)));
+      screen.replaceChildren(wrap, pane);
+    }
+
+    // ---- the event script editor (EventCodeEdit) ----
+    function registered() {
+      const s = cur();
+      const k = s.keyword;
+      return !!k && !RESERVED.includes(k) && !KEYWORDS.includes(k);
+    }
+    function knownWords() {
+      const set = new Set(KEYWORDS);
+      if (registered()) set.add(cur().keyword);
+      return set;
+    }
+    let active = -1;
+    function candidates() {
+      const line = cur().line;
+      if (/\s/.test(line)) return [];
+      const all = [...knownWords(), ...RESERVED].sort(cmp);
+      return all.filter((w) => w.startsWith(line));
+    }
+    function renderEvent(isNew, keepFocus) {
+      const s = cur();
+      const ks = el("div", { class: "kk-px__ks" });
+      ks.append(el("div", {}, ...kipu("look_player", knownWords())));
+      ks.append(el("div", {}, ...kipu("say \"" + S.inn + "\"", knownWords())));
+      const line = el("div", { class: "kk-px__line is-cur" });
+      const pre = el("pre", { "aria-hidden": "true" }, ...kipu(s.line, knownWords()));
+      const input = el("input", {
+        type: "text", value: s.line, role: "combobox", "aria-label": S.source, "aria-autocomplete": "list", "aria-controls": "kk-px-sug",
+        "aria-expanded": "false", spellcheck: "false", autocomplete: "off", autocapitalize: "off", "data-k": "line",
+      });
+      line.append(pre, input);
+      ks.append(line);
+      const list = el("ul", { class: "kk-px__sug", id: "kk-px-sug", role: "listbox", "aria-label": S.suggestions });
+      ks.append(list);
+      const out = el("p", { class: "kk-px__out", "aria-live": "polite" });
+      const insp = el("div", { class: "kk-px__insp" },
+        el("label", { class: "kk-px__head", for: "kk-px-line" }, "Interact Source", el("span", { class: "kk-px__cls", text: "ScriptedBehaviour" })), ks, out);
+      input.id = "kk-px-line";
+
+      function paint() {
+        pre.replaceChildren(...kipu(input.value, knownWords()));
+        const words = candidates();
+        list.replaceChildren(...words.map((w, i) => {
+          const mine = registered() && w === s.keyword;
+          const li = el("li", { role: "option", id: "kk-px-sug-" + i, "aria-selected": i === active ? "true" : "false", class: mine ? "is-yours" + (isNew ? " is-new" : "") : null, "data-w": w },
+            el("span", {}, el("mark", { text: w.slice(0, s.line.length) }), w.slice(s.line.length)));
+          li.addEventListener("mousedown", (e) => e.preventDefault());
+          li.addEventListener("click", () => accept(w));
+          return li;
+        }));
+        list.hidden = !words.length;
+        input.setAttribute("aria-expanded", String(words.length > 0));
+        if (active >= 0 && words[active]) input.setAttribute("aria-activedescendant", "kk-px-sug-" + active);
+        else input.removeAttribute("aria-activedescendant");
+        const k = s.keyword;
+        const path = PACK_DIR + "scripts/event_actions/" + EXAMPLES.event.file;
+        if (k && RESERVED.includes(k)) out.replaceChildren(el("span", { class: "e", text: "ERROR: KipuScript: '" + s.cls + "' cannot register reserved keyword '" + k + "'" }));
+        else if (k && KEYWORDS.includes(k)) {
+          // EventCompiler names first the script that registered the keyword first.
+          const stem = OWNER[k];
+          const theirs = { cls: "EventAction" + stem.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(""), path: "res://engine/events/behaviours/actions/event_action_" + stem + ".gd" };
+          const pair = [theirs, { cls: s.cls, path }].sort((a, b) => cmp(a.cls, b.cls));
+          out.replaceChildren(el("span", { class: "e", text: "ERROR: KipuScript: keyword '" + k + "' is claimed by both '" + pair[0].path + "' and '" + pair[1].path + "'" }));
+        }
+        else out.replaceChildren();
+        out.hidden = !out.childNodes.length;
+        isNew = false;
+      }
+      function accept(w) {
+        s.line = w + " ";
+        input.value = s.line;
+        active = -1;
+        paint();
+        input.focus();
+        input.setSelectionRange(s.line.length, s.line.length);
+        if (registered() && w === s.keyword) say("picked", { keyword: w, name: s.fields[0].name });
+        else say("suggest");
+      }
+      function explain() {
+        const words = s.line.trim().split(/\s+/).filter(Boolean);
+        const fee = s.fields[0];
+        if (!words.length || !/\s/.test(s.line)) return;
+        if (registered() && words[0] === s.keyword) {
+          if (words[1] !== undefined && /^-?\d+$/.test(words[1])) say("compiled", { value: String(parseInt(words[1], 10)), name: fee.name });
+          else if (words[1] === undefined) say("noArg", { name: fee.name, value: fee.value });
+        } else if (!knownWords().has(words[0]) && !RESERVED.includes(words[0])) say("unknown", { word: words[0] });
+      }
+      input.addEventListener("input", () => { s.line = input.value; active = -1; paint(); explain(); });
+      input.addEventListener("keydown", (e) => {
+        const words = candidates();
+        if (!words.length) return;
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          active = (active + (e.key === "ArrowDown" ? 1 : -1) + words.length) % words.length;
+          paint();
+        } else if ((e.key === "Enter" || e.key === "Tab") && active >= 0) {
+          e.preventDefault();
+          accept(words[active]);
+        } else if (e.key === "Escape") { active = -1; paint(); }
+      });
+      screen.replaceChildren(el("div", { class: "kk-px__tabs", "aria-hidden": "true" }, el("span", {}, "Inspector"), el("span", { class: "is-on", text: "Innkeeper" })), insp);
+      paint();
+      if (keepFocus) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+    }
+
+    function renderEditor(isNew = false) {
+      const focused = screen.contains(document.activeElement) ? document.activeElement.dataset.k || document.activeElement.id : null;
+      if (kind === "event") renderEvent(isNew, focused === "line");
+      else renderDatabase(isNew);
+      if (focused && focused !== "line") screen.querySelector("#" + CSS.escape(focused))?.focus();
+    }
+
+    // ---- edits ----
+    const isIdent = (name) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && !GD_WORDS.has(name);
+    function renameField(f, input, keep) {
+      const name = input.value;
+      if (name === f.name) return;
+      const s = cur();
+      if (!isIdent(name) || s.fields.some((g) => g !== f && g.name === name)) {
+        input.value = f.name; width(input);
+        say("badName", { name: name || " " });
+        return;
+      }
+      f.name = name;
+      renderScript(keep ? "[data-f='" + f.uid + "'] input" : null);
+      renderEditor();
+      if (kind === "event") say("renamedEvent", { name });
+      else if (!kindOf(f.type)) say("skipped", { name, type: f.type });
+      else say("renamed", { name, label: labelOf(f) });
+    }
+    function retype(f, type) {
+      const old = f.type;
+      f.type = type;
+      f.form = null;
+      if (type === "int") f.value = String(parseInt(f.value, 10) || 0);
+      else if (type === "float") f.value = /^-?\d+(\.\d+)?$/.test(String(f.value)) ? String(f.value) : "0.0";
+      else if (type === "bool") f.value = "false";
+      else if (type === "String" || type === "StringName") f.value = old === "String" || old === "StringName" ? f.value : "";
+      else f.value = null;
+      fresh.add("row" + f.uid);
+      renderScript("[data-f='" + f.uid + "'] select");
+      renderEditor();
+      if (kind === "event") say("typedEvent", { name: f.name, type });
+      else if (!kindOf(type)) say("skipped", { name: f.name, type });
+      else say("typed", { name: f.name, type, control: S.controls[kindOf(type)] });
+    }
+    function setDefault(f, value, input) {
+      if (f.type === "int" && !/^-?\d+$/.test(value)) { if (input) { input.value = f.value; width(input); } return; }
+      if (f.type === "float" && !/^-?\d+(\.\d*)?$/.test(value)) { if (input) { input.value = f.value; width(input); } return; }
+      if (String(f.value) === String(value)) return;
+      f.value = value;
+      f.form = null;
+      renderEditor();
+      if (kind === "event") say("valueEvent", { name: f.name, value: lit(f) });
+      else say("value", { name: f.name, value: lit(f) });
+    }
+    function addField() {
+      const s = cur();
+      let n = 1, name = "new_field";
+      while (s.fields.some((f) => f.name === name)) name = "new_field_" + ++n;
+      const f = { id: "free" + s.nextId, uid: kind + "-free" + s.nextId++, name, type: "bool", types: FREE_TYPES, value: "false", body: false, form: null };
+      s.fields.push(f);
+      fresh.add(f.uid);
+      fresh.add("row" + f.uid);
+      renderScript("[data-f='" + f.uid + "'] input");
+      renderEditor();
+      say(kind === "event" ? "addedEvent" : "added", { label: labelOf(f), name: f.name, control: S.controls.check });
+    }
+    function removeField(f) {
+      const s = cur();
+      s.fields = s.fields.filter((g) => g !== f);
+      renderScript("[data-k='add']");
+      renderEditor();
+      say(kind === "event" ? "removedEvent" : "removed", { name: f.name });
+    }
+    function renameClass(input, keep) {
+      const s = cur();
+      const name = input.value;
+      if (name === s.cls) return;
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) || GD_WORDS.has(name)) { input.value = s.cls; width(input); say("badName", { name: name || " " }); return; }
+      if (TAKEN.has(name)) { input.value = s.cls; width(input); say("classTaken", { name }); return; }
+      s.cls = name;
+      renderScript(keep ? ".kk-px__in.u" : null);
+      renderEditor(kind !== "event");
+      say(kind === "event" ? "classEvent" : "classRenamed", { name });
+    }
+    function setKeyword(input, keep) {
+      const s = cur();
+      const k = input.value;
+      if (k === s.keyword) return;
+      s.keyword = k;
+      s.line = k ? k.slice(0, 2) : "re";
+      active = -1;
+      renderScript(keep ? "[data-k='keyword']" : null);
+      renderEditor(registered());
+      if (!k) say("noKeyword");
+      else if (RESERVED.includes(k)) say("reserved", { keyword: k });
+      else if (KEYWORDS.includes(k)) say("claimed", { keyword: k });
+      else say("keyword", { keyword: k });
+    }
+
+    // ---- examples ----
+    function show(next, focus) {
+      kind = next;
+      for (const b of tabs) {
+        const on = b.dataset.kind === next;
+        b.setAttribute("aria-selected", String(on));
+        b.tabIndex = on ? 0 : -1;
+        if (on && focus) b.focus();
+      }
+      panel.setAttribute("aria-labelledby", "kk-px-tab-" + next);
+      essentials.textContent = S.essentials[next];
+      active = -1;
+      renderScript();
+      renderEditor(seen && !reduce.matches);
+      say(next);
+    }
+    tabs.forEach((b, i) => {
+      b.addEventListener("click", () => show(b.dataset.kind, false));
+      b.addEventListener("keydown", (e) => {
+        const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+        if (e.key === "Home" || e.key === "End") { e.preventDefault(); show(tabs[e.key === "Home" ? 0 : tabs.length - 1].dataset.kind, true); }
+        if (step) { e.preventDefault(); show(tabs[(i + step + tabs.length) % tabs.length].dataset.kind, true); }
+      });
+    });
+
+    for (const s of Object.values(state)) s.fields.forEach((f, i) => { f.uid = f.id + i; });
+    show("move", false);
+    // The new piece slides into the list the first time the section comes into view.
+    if (!reduce.matches && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (!entries[0].isIntersecting) return;
+        io.disconnect();
+        seen = true;
+        renderEditor(true);
+      }, { threshold: 0.35 });
+      io.observe(screen);
+    } else seen = true;
+  }
+
+  document.querySelectorAll("[data-kk-px]").forEach(mount);
+</script>
