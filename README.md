@@ -29,7 +29,7 @@ Every word on the page comes from one JSON file per language in `docs-site/landi
 
 To add a language, copy `en.json` to `<code>.json` and translate it: the config reads the folder, so the page appears at `/<code>/` with its `lang`, `hreflang` alternates and a link in the language switcher, which lists every other language. The code is spelled as in the engine's guides folders: lowercase, two or three letters, then `_` and the region or script for a variant (`fr`, `pt_br`, `zh_hans`); `lang` and `hreflang` get the BCP 47 form (`pt-BR`). A docs page in `pt_br` links back to `/pt_br/`, or to `/pt/` when only that exists, or to `/`.
 
-Every language is laid over `en.json` key by key (`landing/lib/i18n.mjs`), so a string a language does not have yet shows in English. `npm test` checks the files: the languages in `maintained.mjs` have every key of `en.json` in the same order; any other language may miss keys (the test prints a warning listing them) but may not add keys. In every file the strings are not empty, keep the `{placeholders}` of `en.json`, have no em dash and no `<` or `>` (the page does not take HTML; `js/editor.js` escapes the strings anyway), and the demo lines fit in a KipuScript string. The Docs links point to the same `/docs/` from every language, which opens the guides in the browser's language when they are translated.
+Every language is laid over `en.json` key by key (`landing/lib/i18n.mjs`), so a string a language does not have yet shows in English. `npm test` checks the files: the languages in `maintained.mjs` have every key of `en.json` in the same order; any other language may miss keys (the test prints a warning listing them) but may not add keys. In every file the strings are not empty, keep the `{placeholders}` of `en.json`, have no em dash and no `<` or `>` (the page does not take HTML; `js/editor.js` escapes the strings anyway), and the demo lines fit in a KipuScript string. The Docs links open the latest docs directly in the landing's language when available, with English as the fallback.
 
 `docs-site/landing/lib/maintained.mjs` lists the languages the maintainer keeps up to date (`en`, `es`, `ca`). Any other language shows `footer.community` at the bottom of the page: a note that it is a community translation, linking to [Translating](#translating).
 
@@ -94,16 +94,17 @@ Every version is a separate Starlight build with its own base and its own search
 
 ### Build and preview locally
 
-Requirements: Node 22, Godot 4.7.2 (headless) and a checkout of the engine with its tags.
+Requirements: Node 22, the headless Godot version pinned in `docs-site/site.mjs`, and a checkout of the engine with its tags.
 
 ```sh
 cd docs-site && npm ci && cd ..
 ENGINE=/path/to/kipukit DEV_REF=main GODOT=/path/to/godot docs-site/scripts/build-site.sh
 node docs-site/scripts/check-links.mjs _site
+node docs-site/scripts/check-seo.mjs _site
 python3 -m http.server -d _site 8000
 ```
 
-`build-site.sh` assembles `_site/` and runs `check-anchors.mjs` on every version it builds: the landing (`build-landing.sh`: every tracked file at the repository root except `docs-site/`, `.github/`, `README.md` and dot files, plus the page in every language), then all documentation versions. Set `WORK` to keep the engine snapshots between runs.
+`build-site.sh` assembles `_site/` from all documentation versions and the landing. It runs `check-anchors.mjs` on every documentation version. `build-landing.sh` copies the tracked files outside `docs-site/`, except for `.github/`, `README.md` and dot files, and builds the landing in every language. The root `robots.txt` advertises `sitemap-index.xml`, which lists the landing sitemap and the canonical, indexable pages in the latest docs. The docs list `hreflang` alternates only when the translated page exists. Development and numbered versions use `noindex, follow`. Set `WORK` to keep the engine snapshots between runs.
 
 To work on a single version: `node docs-site/scripts/sync-engine.mjs --engine <path> --version dev --ref main`, then `cd docs-site && DOCS_VERSION=dev npx astro dev` (served under `/docs/dev/`). `npm test` runs the unit tests of the generator.
 

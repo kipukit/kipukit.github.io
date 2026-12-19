@@ -334,7 +334,7 @@
   },
   "footer": {
     "title": "Sigue a Kipukit de camino a la 1.0",
-    "text": "Todavía no hay ninguna versión publicada. La primera se abrirá en el editor estándar de Godot 4.7.2 y funcionará sin conexión.",
+    "text": "Todavía no hay ninguna versión publicada. La primera se abrirá en el editor estándar de Godot {godotVersion} y funcionará sin conexión.",
     "lede": "RPG de criaturas, hechos en Godot.",
     "onThisPage": "En esta página",
     "project": "Proyecto",
@@ -344,6 +344,14 @@
     "tiles": "Tiles: Kenney (CC0).",
     "godot": "Kipukit no está afiliado a la Godot Foundation ni cuenta con su respaldo.",
     "community": "Traducción de la comunidad. ¿Ves un error? Propón una corrección en GitHub."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "Puede que la página se haya movido o que el enlace sea incorrecto.",
+    "navigation": "Adónde ir",
+    "home": "Inicio de Kipukit",
+    "guides": "Leer las guías",
+    "englishGuides": "Leer las guías en inglés"
   },
   "demo": {
     "pause": "Pausar demo",
