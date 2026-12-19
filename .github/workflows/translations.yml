@@ -5,6 +5,13 @@ name: Translations
 # branch, so a pull request cannot change them to report "Translation only".
 # The pull request's code is never checked out or run: its changed paths and
 # its language files are read through the API as data.
+#
+# GitHub blocks pull_request_target on public repositories by default: the run
+# ends in startup_failure with 0 s and no jobs. The repository Actions policy
+# "Allow pull_request_target for Translations" (Settings > Actions > Policies)
+# allows the event for this file only. Keep it, and keep it scoped to this
+# path: its event list is an allowlist, so it would block other events of any
+# workflow it covered.
 on:
   pull_request_target:
     paths:
