@@ -14,7 +14,6 @@ interface Props {
     heights: string;
     levels: { h0: string; h1: string; h2: string };
     you: string;
-    essentials: string;
     states: { current: string; zone: string; kept: string; free: string };
     rule: string;
     and: string;
@@ -71,7 +70,6 @@ const data = JSON.stringify({ status: t.status, npc: t.npc, states: t.states, ba
           <li data-h="1"><b>1</b><span>{t.levels.h1}</span><span class="kk-hx__who" data-who></span></li>
           <li data-h="0"><b>0</b><span>{t.levels.h0}</span><span class="kk-hx__who" data-who></span></li>
         </ol>
-        <p class="kk-hx__small">{t.essentials}</p>
       </div>
     </div>
   </div>
@@ -124,7 +122,6 @@ const data = JSON.stringify({ status: t.status, npc: t.npc, states: t.states, ba
   .kk-hx__label { margin: 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   .kk-hx__status { margin: 0; font-size: 15px; line-height: 1.45; min-height: 7.25em; }
   .kk-hx__small { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
-  .kk-hx__small code { font: 12px var(--font-mono); color: var(--ink); }
   .kk-hx__levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .kk-hx__levels li { display: grid; grid-template-columns: 24px auto minmax(0, 1fr); align-items: center; gap: 10px; min-height: 32px; padding: 3px 6px 3px 0; border-radius: 4px; font-size: 14px; }
   .kk-hx__levels b { font: 500 13px/24px var(--font-mono); text-align: center; color: #0e2a30; border-radius: 4px; }

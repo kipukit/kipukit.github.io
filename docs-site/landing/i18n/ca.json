@@ -39,7 +39,7 @@
   "notes": [
     {
       "title": "Capes a qualsevol alçada",
-      "text": "RPG Maker XP dona tres capes de tiles a cada mapa. Els mapes de Kipukit admeten totes les que hi afegeixis, cadascuna a la seva alçada, per a ponts i desnivells."
+      "text": "Els mapes de Kipukit admeten tantes capes de tiles com hi afegeixis, cadascuna a la seva alçada, per a ponts i desnivells."
     },
     {
       "title": "Mapes que es carreguen mentre camines",
@@ -80,7 +80,6 @@
       "h2": "Aqüeducte"
     },
     "you": "Tu",
-    "essentials": "A Essentials, un pont és una etiqueta de terreny i una sola variable global: amb pbBridgeOn, totes les caselles de pont del mapa són terra; amb pbBridgeOff, s'ignoren.",
     "states": {
       "current": "actual",
       "zone": "a la zona",
@@ -288,11 +287,11 @@
   },
   "database": {
     "title": "Les dades del joc, en un formulari",
-    "lead": "A Essentials, les espècies i els moviments viuen en fitxers .txt que edites a mà. A Kipukit tenen la seva pròpia pestanya Database dins de l'editor de Godot. Edita Pondle al formulari i compara els dos costats.",
+    "lead": "A Kipukit edites les espècies i els moviments a la pestanya Database de l'editor. Edita Pondle al formulari i compara els dos costats.",
     "txt": {
-      "side": "Com a Essentials",
+      "side": "En text pla",
       "sideText": "Un fitxer .txt que edites a mà, fora de l'editor.",
-      "label": "La mateixa espècie, Pondle, com a bloc d'un fitxer .txt a l'estil dels PBS d'Essentials",
+      "label": "La mateixa espècie, Pondle, com a bloc d'un fitxer .txt",
       "quiet": "Text pla: el fitxer no sap què és un tipus ni un moviment.",
       "broken": "Res no t'avisa mentre edites. L'error surt quan el joc compila els fitxers, o més tard, jugant.",
       "single": "Aquí no hi ha packs: hi ha un sol bloc [PONDLE] i, per canviar-lo, edites aquest mateix bloc."

@@ -39,7 +39,7 @@
   "notes": [
     {
       "title": "Layers at any height",
-      "text": "RPG Maker XP gives a map three tile layers. Kipukit maps take as many as you add, each at its own height, for bridges and ledges."
+      "text": "Kipukit maps take as many tile layers as you add, each at its own height, for bridges and ledges."
     },
     {
       "title": "Maps that load as you walk",
@@ -80,7 +80,6 @@
       "h2": "Aqueduct"
     },
     "you": "You",
-    "essentials": "In Essentials, a bridge is a terrain tag and one global variable: after pbBridgeOn, every bridge tile of the map is floor; after pbBridgeOff, they are all ignored.",
     "states": {
       "current": "current",
       "zone": "in the zone",
@@ -288,11 +287,11 @@
   },
   "database": {
     "title": "Game data, in a form",
-    "lead": "In Essentials, species and moves live in .txt files you edit by hand. In Kipukit they have their own Database tab inside the Godot editor. Edit Pondle in the form and compare both sides.",
+    "lead": "In Kipukit, you edit species and moves in the editor's Database tab. Edit Pondle in the form and compare both sides.",
     "txt": {
-      "side": "Like in Essentials",
+      "side": "In plain text",
       "sideText": "A .txt file you edit by hand, outside the editor.",
-      "label": "The same species, Pondle, as a block of a .txt file in the style of the Essentials PBS files",
+      "label": "The same species, Pondle, as a block in a .txt file",
       "quiet": "Plain text: the file does not know what a type or a move is.",
       "broken": "Nothing warns you while you edit. The mistake shows up when the game compiles the files, or later, while playing.",
       "single": "There are no packs here: there is one [PONDLE] block, and to change it you edit that same block."
