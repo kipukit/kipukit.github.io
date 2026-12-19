@@ -22,7 +22,6 @@ interface Props {
     happening: string;
     controls: Record<string, string>;
     status: Record<string, string>;
-    essentials: { move: string; evo: string; event: string };
   };
 }
 
@@ -57,7 +56,6 @@ const kinds = ["move", "evo", "event"] as const;
   </div>
 
   <div class="span-4 start-9 kk-px__side">
-    <p class="kk-px__ess" data-essentials></p>
     <pre class="gd-term" data-diff aria-live="polite" aria-label={events.diffLabel}></pre>
   </div>
 
@@ -83,8 +81,6 @@ const kinds = ["move", "evo", "event"] as const;
   .kk-px__panel { min-width: 0; }
   .kk-px__side { min-width: 0; display: grid; gap: 24px; align-content: start; }
   .kk-px__label { margin: 0; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-  .kk-px__ess { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-  @media (min-width: 1024px) { .kk-px__ess { margin-top: -12px; } }
 
   /* The three examples are the script editor's open files. */
   .kk-px__kinds { flex-wrap: wrap; }
@@ -422,7 +418,7 @@ const kinds = ["move", "evo", "event"] as const;
     const S = JSON.parse(host.querySelector("[data-px-strings]").textContent);
     const $ = (sel) => host.querySelector(sel);
     const src = $("[data-src]"), screen = $("[data-screen]");
-    const status = $("[data-status]"), essentials = $("[data-essentials]");
+    const status = $("[data-status]");
     const panel = $("#kk-px-panel");
     const tabs = [...host.querySelectorAll("[data-kind]")];
 
@@ -831,7 +827,6 @@ const kinds = ["move", "evo", "event"] as const;
         if (on && focus) b.focus();
       }
       panel.setAttribute("aria-labelledby", "kk-px-tab-" + next);
-      essentials.textContent = S.essentials[next];
       active = -1;
       renderScript();
       renderEditor(seen && !reduce.matches);

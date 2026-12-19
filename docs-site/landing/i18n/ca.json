@@ -194,11 +194,6 @@
       "compiled": "compile_event llegeix la línia i posa {value} a {name}.",
       "noArg": "Sense cap número darrere, {name} es queda a {value}, el seu valor per defecte.",
       "unknown": "Cap ordre no té la paraula clau {word}, així que el compilador diu «unknown command»."
-    },
-    "essentials": {
-      "move": "A Essentials, un efecte de moviment és una classe de Ruby que es busca pel nom que poses a FunctionCode, a PBS/moves.txt. Els seus números van al codi o als camps fixos del moviment, com EffectChance.",
-      "evo": "A Essentials, el que passa després d'evolucionar és un proc dins de GameData::Evolution.register, al costat del mètode d'evolució i amb un sol paràmetre.",
-      "event": "A Essentials, les ordres d'esdeveniment són les de RPG Maker XP, cadascuna amb el seu número. La resta va en una ordre Script, en Ruby."
     }
   },
   "packs": {
