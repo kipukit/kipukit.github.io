@@ -88,7 +88,9 @@ Every version is a separate Starlight build with its own base and its own search
 | --- | --- |
 | `/docs/dev/` | the engine `main` branch (`DEV_REF`) |
 | `/docs/X.Y.Z/` | the engine tag `vX.Y.Z` (tags without `docs/guides` are skipped) |
-| `/docs/latest/` | the newest stable tag, else the newest prerelease tag, else `dev` |
+| `/docs/latest/` | the newest `vX.Y.Z` tag, else `dev` |
+
+Only final versions count. A trial version, a tag with a suffix such as `v1.0.0-rc.1`, is ignored: it gets no folder, does not appear in the version selector and is never `latest`.
 
 `/docs/` redirects to `/docs/latest/`. `/docs/versions.json` lists the versions; the selector in the header reads it and switches to the same page of another version, or to that version's index when the page does not exist there.
 
