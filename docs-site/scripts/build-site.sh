@@ -45,6 +45,12 @@ build_version() {
   if [ ! -d "$snapshot" ]; then
     mkdir -p "$snapshot"
     git -C "$ENGINE" archive "$ref" | tar -x -C "$snapshot"
+    # Entries of the stability guide wait in a folder the site does not
+    # publish; versions of the engine without the script have none.
+    local join="$snapshot/.github/scripts/stability_entries.py"
+    if [ -f "$join" ]; then
+      python3 "$join" join
+    fi
   fi
   echo "== docs $label (ref $display_ref)"
   (
