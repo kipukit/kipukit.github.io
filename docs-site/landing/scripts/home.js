@@ -60,12 +60,14 @@ if (dialog) {
   const link = document.querySelector("a[data-video]");
   const url = new URL(link.href);
   const id = url.searchParams.get("v") ?? url.pathname.split("/").filter(Boolean).pop();
+  url.searchParams.delete("v");
+  url.searchParams.set("autoplay", "1");
   for (const opener of all("a[data-video]")) {
     opener.addEventListener("click", (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
       const frame = document.createElement("iframe");
-      frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+      frame.src = `https://www.youtube-nocookie.com/embed/${id}?${url.searchParams}`;
       frame.title = player.dataset.title;
       frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
       player.replaceChildren(frame);

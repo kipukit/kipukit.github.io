@@ -1,8 +1,9 @@
 ---
-import { videoUrl } from "../../../site.mjs";
+import { videoUrls } from "../../../site.mjs";
 import Clip from "./Clip.astro";
 
-const { t, docs } = Astro.props;
+const { t, locale, docs } = Astro.props;
+const videoUrl = videoUrls[locale] ?? videoUrls.en;
 ---
 <section class="hero coral">
   <div class="inner columns">

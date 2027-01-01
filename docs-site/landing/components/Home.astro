@@ -54,7 +54,7 @@ const structuredData = {
   <script is:inline slot="head" define:vars={{ moved }}>if (Object.hasOwn(moved, location.hash)) location.replace(moved[location.hash]);</script>
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
   <div class="site">
-    <Hero t={t} docs={latestDocs(locale)} />
+    <Hero t={t} locale={locale} docs={latestDocs(locale)} />
     <Maps t={t.maps} clip={t.clip}><div class="row"><a class="btn line" href={demo("heights")}>{t.maps.demo}</a></div></Maps>
     <Monsters t={t.monsters}><div class="row"><a class="btn line" href={demo("database")}>{t.monsters.demo}</a></div></Monsters>
     <Battle t={t.battle} clip={t.clip} />
