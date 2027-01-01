@@ -91,6 +91,7 @@
       "hear": "Do you hear that?",
       "notice": "Did you feel it?",
       "gift": "Here, for the scare!",
+      "note": "{command} is this game's own command. Yours work the same way.",
       "clip": "The same scene in the game: the character talks and the map shakes",
       "learn": "Learn KipuScript",
       "demo": "See how events work"

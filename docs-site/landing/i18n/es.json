@@ -91,6 +91,7 @@
       "hear": "¿Oyes eso?",
       "notice": "¿Lo has notado?",
       "gift": "¡Toma, para el susto!",
+      "note": "{command} es un comando propio de este juego. Los tuyos se usan igual.",
       "clip": "La misma escena en el juego: el personaje habla y el mapa tiembla",
       "learn": "Aprender KipuScript",
       "demo": "Mira cómo funcionan los eventos"

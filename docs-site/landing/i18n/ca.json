@@ -91,6 +91,7 @@
       "hear": "Ho sents, això?",
       "notice": "Ho has notat?",
       "gift": "Té, per l'ensurt!",
+      "note": "{command} és una ordre pròpia d'aquest joc. Les teves es fan servir igual.",
       "clip": "La mateixa escena al joc: el personatge parla i el mapa tremola",
       "learn": "Aprèn KipuScript",
       "demo": "Mira com funcionen els esdeveniments"

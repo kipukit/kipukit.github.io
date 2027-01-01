@@ -17,7 +17,7 @@ body { margin: 0; background: #0e2a30; }
 :where(.site) h1 { font-size: clamp(40px, 5vw, 70px); }
 :where(.site) h2 { font-size: clamp(36px, 5vw, 68px); }
 
-.site .inner { max-width: 1280px; margin: 0 auto; padding: 0 var(--pad); }
+.site .inner { max-width: 1280px; margin: 0 auto; padding-inline: var(--pad); }
 .site .lead { font-size: clamp(18px, 1.5vw, 21px); color: var(--night); max-width: 34em; margin-top: 20px; text-wrap: pretty; }
 .site .head { display: grid; grid-template-columns: 7fr 5fr; gap: 20px 56px; align-items: end; margin-bottom: 44px; }
 .site .head .lead { margin: 0; }

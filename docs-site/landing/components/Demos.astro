@@ -3,9 +3,10 @@ import DatabaseExplainer from "./DatabaseExplainer.astro";
 import GearSystem from "./GearSystem.astro";
 import HeightsExplainer from "./HeightsExplainer.astro";
 import PiecesExplainer from "./PiecesExplainer.astro";
+import { commands, commandsWithoutArguments } from "../lib/kipuscript.mjs";
 
 const { t } = Astro.props;
-const scriptStrings = JSON.stringify({ ...t.demo, ...t.ui }).replace(/</g, "\\u003c");
+const scriptStrings = JSON.stringify({ ...t.demo, ...t.ui, commands, commandsWithoutArguments }).replace(/</g, "\\u003c");
 ---
   <section class="section kk-sec" id="editor" aria-labelledby="editor-h">
     <div class="wrap">

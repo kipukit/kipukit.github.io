@@ -2,16 +2,8 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const T = JSON.parse(document.getElementById('kk-strings').textContent);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
 
-const COMMANDS = [
-  'say', 'ask', 'confirm', 'face', 'move', 'move_to', 'force_move', 'force_move_to', 'jump', 'approach', 'force_approach',
-  'fade_out', 'fade_in', 'wait', 'wait_until', 'wait_steps', 'give_item', 'pickup', 'add_money', 'remove_money', 'show_balance',
-  'hide_balance', 'battle', 'encounter', 'warp', 'warp_to', 'heal_party', 'heal', 'set_recovery_point', 'open_storage',
-  'cutscene', 'play_animation', 'play_music', 'stop_music', 'restore_music', 'play_sound', 'play_jingle', 'cry', 'cry_of',
-  'set_mode', 'launch_mode', 'name_entry', 'ask_name', 'set_gender', 'give_monster', 'give_egg', 'hatch', 'hatch_ready',
-  'advance_eggs', 'breed', 'ranch_deposit', 'ranch_withdraw', 'ranch_take_egg', 'mark_seen', 'mark_owned', 'add_statistic',
-  'print',
-];
-const NO_ARGUMENTS = new Set(['heal_party', 'open_storage', 'set_recovery_point', 'hide_balance']);
+const COMMANDS = T.commands;
+const NO_ARGUMENTS = new Set(T.commandsWithoutArguments);
 const DECLARATION = new Set(['var', 'const', 'func', 'class_name', 'self', 'true', 'false', 'null', 'and', 'or', 'not', 'is']);
 const FLOW = new Set(['if', 'elif', 'else', 'match', 'for', 'in', 'while', 'break', 'continue', 'pass', 'return', 'enum', 'start', 'together', 'sequence']);
 const KEYWORDS = ['func', 'var', 'const', ...FLOW];
@@ -137,12 +129,19 @@ function makeScript(root, onChange) {
     if (top + pop.offsetHeight > root.clientHeight) top = Math.max(0, top - lh - pop.offsetHeight);
     pop.style.top = `${top}px`;
   }
+  function insert(text, from, to) {
+    if (document.activeElement === area) {
+      area.setSelectionRange(from, to);
+      if (document.execCommand('insertText', false, text)) return;
+    }
+    area.setRangeText(text, from, to, 'end');
+  }
   function accept() {
     if (!items.length) return false;
     const word = items[pick];
     const pos = area.selectionStart;
     const called = COMMANDS.includes(word) && area.value[pos] !== '(';
-    area.setRangeText(called ? `${word}()` : word, anchor, pos, 'end');
+    insert(called ? `${word}()` : word, anchor, pos);
     if (called && !NO_ARGUMENTS.has(word)) area.selectionStart = area.selectionEnd = area.selectionEnd - 1;
     close();
     update();
@@ -155,7 +154,7 @@ function makeScript(root, onChange) {
     e.preventDefault();
     const line = area.value.slice(0, area.selectionStart).split('\n').pop();
     const indent = line.match(/^\s*/)[0] + (/:\s*$/.test(line) ? '    ' : '');
-    area.setRangeText(`\n${indent}`, area.selectionStart, area.selectionEnd, 'end');
+    insert(`\n${indent}`, area.selectionStart, area.selectionEnd);
     close();
     update();
   });
