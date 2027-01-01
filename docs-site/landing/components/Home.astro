@@ -1,8 +1,9 @@
 ---
-import { getAbsoluteLocaleUrl } from "astro:i18n";
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 import { godotVersion, siteUrl, socialImage } from "../../site.mjs";
 import { latestDocs } from "../lib/docs-link.mjs";
 import { defaultLocale, strings } from "../lib/i18n.mjs";
+import { howItWorks, movedAnchors } from "../lib/pages.mjs";
 import Battle from "./home/Battle.astro";
 import Closing from "./home/Closing.astro";
 import Hero from "./home/Hero.astro";
@@ -19,6 +20,8 @@ interface Props {
 
 const { locale } = Astro.props;
 const { meta, home: t } = strings[locale];
+const demo = (id: string) => `${getRelativeLocaleUrl(locale, howItWorks)}#${id}`;
+const moved = Object.fromEntries(Object.entries(movedAnchors).map(([id, page]) => [`#${id}`, getRelativeLocaleUrl(locale, "") + page]));
 const home = getAbsoluteLocaleUrl(defaultLocale, "");
 const organizationId = `${home}#organization`;
 const structuredData = {
@@ -48,14 +51,15 @@ const structuredData = {
 };
 ---
 <Page locale={locale} title={meta.title} description={meta.description}>
+  <script is:inline slot="head" define:vars={{ moved }}>if (Object.hasOwn(moved, location.hash)) location.replace(moved[location.hash]);</script>
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
   <div class="site">
     <Hero t={t} docs={latestDocs(locale)} />
-    <Maps t={t.maps} clip={t.clip} />
-    <Monsters t={t.monsters} />
+    <Maps t={t.maps} clip={t.clip}><div class="row"><a class="btn line" href={demo("heights")}>{t.maps.demo}</a></div></Maps>
+    <Monsters t={t.monsters}><div class="row"><a class="btn line" href={demo("database")}>{t.monsters.demo}</a></div></Monsters>
     <Battle t={t.battle} clip={t.clip} />
-    <KipuScript t={t.kipuscript} clip={t.clip} guide={latestDocs(locale, "guides/event_system/")} />
-    <Pieces t={t.pieces} guide={latestDocs(locale, "guides/custom_screens/")} />
+    <KipuScript t={t.kipuscript} clip={t.clip} guide={latestDocs(locale, "guides/event_system/")}><a class="btn line" href={demo("events")}>{t.kipuscript.demo}</a></KipuScript>
+    <Pieces t={t.pieces} guide={latestDocs(locale, "guides/custom_screens/")}><a class="btn line" href={demo("packs")}>{t.pieces.demo}</a></Pieces>
     <Platforms t={t.platforms} />
     <Closing t={t.closing} />
   </div>

@@ -1,0 +1,49 @@
+---
+import { strings } from "../lib/i18n.mjs";
+import { comparison } from "../lib/pages.mjs";
+import Intro from "./Intro.astro";
+import Page from "./Page.astro";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const { comparison: meta, compare: t } = strings[locale];
+---
+<Page locale={locale} path={comparison} title={meta.title} description={meta.description}>
+  <Intro title={t.title} lead={t.lead} />
+  <div class="site">
+    <section class="cream">
+      <div class="inner">
+        <table>
+          <thead><tr><td></td><th scope="col">{t.them}</th><th scope="col">Kipukit</th></tr></thead>
+          <tbody>
+            {t.rows.map((row) => <tr><th scope="row">{row.label}</th><td data-name="Essentials">{row.them}</td><td class="us" data-name="Kipukit">{row.us}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</Page>
+
+<style>
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { text-align: left; vertical-align: top; padding: 22px 28px; font-weight: 500; }
+  thead > tr > * { padding-bottom: 16px; font-weight: 800; font-size: clamp(18px, 1.7vw, 24px); letter-spacing: -.02em; line-height: 1.2; }
+  tr > :first-child { width: 22%; padding-left: 0; }
+  tbody tr { border-top: 2px solid rgba(18, 52, 58, .18); }
+  tbody th { font-weight: 700; }
+  .us { background: var(--sky); font-weight: 600; }
+  tbody tr:first-child .us { border-radius: var(--r) var(--r) 0 0; }
+  tbody tr:last-child .us { border-radius: 0 0 var(--r) var(--r); }
+  @media (max-width: 700px) {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr, th, td { display: block; }
+    tbody tr { padding: 22px 0; }
+    tbody :is(th, td) { width: auto; padding: 0; }
+    tbody tr > :first-child { width: auto; font-weight: 800; font-size: 22px; letter-spacing: -.02em; line-height: 1.2; margin-bottom: 12px; }
+    tbody tr:nth-child(n) > .us { margin-top: 12px; padding: 12px 16px; border-radius: 12px; }
+    td::before { content: attr(data-name); display: block; font-weight: 700; font-size: 14px; }
+  }
+</style>

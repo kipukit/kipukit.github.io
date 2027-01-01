@@ -360,8 +360,9 @@ function tabs(root) {
       const k = btns.indexOf(document.activeElement);
       if (k < 0 || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
       e.preventDefault();
+      e.stopPropagation();
       show(btns[(k + (e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length], true);
-    });
+    }, true);
     list.kkShow = (id) => show(btns.find((b) => b.getAttribute('aria-controls') === id));
   });
 }

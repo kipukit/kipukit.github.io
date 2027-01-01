@@ -22,7 +22,7 @@ interface Props {
 const { t } = Astro.props;
 const data = JSON.stringify({ status: t.status, gears: t.gears, notes: t.notes }).replace(/</g, "\\u003c");
 ---
-<div class="kk-ge" data-kk-gears role="group" aria-labelledby="gears-h">
+<div class="kk-ge" id="gears" data-kk-gears role="group" aria-labelledby="gears-h">
   <div class="grid grid--top kk-ge__head">
     <h3 id="gears-h" class="span-5 t-h2">{t.title}</h3>
     <p class="span-6 start-7 t-lead">{t.lead}</p>

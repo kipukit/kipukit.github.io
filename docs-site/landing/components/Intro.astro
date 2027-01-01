@@ -1,0 +1,17 @@
+---
+const { title, lead } = Astro.props;
+---
+<div class="site">
+  <div class="intro coral">
+    <div class="inner">
+      <h1>{title}</h1>
+      <p class="lead">{lead}</p>
+      <slot />
+    </div>
+  </div>
+</div>
+
+<style>
+  .intro { padding: clamp(48px, 6vw, 88px) 0; }
+  h1 { max-width: 16em; font: 800 clamp(40px, 5vw, 70px)/1.04 Sora, system-ui, sans-serif; letter-spacing: -.035em; hyphens: manual; }
+</style>

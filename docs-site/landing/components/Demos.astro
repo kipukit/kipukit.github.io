@@ -130,25 +130,6 @@ const scriptStrings = JSON.stringify({ ...t.demo, ...t.ui }).replace(/</g, "\\u0
     </div>
   </section>
 
-  <section class="section kk-sec ground-inverse" id="compare" aria-labelledby="compare-h">
-    <div class="wrap">
-      <div class="grid grid--top">
-        <div class="span-5 stack-4">
-          <h2 id="compare-h">{t.compare.title}</h2>
-          <p class="t-lead">{t.compare.lead}</p>
-        </div>
-        <div class="span-7">
-          <table class="kk-vs">
-            <thead><tr><th scope="col"></th><th scope="col">{t.compare.them}</th><th scope="col">Kipukit</th></tr></thead>
-            <tbody>
-              {t.compare.rows.map((row) => <tr><th scope="row">{row.label}</th><td>{row.them}</td><td class="is-us">{row.us}</td></tr>)}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
 <script is:inline type="application/json" id="kk-strings" set:html={scriptStrings}></script>
 <script is:inline type="module" src="/assets/system.js"></script>
 <script is:inline type="module" src="/assets/motion/motion.js"></script>

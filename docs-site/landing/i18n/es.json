@@ -22,7 +22,7 @@
   },
   "home": {
     "hero": {
-      "note": "Gratis, para Godot 4. Próximamente, versión 1.0",
+      "note": "Gratis, para Godot 4. Próximamente, versión 1.0",
       "title": "Tu framework para crear juegos de captura de monstruos",
       "lead": "Pinta los mapas, inventa los monstruos y cambia las piezas que quieras, sin salir de Godot.",
       "docs": "Leer la documentación",
@@ -57,13 +57,15 @@
         "title": "Por debajo",
         "height": "Altura 0",
         "clip": "El personaje pasa por debajo del puente"
-      }
+      },
+      "demo": "Prueba las alturas"
     },
     "monsters": {
       "title": "Añade cualquier monstruo que quieras",
       "lead": "Escribes su nombre, eliges su tipo y sus ataques, y le pones tu dibujo. En el estilo que más te guste.",
       "form": "La base de datos de Kipukit en Godot: la lista de monstruos y la ficha de Chispito, de tipo fuego",
-      "styles": "Monstruos en cinco estilos de dibujo distintos"
+      "styles": "Monstruos en cinco estilos de dibujo distintos",
+      "demo": "Prueba la base de datos"
     },
     "battle": {
       "title": "Combate moderno, ya listo",
@@ -90,7 +92,8 @@
       "notice": "¿Lo has notado?",
       "gift": "¡Toma, para el susto!",
       "clip": "La misma escena en el juego: el personaje habla y el mapa tiembla",
-      "learn": "Aprender KipuScript"
+      "learn": "Aprender KipuScript",
+      "demo": "Mira cómo funcionan los eventos"
     },
     "pieces": {
       "title": "Cambia las piezas que quieras",
@@ -100,7 +103,8 @@
       "yours": "Con tu pack",
       "guide": "Cómo se cambia una pantalla",
       "builtInImage": "El combate con la interfaz de serie",
-      "yoursImage": "El mismo combate con la interfaz de un pack: botones en columna y vida en corazones"
+      "yoursImage": "El mismo combate con la interfaz de un pack: botones en columna y vida en corazones",
+      "demo": "Mira cómo funcionan los packs"
     },
     "platforms": {
       "title": "Gratis y sin comisiones",
@@ -123,6 +127,17 @@
       "play": "Reproducir el clip"
     }
   },
+  "howItWorks": {
+    "title": "Cómo funciona Kipukit: pruébalo en el navegador",
+    "description": "Prueba Kipukit sin instalar nada: el editor de mapas, las alturas, los eventos, los packs y la base de datos, en demostraciones interactivas.",
+    "heading": "Cómo funciona Kipukit",
+    "lead": "Cada parte tiene su demostración interactiva. Pruébalas aquí mismo, sin instalar nada.",
+    "jump": "Demostraciones"
+  },
+  "comparison": {
+    "title": "Kipukit y Essentials en RPG Maker XP: comparativa",
+    "description": "Comparativa de Kipukit y Essentials en RPG Maker XP: capas de los mapas, datos del juego, eventos, añadidos y motor."
+  },
   "demos": {
     "title": "Prueba el editor",
     "lead": "Kipukit lleva al editor de Godot todo lo que necesita un RPG de criaturas: el mapa del mundo, los combates, las capturas y las partidas guardadas. Los mapas, los eventos y los datos del juego se editan ahí, y tu juego es un pack que guardas en git.",
@@ -131,6 +146,7 @@
       "heights": "Alturas",
       "events": "Eventos",
       "packs": "Packs",
+      "gears": "Engranajes",
       "database": "Base de datos"
     }
   },
@@ -500,6 +516,8 @@
     "label": "Pie",
     "tagline": "Kipukit, framework para Godot",
     "documentation": "Documentación",
+    "howItWorks": "Cómo funciona",
+    "comparison": "Comparativa",
     "brandKit": "Marca",
     "credits": "Monstruos y personajes: Kenney, LuizMelo, Hexany Ives y Atari Boy (CC0). Siluetas: Lorc y Delapouite, game-icons.net (CC BY 3.0).",
     "godot": "Kipukit no está afiliado a la Godot Foundation ni cuenta con su respaldo.",

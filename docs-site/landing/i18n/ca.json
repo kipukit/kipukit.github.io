@@ -22,7 +22,7 @@
   },
   "home": {
     "hero": {
-      "note": "Gratis, per a Godot 4. Properament, versió 1.0",
+      "note": "Gratis, per a Godot 4. Properament, versió 1.0",
       "title": "El teu framework per crear jocs de captura de monstres",
       "lead": "Pinta els mapes, inventa els monstres i canvia les peces que vulguis, sense sortir de Godot.",
       "docs": "Llegeix la documentació",
@@ -57,13 +57,15 @@
         "title": "Per sota",
         "height": "Alçada 0",
         "clip": "El personatge passa per sota del pont"
-      }
+      },
+      "demo": "Prova les alçades"
     },
     "monsters": {
       "title": "Afegeix qualsevol monstre que vulguis",
       "lead": "N'escrius el nom, en tries el tipus i els atacs, i hi poses el teu dibuix. En l'estil que més t'agradi.",
       "form": "La base de dades de Kipukit a Godot: la llista de monstres i la fitxa de Chispito, de tipus foc",
-      "styles": "Monstres en cinc estils de dibuix diferents"
+      "styles": "Monstres en cinc estils de dibuix diferents",
+      "demo": "Prova la base de dades"
     },
     "battle": {
       "title": "Combat modern, ja a punt",
@@ -90,7 +92,8 @@
       "notice": "Ho has notat?",
       "gift": "Té, per l'ensurt!",
       "clip": "La mateixa escena al joc: el personatge parla i el mapa tremola",
-      "learn": "Aprèn KipuScript"
+      "learn": "Aprèn KipuScript",
+      "demo": "Mira com funcionen els esdeveniments"
     },
     "pieces": {
       "title": "Canvia les peces que vulguis",
@@ -100,7 +103,8 @@
       "yours": "Amb el teu pack",
       "guide": "Com es canvia una pantalla",
       "builtInImage": "El combat amb la interfície de sèrie",
-      "yoursImage": "El mateix combat amb la interfície d'un pack: botons en columna i vida en cors"
+      "yoursImage": "El mateix combat amb la interfície d'un pack: botons en columna i vida en cors",
+      "demo": "Mira com funcionen els packs"
     },
     "platforms": {
       "title": "Gratis i sense comissions",
@@ -123,6 +127,17 @@
       "play": "Reprodueix el clip"
     }
   },
+  "howItWorks": {
+    "title": "Com funciona Kipukit: prova'l al navegador",
+    "description": "Prova Kipukit sense instal·lar res: l'editor de mapes, les alçades, els esdeveniments, els packs i la base de dades, en demostracions interactives.",
+    "heading": "Com funciona Kipukit",
+    "lead": "Cada part té la seva demostració interactiva. Prova-les aquí mateix, sense instal·lar res.",
+    "jump": "Demostracions"
+  },
+  "comparison": {
+    "title": "Kipukit i Essentials a RPG Maker XP: comparativa",
+    "description": "Comparativa de Kipukit i Essentials a RPG Maker XP: capes dels mapes, dades del joc, esdeveniments, afegits i motor."
+  },
   "demos": {
     "title": "Prova l'editor",
     "lead": "Kipukit porta a l'editor de Godot tot el que necessita un RPG de criatures: el mapa del món, els combats, les captures i les partides desades. Els mapes, els esdeveniments i les dades del joc s'editen allà, i el teu joc és un pack que guardes a git.",
@@ -131,6 +146,7 @@
       "heights": "Alçades",
       "events": "Esdeveniments",
       "packs": "Packs",
+      "gears": "Engranatges",
       "database": "Base de dades"
     }
   },
@@ -500,6 +516,8 @@
     "label": "Peu",
     "tagline": "Kipukit, framework per a Godot",
     "documentation": "Documentació",
+    "howItWorks": "Com funciona",
+    "comparison": "Comparativa",
     "brandKit": "Marca",
     "credits": "Monstres i personatges: Kenney, LuizMelo, Hexany Ives i Atari Boy (CC0). Siluetes: Lorc i Delapouite, game-icons.net (CC BY 3.0).",
     "godot": "Kipukit no està afiliat a la Godot Foundation ni té el seu suport.",

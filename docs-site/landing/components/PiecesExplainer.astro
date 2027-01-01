@@ -36,7 +36,7 @@ const kinds = ["move", "evo", "event"] as const;
     <p>{events.text}</p>
   </div>
 
-  <div class="span-7 kk-px__stage" role="group" aria-label={t.label}>
+  <div class="span-7 kk-px__stage" id="pieces" role="group" aria-label={t.label}>
     <div class="gd kk-px__code">
       <div class="gd-tabs kk-px__kinds" role="tablist" aria-label={t.examples}>
         {kinds.map((kind, i) => <button type="button" role="tab" class="gd-tab" id={`kk-px-tab-${kind}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? undefined : "-1"} data-kind={kind}>{t.kinds[kind]}</button>)}

@@ -29,7 +29,7 @@ const { t, docs } = Astro.props;
   {videoUrl && (
     <dialog data-video-dialog aria-label={t.video.title}>
       <div class="player" data-player data-title={t.video.title}></div>
-      <button class="btn" type="button" data-close>{t.video.close}</button>
+      <button class="btn" type="button" data-close autofocus>{t.video.close}</button>
     </dialog>
   )}
 </section>
