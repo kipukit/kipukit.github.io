@@ -64,7 +64,12 @@
       "title": "Add any monster you want",
       "lead": "Type its name, choose its type and its moves, and give it your own art. In whatever style you like best.",
       "form": "The Kipukit database in Godot: the list of monsters and the entry for Chispito, a fire type",
-      "styles": "Monsters in five different art styles",
+      "styles": {
+        "cartoon": "A cartoon-style battle: two bright monsters and rounded buttons",
+        "fantasy": "A pixel art fantasy battle: a skeleton and a bone wolf, with golden frames",
+        "twoTone": "A battle in green and black, like an old handheld console: an elephant and a snail",
+        "silhouettes": "A battle of silhouettes: a griffin and a wyvern, with a thin-line interface"
+      },
       "demo": "Try the database"
     },
     "battle": {
@@ -108,8 +113,8 @@
       "demo": "See how packs work"
     },
     "platforms": {
-      "title": "Free, with no royalties",
-      "lead": "What you earn with your game is yours. And it runs on desktop, mobile and the web from day 1.",
+      "title": "Free, open source and cross-platform",
+      "lead": "Export your game to any platform Godot supports, with official support for Windows, Linux, Android and the web. No royalties, and everything is within reach for you to change: your game, your choices.",
       "desktop": "Windows and Linux",
       "desktopImage": "A battle on a monitor",
       "mobile": "Android",

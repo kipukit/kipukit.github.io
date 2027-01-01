@@ -64,7 +64,12 @@
       "title": "Añade cualquier monstruo que quieras",
       "lead": "Escribes su nombre, eliges su tipo y sus ataques, y le pones tu dibujo. En el estilo que más te guste.",
       "form": "La base de datos de Kipukit en Godot: la lista de monstruos y la ficha de Chispito, de tipo fuego",
-      "styles": "Monstruos en cinco estilos de dibujo distintos",
+      "styles": {
+        "cartoon": "Combate con estilo de dibujos animados: dos monstruos de colores y botones redondos",
+        "fantasy": "Combate de fantasía en píxeles: un esqueleto y un lobo de hueso, con marcos dorados",
+        "twoTone": "Combate en verde y negro, como en una consola antigua: un elefante y un caracol",
+        "silhouettes": "Combate de siluetas: un grifo y un guiverno, con una interfaz de líneas finas"
+      },
       "demo": "Prueba la base de datos"
     },
     "battle": {
@@ -108,8 +113,8 @@
       "demo": "Mira cómo funcionan los packs"
     },
     "platforms": {
-      "title": "Gratis y sin comisiones",
-      "lead": "Lo que ganes con tu juego es tuyo. Y funciona en ordenador, móvil y navegador desde el día 1.",
+      "title": "Gratis, de código abierto y multiplataforma",
+      "lead": "Exporta tu juego a cualquier plataforma compatible con Godot, con soporte oficial para Windows, Linux, Android y web. Sin comisiones y con todo a tu alcance para cambiarlo: tu juego, tus decisiones.",
       "desktop": "Windows y Linux",
       "desktopImage": "Un combate en un monitor",
       "mobile": "Android",

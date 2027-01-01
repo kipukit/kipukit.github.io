@@ -14,7 +14,7 @@ const { t } = Astro.props;
 </section>
 
 <style>
-  h2 { font-size: clamp(44px, 7.4vw, 104px); }
+  h2 { font-size: max(clamp(32px, 10vw, 36px), min(6.8vw, 88px)); }
   .devices { display: grid; grid-template-columns: 42fr 29fr 29fr; gap: clamp(18px, 3vw, 44px); align-items: end; margin-top: clamp(40px, 5vw, 64px); }
   figcaption { font-weight: 800; font-size: clamp(20px, 2.1vw, 30px); letter-spacing: -.02em; margin-top: 20px; text-align: center; }
   .devices img { width: 100%; height: 100%; object-fit: cover; }

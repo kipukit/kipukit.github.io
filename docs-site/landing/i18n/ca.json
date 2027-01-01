@@ -64,7 +64,12 @@
       "title": "Afegeix qualsevol monstre que vulguis",
       "lead": "N'escrius el nom, en tries el tipus i els atacs, i hi poses el teu dibuix. En l'estil que més t'agradi.",
       "form": "La base de dades de Kipukit a Godot: la llista de monstres i la fitxa de Chispito, de tipus foc",
-      "styles": "Monstres en cinc estils de dibuix diferents",
+      "styles": {
+        "cartoon": "Combat amb estil de dibuixos animats: dos monstres de colors i botons rodons",
+        "fantasy": "Combat de fantasia en píxels: un esquelet i un llop d'os, amb marcs daurats",
+        "twoTone": "Combat en verd i negre, com en una consola antiga: un elefant i un cargol",
+        "silhouettes": "Combat de siluetes: un griu i una vibra, amb una interfície de línies fines"
+      },
       "demo": "Prova la base de dades"
     },
     "battle": {
@@ -108,8 +113,8 @@
       "demo": "Mira com funcionen els packs"
     },
     "platforms": {
-      "title": "Gratis i sense comissions",
-      "lead": "El que guanyis amb el teu joc és teu. I funciona a l'ordinador, al mòbil i al navegador des del dia 1.",
+      "title": "Gratis, de codi obert i multiplataforma",
+      "lead": "Exporta el teu joc a qualsevol plataforma compatible amb Godot, amb suport oficial per a Windows, Linux, Android i web. Sense comissions i amb tot al teu abast per canviar-ho: el teu joc, les teves decisions.",
       "desktop": "Windows i Linux",
       "desktopImage": "Un combat en un monitor",
       "mobile": "Android",
