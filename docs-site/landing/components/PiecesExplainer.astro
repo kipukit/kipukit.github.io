@@ -184,7 +184,7 @@ const kinds = ["move", "evo", "event"] as const;
   @keyframes kk-px-item { 0% { background: rgb(255 107 74 / 0.55); transform: translateX(6px); } 30% { transform: none; } 100% { background: rgb(255 107 74 / 0.12); } }
   .kk-px__menu li .p { color: var(--k-new); font: 12px/20px var(--gd-mono); }
 
-  /* the actor's Interact Source, a CodeEdit with KipuScript */
+  /* the actor's Script Source, a CodeEdit with KipuScript */
   .kk-px__insp { display: grid; gap: 6px; padding: 8px; background: var(--k-surface); min-width: 0; }
   .kk-px__cls { margin-left: auto; color: var(--k-muted); font-weight: 400; font-size: 13px; }
   .kk-px__head { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 4px; background: var(--k-raised); font-weight: 500; }
@@ -193,16 +193,17 @@ const kinds = ["move", "evo", "event"] as const;
   .kk-px__ks > div { position: relative; padding-left: 40px; padding-right: 8px; counter-increment: ln; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
   .kk-px__ks > div::before { content: counter(ln); position: absolute; left: 0; width: 28px; text-align: right; color: rgb(245 239 227 / 0.4); }
   .kk-px__ks .k { color: #ff7085; } .kk-px__ks .f { color: #ff8ccc; } .kk-px__ks .s { color: #ffeda1; } .kk-px__ks .n { color: #a1ffe0; }
+  .kk-px__ks .fn { color: #66a2ce; } .kk-px__ks .y { color: #abc9ff; } .kk-px__ks .r { color: #63c259; }
   .kk-px__ks .e { text-decoration: underline wavy #fd8c70; text-underline-offset: 3px; }
   .kk-px__line { position: relative; height: 22px; }
   .kk-px__line pre, .kk-px__line input {
-    position: absolute; inset: 0 8px 0 40px; margin: 0; padding: 0; font: inherit; white-space: pre; overflow: hidden; border: 0; background: none;
+    position: absolute; inset: 0 8px 0 calc(40px + 4ch); margin: 0; padding: 0; font: inherit; white-space: pre; overflow: hidden; border: 0; background: none;
   }
   .kk-px__line pre { color: var(--k-text); pointer-events: none; }
-  .kk-px__line input { width: calc(100% - 48px); color: transparent; caret-color: #f5efe3; border-radius: 2px; }
+  .kk-px__line input { width: calc(100% - 48px - 4ch); color: transparent; caret-color: #f5efe3; border-radius: 2px; }
   .kk-px__line input::selection { color: transparent; background: rgb(143 211 218 / 0.35); }
   .kk-px__line.is-cur { background: rgb(143 211 218 / 0.09); }
-  .kk-px__sug { list-style: none; margin: 2px 0 4px 40px; padding: 4px; width: max-content; min-width: 12rem; max-width: calc(100% - 48px); border-radius: 4px; background: #061316; box-shadow: 0 0 0 1px var(--k-border), 0 12px 24px -12px rgb(0 0 0 / 0.7); font: 14px/22px var(--gd-mono); }
+  .kk-px__sug { list-style: none; margin: 2px 0 4px calc(40px + 4ch); padding: 4px; width: max-content; min-width: 12rem; max-width: calc(100% - 48px - 4ch); border-radius: 4px; background: #061316; box-shadow: 0 0 0 1px var(--k-border), 0 12px 24px -12px rgb(0 0 0 / 0.7); font: 14px/22px var(--gd-mono); }
   .kk-px__sug[hidden] { display: none; }
   .kk-px__sug li { display: flex; align-items: center; gap: 8px; padding: 1px 8px; border-radius: 3px; cursor: pointer; white-space: nowrap; }
   .kk-px__sug li::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: #8fd3da; opacity: 0.6; flex: none; }
@@ -212,9 +213,6 @@ const kinds = ["move", "evo", "event"] as const;
   .kk-px__sug li.is-yours::before { background: var(--k-new); opacity: 1; }
   .kk-px__sug li.is-new { animation: kk-px-item 1.6s ease-out; }
   .kk-px__sug mark { background: none; color: #8fd3da; font-weight: 600; }
-  .kk-px__out { margin: 0; padding: 6px 8px; border-radius: 4px; background: #061316; font: 12px/18px var(--gd-mono); color: var(--k-muted); overflow-wrap: anywhere; }
-  .kk-px__out[hidden] { display: none; }
-  .kk-px__out .e { color: var(--k-error); }
 
   .kk-px__now { display: grid; gap: 4px; padding: 2px 0 2px 14px; border-left: 3px solid #ff6b4a; min-width: 0; }
   .kk-px__status { margin: 0; font-size: 15px; line-height: 1.45; min-height: 4.35em; }
@@ -253,28 +251,27 @@ const kinds = ["move", "evo", "event"] as const;
   const PACK = "my_game";
   const PACK_DIR = "res://content/my_game/";
   // The registered pieces of the framework (engine/data/model/moves/effects),
-  // as ScriptCatalog.subclasses_of returns them. Kipukit ships no EvolutionEffect.
+  // as ScriptCatalog.subclasses_of returns them.
   const BUILTIN = {
     MoveEffect: ["ApplyStatusEffect", "DrainEffect", "FlinchEffect", "HealEffect", "RecoilEffect", "StatChangeEffect"],
-    EvolutionEffect: [],
+    EvolutionEffect: ["RemoveBagItemEffect"],
   };
-  // EventCompiler.all_keywords(): the keywords of the framework's EventAction classes
-  // and the reserved control-flow words.
-  const RESERVED = ["if", "else", "end", "ask", "when"];
-  // Each keyword with the file of engine/events/behaviours/actions/ that declares it.
-  const OWNER = {
-    add_money: "money", battle: "battle", clear_flag: "set_flag", clear_local_flag: "set_local_flag", clear_session_flag: "set_session_flag",
-    cutscene: "cutscene", fade: "fade", gd: "script", give_item: "give_item", heal: "heal", launch_mode: "launch_mode", look_player: "look_player",
-    move: "move", move_actor: "move", name_entry: "name_entry", pc: "storage", play_animation: "play_animation", print: "print",
-    recover_all: "recover_all", reflection: "reflection", remove_money: "money", say: "say", set_flag: "set_flag", set_gender: "set_gender",
-    set_local_flag: "set_local_flag", set_mode: "set_mode", set_recovery_point: "set_recovery_point", set_session_flag: "set_session_flag",
-    storage: "storage", wait: "wait", warp: "warp", zindex: "z_index", set_var: "set_var", add_var: "set_var", set_local_var: "set_var",
-    add_local_var: "set_var", set_session_var: "set_var", add_session_var: "set_var",
-  };
-  const KEYWORDS = Object.keys(OWNER);
+  const DECLARATION = ["var", "const", "func", "class_name", "self", "true", "false", "null", "and", "or", "not", "is"];
+  const FLOW = ["if", "elif", "else", "match", "for", "in", "while", "break", "continue", "pass", "return", "enum", "start", "together", "sequence"];
+  const WAITS = ["wait", "wait_until", "wait_steps"];
+  const RESERVED = [...DECLARATION, ...FLOW, ...WAITS];
+  const COMMANDS = [
+    "say", "ask", "confirm", "face", "move", "move_to", "force_move", "force_move_to", "jump", "approach", "force_approach",
+    "fade_out", "fade_in", "give_item", "pickup", "add_money", "remove_money", "show_balance", "hide_balance", "battle",
+    "encounter", "warp", "warp_to", "heal_party", "heal", "set_recovery_point", "open_storage", "cutscene", "play_animation",
+    "play_music", "stop_music", "restore_music", "play_sound", "play_jingle", "cry", "cry_of", "set_mode", "launch_mode",
+    "name_entry", "ask_name", "set_gender", "give_monster", "give_egg", "hatch", "hatch_ready", "advance_eggs", "breed",
+    "ranch_deposit", "ranch_withdraw", "ranch_take_egg", "mark_seen", "mark_owned", "add_statistic", "print",
+  ];
+  const NO_ARGUMENTS = new Set(["heal_party", "open_storage", "set_recovery_point", "hide_balance"]);
   // Classes that already exist, so a piece cannot take their name.
   const TAKEN = new Set(["MoveEffect", "EvolutionEffect", "EventAction", "Resource", "Item", "Battle", "Battler", "MonsterMove", "Entity",
-    "EventContext", "EventParseContext", "EvolutionContext", "ScriptCatalog", ...BUILTIN.MoveEffect, "EventActionHeal", "EventActionWait",
+    "EventContext", "EventSignature", "EventType", "EvolutionContext", "ScriptCatalog", ...BUILTIN.MoveEffect, ...BUILTIN.EvolutionEffect, "EventActionHeal", "EventActionWait",
     "EventActionSay", "EventActionMoney", "Vector2", "String", "StringName", "Object", "Node", "Array", "Dictionary"]);
   const GD_WORDS = new Set(["class_name", "extends", "func", "var", "const", "return", "if", "elif", "else", "for", "while", "match", "pass",
     "break", "continue", "await", "self", "true", "false", "null", "not", "and", "or", "in", "void", "static", "signal", "enum", "class", "super"]);
@@ -326,12 +323,10 @@ const kinds = ["move", "evo", "event"] as const;
       ],
       body: [
         "",
-        "func event_keywords() -> Array[String]:",
-        "\treturn [{keyword}]",
-        "",
-        "func compile_event(ctx: EventParseContext) -> EventAction:",
-        "\tif ctx.words.size() > 1: {fee} = ctx.words[1].to_int()",
-        "\treturn self",
+        "func event_signatures() -> Array[EventSignature]:",
+        "\treturn [EventSignature.command(&{keyword})",
+        "\t\t.optional(&\"{fee}\", EventType.integer(), {default}, ^\"{fee}\")",
+        "\t\t.changing_save()]",
         "",
         "func execute(_actor: Entity, context: EventContext) -> void:",
         "\tcontext.session.game_state.remove_money({fee})",
@@ -391,25 +386,26 @@ const kinds = ["move", "evo", "event"] as const;
     }
     return out;
   }
-  // KipuScript, as EventCodeEdit colours it: a command or control word first.
+  // KipuScript, as KpsSyntaxHighlighter colours it.
   function kipu(line, known) {
     const out = [];
-    const re = /("[^"]*"?)|(#.*$)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_\d"#]+)/g;
-    let m, first = true;
+    const re = /("[^"]*"?)|(#.*$)|(\b\d+(?:\.\d+)?\b)|(\$\w*)|([A-Za-z_]\w*)|(\s+)|([^\w\s"#$]+)/g;
+    let m;
     while ((m = re.exec(line))) {
-      if (m[1]) out.push(el("span", { class: "s", text: m[1] }));
-      else if (m[2]) out.push(el("span", { class: "c", text: m[2] }));
-      else if (m[3]) out.push(el("span", { class: "n", text: m[3] }));
-      else if (m[4]) {
-        const w = m[4];
-        if (first && RESERVED.includes(w)) out.push(el("span", { class: "f", text: w }));
-        else if (first && known.has(w)) out.push(el("span", { class: "k", text: w }));
-        // A first word that is still being typed is not marked yet.
-        else if (first && /\s/.test(line.slice(m.index + w.length))) out.push(el("span", { class: "e", text: w }));
-        else if (first) out.push(w);
-        else out.push(w);
-        first = false;
-      } else out.push(m[0]);
+      const [all, string, comment, number, actor, word, space] = m;
+      let cls = "y";
+      if (string) cls = "s";
+      else if (comment) cls = "c";
+      else if (number) cls = "n";
+      else if (actor) cls = "r";
+      else if (space) cls = "";
+      else if (word) {
+        if (DECLARATION.includes(word)) cls = "k";
+        else if (FLOW.includes(word)) cls = "f";
+        else if (line.charAt(m.index + word.length) !== "(") cls = "";
+        else cls = known.has(word) || word.startsWith("_") ? "fn" : "fn e";
+      }
+      out.push(cls ? el("span", { class: cls, text: all }) : all);
     }
     return out;
   }
@@ -487,6 +483,7 @@ const kinds = ["move", "evo", "event"] as const;
       return line;
     }
 
+    let paintDefault = () => {};
     function renderScript(focusKey) {
       const s = cur(), e = ex();
       const lines = [];
@@ -510,8 +507,10 @@ const kinds = ["move", "evo", "event"] as const;
           lines.push(line);
           continue;
         }
-        const text = raw.replace(/\{(\w+)\}/g, (all, id) => names[id] ?? all);
-        lines.push(el("span", {}, ...(text ? gd(text) : [" "])));
+        const text = () => raw.replace("{default}", s.fields[0].value).replace(/\{(\w+)\}/g, (all, id) => names[id] ?? all);
+        const line = el("span", {}, ...(raw ? gd(text()) : [" "]));
+        if (raw.includes("{default}")) paintDefault = () => line.replaceChildren(...gd(text()));
+        lines.push(line);
       }
       src.replaceChildren(...lines);
       fresh = new Set();
@@ -617,29 +616,28 @@ const kinds = ["move", "evo", "event"] as const;
       screen.replaceChildren(wrap, pane);
     }
 
-    // ---- the event script editor (EventCodeEdit) ----
+    // ---- the event script editor (KpsCodeEdit) ----
     function registered() {
       const s = cur();
       const k = s.keyword;
-      return !!k && !RESERVED.includes(k) && !KEYWORDS.includes(k);
+      return !!k && !RESERVED.includes(k);
     }
     function knownWords() {
-      const set = new Set(KEYWORDS);
+      const set = new Set([...COMMANDS, ...WAITS]);
       if (registered()) set.add(cur().keyword);
       return set;
     }
     let active = -1;
     function candidates() {
       const line = cur().line;
-      if (/\s/.test(line)) return [];
-      const all = [...knownWords(), ...RESERVED].sort(cmp);
-      return all.filter((w) => w.startsWith(line));
+      if (!/^\w+$/.test(line)) return [];
+      const all = [...new Set([...knownWords(), ...RESERVED])].sort(cmp);
+      return all.filter((w) => w.startsWith(line) && w !== line);
     }
     function renderEvent(isNew, keepFocus) {
       const s = cur();
       const ks = el("div", { class: "kk-px__ks" });
-      ks.append(el("div", {}, ...kipu("look_player", knownWords())));
-      ks.append(el("div", {}, ...kipu("say \"" + S.inn + "\"", knownWords())));
+      for (const text of ["func _interact():", "    face($player)", "    say(\"" + S.inn + "\")"]) ks.append(el("div", {}, ...kipu(text, knownWords())));
       const line = el("div", { class: "kk-px__line is-cur" });
       const pre = el("pre", { "aria-hidden": "true" }, ...kipu(s.line, knownWords()));
       const input = el("input", {
@@ -650,9 +648,8 @@ const kinds = ["move", "evo", "event"] as const;
       ks.append(line);
       const list = el("ul", { class: "kk-px__sug", id: "kk-px-sug", role: "listbox", "aria-label": S.suggestions });
       ks.append(list);
-      const out = el("p", { class: "kk-px__out", "aria-live": "polite" });
       const insp = el("div", { class: "kk-px__insp" },
-        el("label", { class: "kk-px__head", for: "kk-px-line" }, "Interact Source", el("span", { class: "kk-px__cls", text: "ScriptedBehaviour" })), ks, out);
+        el("label", { class: "kk-px__head", for: "kk-px-line" }, "Script Source", el("span", { class: "kk-px__cls", text: "Actor" })), ks);
       input.id = "kk-px-line";
 
       function paint() {
@@ -670,38 +667,30 @@ const kinds = ["move", "evo", "event"] as const;
         input.setAttribute("aria-expanded", String(words.length > 0));
         if (active >= 0 && words[active]) input.setAttribute("aria-activedescendant", "kk-px-sug-" + active);
         else input.removeAttribute("aria-activedescendant");
-        const k = s.keyword;
-        const path = PACK_DIR + "scripts/event_actions/" + EXAMPLES.event.file;
-        if (k && RESERVED.includes(k)) out.replaceChildren(el("span", { class: "e", text: "ERROR: KipuScript: '" + s.cls + "' cannot register reserved keyword '" + k + "'" }));
-        else if (k && KEYWORDS.includes(k)) {
-          // EventCompiler names first the script that registered the keyword first.
-          const stem = OWNER[k];
-          const theirs = { cls: "EventAction" + stem.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(""), path: "res://engine/events/behaviours/actions/event_action_" + stem + ".gd" };
-          const pair = [theirs, { cls: s.cls, path }].sort((a, b) => cmp(a.cls, b.cls));
-          out.replaceChildren(el("span", { class: "e", text: "ERROR: KipuScript: keyword '" + k + "' is claimed by both '" + pair[0].path + "' and '" + pair[1].path + "'" }));
-        }
-        else out.replaceChildren();
-        out.hidden = !out.childNodes.length;
         isNew = false;
       }
       function accept(w) {
-        s.line = w + " ";
+        const called = knownWords().has(w);
+        s.line = called ? w + "()" : w;
         input.value = s.line;
         active = -1;
         paint();
         input.focus();
-        input.setSelectionRange(s.line.length, s.line.length);
+        const caret = s.line.length - (called && !NO_ARGUMENTS.has(w) ? 1 : 0);
+        input.setSelectionRange(caret, caret);
         if (registered() && w === s.keyword) say("picked", { keyword: w, name: s.fields[0].name });
         else say("suggest");
       }
       function explain() {
-        const words = s.line.trim().split(/\s+/).filter(Boolean);
+        const call = s.line.trim().match(/^(\w+)\((.*)\)$/);
+        if (!call) return;
         const fee = s.fields[0];
-        if (!words.length || !/\s/.test(s.line)) return;
-        if (registered() && words[0] === s.keyword) {
-          if (words[1] !== undefined && /^-?\d+$/.test(words[1])) say("compiled", { value: String(parseInt(words[1], 10)), name: fee.name });
-          else if (words[1] === undefined) say("noArg", { name: fee.name, value: fee.value });
-        } else if (!knownWords().has(words[0]) && !RESERVED.includes(words[0])) say("unknown", { word: words[0] });
+        const [, word, written] = call;
+        if (registered() && word === s.keyword) {
+          const named = written.match(/^\s*(?:(\w+)\s*=\s*)?(-?\d+)\s*$/);
+          if (named && (!named[1] || named[1] === fee.name)) say("compiled", { value: String(parseInt(named[2], 10)), name: fee.name });
+          else if (!written.trim()) say("noArg", { name: fee.name, value: fee.value });
+        } else if (!knownWords().has(word) && !RESERVED.includes(word)) say("unknown", { word });
       }
       input.addEventListener("input", () => { s.line = input.value; active = -1; paint(); explain(); });
       input.addEventListener("keydown", (e) => {
@@ -768,6 +757,7 @@ const kinds = ["move", "evo", "event"] as const;
       if (String(f.value) === String(value)) return;
       f.value = value;
       f.form = null;
+      if (kind === "event" && f === cur().fields[0]) paintDefault();
       renderEditor();
       if (kind === "event") say("valueEvent", { name: f.name, value: lit(f) });
       else say("value", { name: f.name, value: lit(f) });
@@ -813,7 +803,7 @@ const kinds = ["move", "evo", "event"] as const;
       renderEditor(registered());
       if (!k) say("noKeyword");
       else if (RESERVED.includes(k)) say("reserved", { keyword: k });
-      else if (KEYWORDS.includes(k)) say("claimed", { keyword: k });
+      else if (COMMANDS.includes(k)) say("claimed", { keyword: k });
       else say("keyword", { keyword: k });
     }
 

@@ -2,40 +2,62 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const T = JSON.parse(document.getElementById('kk-strings').textContent);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all));
 
-const COMMANDS = ['move', 'move_actor', 'look_player', 'say', 'ask', 'when', 'print', 'wait', 'zindex', 'set_flag', 'clear_flag',
-  'set_var', 'add_var', 'set_local_var', 'add_local_var', 'set_session_var', 'add_session_var', 'gd', 'pc', 'storage',
-  'recover_all', 'heal', 'set_recovery_point', 'add_money', 'remove_money', 'battle', 'warp', 'play_animation', 'cutscene',
-  'set_mode', 'name_entry', 'set_gender', 'fade', 'launch_mode', 'if', 'else', 'end'];
-const CONTROL = new Set(['if', 'else', 'end', 'not', 'flag', 'var', 'local_var', 'session_var', 'when']);
-const COMMAND_SET = new Set(COMMANDS.filter((c) => !CONTROL.has(c)));
-const FLAG_AFTER = /^\s*(?:set_flag|clear_flag|if(?:\s+not)?\s+flag)\s+(\w*)$/;
-const FLAGS = ['got_map', 'crossed_bridge', 'met_ranger', 'river_clean'];
+const COMMANDS = [
+  'say', 'ask', 'confirm', 'face', 'move', 'move_to', 'force_move', 'force_move_to', 'jump', 'approach', 'force_approach',
+  'fade_out', 'fade_in', 'wait', 'wait_until', 'wait_steps', 'give_item', 'pickup', 'add_money', 'remove_money', 'show_balance',
+  'hide_balance', 'battle', 'encounter', 'warp', 'warp_to', 'heal_party', 'heal', 'set_recovery_point', 'open_storage',
+  'cutscene', 'play_animation', 'play_music', 'stop_music', 'restore_music', 'play_sound', 'play_jingle', 'cry', 'cry_of',
+  'set_mode', 'launch_mode', 'name_entry', 'ask_name', 'set_gender', 'give_monster', 'give_egg', 'hatch', 'hatch_ready',
+  'advance_eggs', 'breed', 'ranch_deposit', 'ranch_withdraw', 'ranch_take_egg', 'mark_seen', 'mark_owned', 'add_statistic',
+  'print',
+];
+const NO_ARGUMENTS = new Set(['heal_party', 'open_storage', 'set_recovery_point', 'hide_balance']);
+const DECLARATION = new Set(['var', 'const', 'func', 'class_name', 'self', 'true', 'false', 'null', 'and', 'or', 'not', 'is']);
+const FLOW = new Set(['if', 'elif', 'else', 'match', 'for', 'in', 'while', 'break', 'continue', 'pass', 'return', 'enum', 'start', 'together', 'sequence']);
+const KEYWORDS = ['func', 'var', 'const', ...FLOW];
+const VARIABLES = ['got_map', 'crossed_bridge', 'met_ranger', 'river_clean'];
+const ACTOR_NAMES = ['player', 'fisher'];
 
 const SAY_MAP = `"${T.sayTakeMap}"`;
-const SCRIPT = ['look_player', 'if flag got_map', `    say "${T.sayLuck}"`, 'else', `    say ${SAY_MAP}`,
-  '    set_flag got_map', 'end', 'move left 2', 'wait 0.5'].join('\n');
-const COMMITTED = SCRIPT.replace(SAY_MAP, `"${T.sayTakeMapOld}"`).replace('move left 2', 'move left 1');
+const SCRIPT = ['func _interact():', '    face($player)', '    if game.got_map:', `        say("${T.sayLuck}")`, '    else:',
+  `        say(${SAY_MAP})`, '        game.got_map = true', '    move(LEFT, 2)', '    wait(0.5)'].join('\n');
+const COMMITTED = SCRIPT.replace(SAY_MAP, `"${T.sayTakeMapOld}"`).replace('move(LEFT, 2)', 'move(LEFT, 1)');
 
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
 function highlight(line) {
   const out = [];
-  const re = /("[^"]*"?)|(#.*$)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_\d"#]+)/g;
+  const re = /("[^"]*"?|'[^']*'?)|(#.*$)|(\b\d+(?:\.\d+)?\b)|(\$\w*)|(@\w*)|([A-Za-z_]\w*)|(\s+)|([^\w\s"'#$@]+)/g;
   let m;
-  let first = true;
   while ((m = re.exec(line))) {
-    if (m[1]) out.push(`<span class="s">${esc(m[1])}</span>`);
-    else if (m[2]) out.push(`<span class="c">${esc(m[2])}</span>`);
-    else if (m[3]) out.push(`<span class="n">${m[3]}</span>`);
-    else if (m[4]) {
-      const w = m[4];
-      if (CONTROL.has(w)) out.push(`<span class="f">${w}</span>`);
-      else if (first && COMMAND_SET.has(w)) out.push(`<span class="k">${w}</span>`);
-      else out.push(esc(w));
-      first = false;
-    } else out.push(esc(m[0]));
+    const [all, string, comment, number, actor, annotation, word, space] = m;
+    let cls = 'y';
+    if (string) cls = 's';
+    else if (comment) cls = 'c';
+    else if (number) cls = 'n';
+    else if (actor) cls = 'r';
+    else if (annotation) cls = 'a';
+    else if (space) cls = '';
+    else if (word) {
+      if (DECLARATION.has(word)) cls = 'k';
+      else if (FLOW.has(word)) cls = 'f';
+      else if (line[m.index + word.length] === '(') cls = 'fn';
+      else cls = line[m.index - 1] === '.' ? 'm' : '';
+    }
+    out.push(cls ? `<span class="${cls}">${esc(all)}</span>` : esc(all));
   }
   return out.join('');
+}
+
+function suggestionsFor(line) {
+  const code = line.replace(/"[^"]*"|'[^']*'/g, '');
+  if (/["'#]/.test(code)) return null;
+  const actor = code.match(/\$(\w*)$/);
+  if (actor) return { word: actor[1], list: ACTOR_NAMES, kind: 'actor' };
+  const variable = code.match(/\bgame\.(\w*)$/);
+  if (variable) return { word: variable[1], list: VARIABLES, kind: 'variable' };
+  const start = code.match(/^\s*([A-Za-z_]\w*)$/);
+  return start && { word: start[1], list: [...COMMANDS, ...KEYWORDS], kind: '' };
 }
 
 function diffLines(a, b) {
@@ -57,7 +79,7 @@ function diffLines(a, b) {
 function renderDiff(el, base, text) {
   const ops = diffLines(base.split('\n'), text.split('\n'));
   const changed = ops.map((o, k) => (o[0] !== ' ' ? k : -1)).filter((k) => k >= 0);
-  const head = '<span class="meta">$ git diff starter.tres</span>';
+  const head = '<span class="meta">$ git diff ranger.kps</span>';
   if (!changed.length) { el.innerHTML = `${head}\n<span class="dim">${esc(T.noChanges)}</span>`; return; }
   const from = Math.max(0, changed[0] - 1);
   const to = Math.min(ops.length - 1, changed[changed.length - 1] + 1);
@@ -95,16 +117,9 @@ function makeScript(root, onChange) {
     const pos = area.selectionStart;
     const before = area.value.slice(0, pos);
     const line = before.slice(before.lastIndexOf('\n') + 1);
-    const flag = line.match(FLAG_AFTER);
-    let word;
-    let list;
-    if (flag) { word = flag[1]; list = FLAGS; }
-    else {
-      const w = line.match(/^\s*(\w+)$/);
-      if (!w) return close();
-      word = w[1];
-      list = COMMANDS;
-    }
+    const found = suggestionsFor(line);
+    if (!found) return close();
+    const { word, list, kind } = found;
     items = list.filter((c) => c.startsWith(word) && c !== word).slice(0, 6);
     if (!items.length) return close();
     pick = 0;
@@ -113,7 +128,8 @@ function makeScript(root, onChange) {
     const ch = measure.getBoundingClientRect().width / 10;
     const lh = parseFloat(getComputedStyle(area).lineHeight) || 20;
     const pad = parseFloat(getComputedStyle(area).paddingLeft) || 44;
-    pop.innerHTML = items.map((c, k) => `<span role="option" aria-selected="${k === pick}" class="${k === pick ? 'is-on' : ''}"><i class="${flag ? 'is-flag' : ''}"></i>${c}<small>${esc(flag ? T.suggestFlag : CONTROL.has(c) ? T.suggestKeyword : T.suggestCommand)}</small></span>`).join('');
+    const labels = { actor: T.suggestActor, variable: T.suggestVariable };
+    pop.innerHTML = items.map((c, k) => `<span role="option" aria-selected="${k === pick}" class="${k === pick ? 'is-on' : ''}"><i class="${kind ? 'is-value' : ''}"></i>${c}<small>${esc(labels[kind] || (KEYWORDS.includes(c) ? T.suggestKeyword : T.suggestCommand))}</small></span>`).join('');
     pop.hidden = false;
     const left = pad + (line.length - word.length) * ch - area.scrollLeft;
     pop.style.left = `${Math.max(0, Math.min(left, root.clientWidth - pop.offsetWidth - 4))}px`;
@@ -125,13 +141,24 @@ function makeScript(root, onChange) {
     if (!items.length) return false;
     const word = items[pick];
     const pos = area.selectionStart;
-    area.setRangeText(word + (FLAGS.includes(word) || word === 'else' || word === 'end' ? '' : ' '), anchor, pos, 'end');
+    const called = COMMANDS.includes(word) && area.value[pos] !== '(';
+    area.setRangeText(called ? `${word}()` : word, anchor, pos, 'end');
+    if (called && !NO_ARGUMENTS.has(word)) area.selectionStart = area.selectionEnd = area.selectionEnd - 1;
     close();
     update();
     return true;
   }
   function update() { paint(); onChange(area.value); }
   area.addEventListener('input', () => { update(); suggest(); });
+  area.addEventListener('beforeinput', (e) => {
+    if (e.inputType !== 'insertLineBreak' && e.inputType !== 'insertParagraph') return;
+    e.preventDefault();
+    const line = area.value.slice(0, area.selectionStart).split('\n').pop();
+    const indent = line.match(/^\s*/)[0] + (/:\s*$/.test(line) ? '    ' : '');
+    area.setRangeText(`\n${indent}`, area.selectionStart, area.selectionEnd, 'end');
+    close();
+    update();
+  });
   area.addEventListener('keydown', (e) => {
     if (pop.hidden) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -152,23 +179,21 @@ function makeScript(root, onChange) {
   update();
 
   return {
+    toEnd() { area.selectionStart = area.selectionEnd = area.value.length; },
     async type(text, wait) {
-      area.selectionStart = area.selectionEnd = area.value.length;
       for (const ch of text) {
         if (!(await wait(110))) return false;
         area.setRangeText(ch, area.selectionStart, area.selectionEnd, 'end');
         update();
-        suggestAt();
+        suggest();
       }
       return true;
     },
     accept() { const ok = accept(); return ok; },
     reset() { area.value = SCRIPT; close(); update(); },
     refresh() { update(); },
-    newline() { area.setRangeText('\n', area.value.length, area.value.length, 'end'); update(); },
     replace(from, to) { area.value = area.value.replace(from, to); close(); update(); },
   };
-  function suggestAt() { suggest(); }
 }
 
 const TILE = { grass: 0, grass2: 1, flowers: 2, dirt: 3, treeO: 4, treeG: 5, treeO2: 6, treeG2: 7, treeO3: 8, treeG3: 9, bush: 10,
@@ -416,10 +441,11 @@ function heroEditor(root) {
   const dock = root.querySelector('[data-dock-tabs]');
   const typeFade = async (wait) => {
     busy = true;
-    if (!(await script.type('\nfa', wait))) return false;
+    script.toEnd();
+    if (!(await script.type('\n    fade_o', wait))) return false;
     if (!(await wait(800))) return false;
     script.accept();
-    if (!(await script.type('out', wait))) return false;
+    if (!(await script.type('1', wait))) return false;
     busy = false;
     script.refresh();
     return true;

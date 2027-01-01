@@ -51,15 +51,14 @@ const scriptStrings = JSON.stringify({ ...t.demo, ...t.ui }).replace(/</g, "\\u0
               <div class="gd-list"><span class="is-on">Ranger<span class="gd-push gd-muted">x 10   y 6</span></span><span>Fisher<span class="gd-push gd-muted">x 12   y 9</span></span></div>
             </div>
             <div class="kk-panel" id="kk-insp" role="tabpanel" aria-labelledby="kk-tab-insp" hidden>
-              <span class="gd-class">ScriptedBehaviour</span>
-              <label class="gd-section" for="kk-src">{t.ui.interactSource}</label>
+              <span class="gd-class">Actor</span>
+              <span class="gd-section is-closed">{t.ui.states}</span>
+              <label class="gd-section" for="kk-src">{t.ui.scriptFile}<span class="gd-push gd-muted">ranger.kps</span></label>
               <div class="kk-script" data-script>
                 <pre class="gd-code" data-code aria-hidden="true"></pre>
                 <textarea id="kk-src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
                 <div class="gd-pop" data-pop role="listbox" aria-label={t.editor.suggestions} hidden></div>
               </div>
-              <span class="gd-section is-closed">{t.ui.enterTileSource}</span>
-              <span class="gd-section is-closed">{t.ui.loopSource}</span>
             </div>
           </div>
         </div>
@@ -103,7 +102,7 @@ const scriptStrings = JSON.stringify({ ...t.demo, ...t.ui }).replace(/</g, "\\u0
             <div class="gd-tabs" aria-hidden="true"><span class="gd-tab">{t.ui.tabFileSystem}</span><span class="gd-tab is-on">{t.ui.tabPacks}</span></div>
             <div class="gd-body">
               <div class="gd-row"><span class="gd-grow">{t.ui.contentPacks}</span><span class="gd-muted">{t.ui.workspace}</span></div>
-              <div class="gd-pack"><button type="button" class="kk-check" role="checkbox" aria-checked="true" aria-disabled="true" aria-label={t.packs.corePack}>Core</button><span class="gd-muted">id: core   engine: unspecified</span><span class="kk-req">{t.ui.required}</span></div>
+              <div class="gd-pack"><button type="button" class="kk-check" role="checkbox" aria-checked="true" aria-disabled="true" aria-label={t.packs.corePack}>Core</button><span class="gd-muted">id: core</span><span class="kk-req">{t.ui.required}</span></div>
               <div class="gd-pack"><button type="button" class="kk-check" role="checkbox" aria-checked="true" data-pack="my_game">My Game</button><span class="gd-muted">id: my_game   deps: core</span><span>{t.ui.writable}</span></div>
               <div class="gd-pack"><button type="button" class="kk-check" role="checkbox" aria-checked="true" data-pack="underground">Underground</button><span class="gd-muted">id: underground   deps: core</span><span>{t.ui.locked}</span></div>
             </div>

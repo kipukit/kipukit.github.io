@@ -89,6 +89,9 @@
 .gd-code .t { color: var(--gd-type); }
 .gd-code .u { color: var(--gd-user); }
 .gd-code .fn { color: var(--gd-fn); }
+.gd-code .m { color: #bce0ff; }
+.gd-code .r { color: #63c259; }
+.gd-code .a { color: #ffb373; }
 .gd-code .c { color: var(--gd-comment); }
 .gd-caret { display: inline-block; width: 2px; height: 18px; vertical-align: -4px; background: #e0e0e0; }
 .gd-pop {
@@ -105,7 +108,7 @@
 .gd-pop > span { display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 3px; color: #cdcfd2; }
 .gd-pop > span.is-on { background: #3b4a63; }
 .gd-pop i { width: 10px; height: 10px; border-radius: 2px; background: var(--gd-kw); flex: none; }
-.gd-pop i.is-flag { background: var(--gd-num); }
+.gd-pop i.is-value { background: var(--gd-num); }
 .gd-pop small { margin-left: auto; font: 12px/24px var(--gd-ui); color: var(--gd-muted); }
 
 .gd-tree { display: grid; font-size: 14px; line-height: 26px; }
