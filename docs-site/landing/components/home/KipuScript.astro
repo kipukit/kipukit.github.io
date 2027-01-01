@@ -1,0 +1,43 @@
+---
+import { around } from "../../lib/title.mjs";
+import Clip from "./Clip.astro";
+
+const { t, clip, guide } = Astro.props;
+const title = around(t.title, "name");
+const note = around(t.note, "command");
+---
+<section class="deep" id="kipuscript">
+  <div class="inner">
+    <div class="head"><h2>{title.before}<b>KipuScript</b>{title.after}</h2><p class="lead">{t.lead}</p></div>
+    <div class="columns">
+      <pre tabindex="0" role="group" aria-label={t.code}><code><span class="keyword">func</span> <span class="command">_interact</span>():
+  <span class="command">face</span>(<span class="value">$player</span>)
+  <span class="command">say</span>(<span class="text">"{t.hear}"</span>)
+  <span class="command">shake</span>()
+  <span class="keyword">if</span> <span class="command">confirm</span>(<span class="text">"{t.notice}"</span>):
+    <span class="command">say</span>(<span class="text">"{t.gift}"</span>)
+    <span class="command">give_item</span>(<span class="text">"potion"</span>, <span class="value">3</span>)</code></pre>
+      <p class="note">{note.before}<code>shake()</code>{note.after}</p>
+      <Clip name="script" label={t.clip} t={clip} />
+    </div>
+    <div class="row"><a class="btn hot" href={guide.href} hreflang={guide.hreflang}>{t.learn}</a><slot /></div>
+  </div>
+</section>
+
+<style>
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; align-items: start; }
+  .columns :global(.game) { grid-area: 1 / 2; }
+  .note { font-size: 16px; color: var(--cream); text-wrap: pretty; }
+  .note code { font: 400 15px/1 ui-monospace, "DejaVu Sans Mono", Menlo, monospace; color: var(--sky); }
+  pre { align-self: stretch; margin: 0; background: var(--night); border-radius: var(--r); padding: 16px 32px; font: 400 clamp(13.5px, 1.35vw, 18px)/2 ui-monospace, "DejaVu Sans Mono", Menlo, monospace; overflow: auto; display: flex; align-items: center; }
+  code { font: inherit; }
+  .keyword { color: var(--coral); }
+  .command { color: var(--sky); }
+  .text { color: #f0c987; }
+  .value { color: #9be0a8; }
+  @media (max-width: 900px) {
+    .columns { grid-template-columns: minmax(0, 1fr); }
+    .columns :global(.game) { grid-area: auto; margin-top: 10px; }
+    pre { padding: 20px 18px; }
+  }
+</style>

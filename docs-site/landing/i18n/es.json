@@ -4,30 +4,157 @@
     "og": "es_ES"
   },
   "meta": {
-    "title": "Kipukit: framework de RPG de criaturas para Godot",
-    "description": "Framework de código abierto para hacer RPG de criaturas con tiles en Godot 4. Trae scripts de eventos legibles, mapas por capas, packs de contenido y combates. Aún sin versión 1.0, con licencia MIT.",
-    "ogDescription": "Haz RPG de criaturas con tiles en Godot 4: scripts de eventos legibles, mapas por capas y packs de contenido."
+    "title": "Kipukit: framework para crear juegos de captura de monstruos en Godot",
+    "description": "Crea tu propio juego de captura de monstruos con Godot: mapas con varias alturas, combates, capturas y evoluciones, con piezas que puedes cambiar."
   },
   "nav": {
     "skip": "Saltar al contenido",
     "main": "Principal",
-    "editor": "Editor",
-    "heights": "Alturas",
-    "events": "Eventos",
+    "home": "Kipukit, inicio",
+    "maps": "Mapas",
+    "monsters": "Monstruos",
+    "battle": "Combate",
+    "kipuscript": "KipuScript",
     "packs": "Packs",
-    "database": "Base de datos",
-    "compare": "Comparativa",
-    "docs": "Docs",
-    "follow": "Síguelo en GitHub",
+    "docs": "Documentación",
     "language": "Idioma",
-    "menu": "Menú",
-    "quickActions": "Acciones rápidas"
+    "menu": "Menú"
   },
-  "hero": {
-    "kicker": "Gratis y de código abierto para Godot 4, aún sin 1.0",
-    "title": "Framework de RPG de criaturas para Godot",
+  "home": {
+    "hero": {
+      "note": "Gratis, para Godot 4. Próximamente, versión 1.0",
+      "title": "Tu framework para crear juegos de captura de monstruos",
+      "lead": "Pinta los mapas, inventa los monstruos y cambia las piezas que quieras, sin salir de Godot.",
+      "docs": "Leer la documentación",
+      "clip": "Un combate entre dos monstruos en un juego hecho con Kipukit"
+    },
+    "video": {
+      "watch": "Ver el vídeo",
+      "play": "Ver el vídeo de presentación, 1 minuto y 22 segundos",
+      "title": "Vídeo de presentación de Kipukit",
+      "close": "Cerrar"
+    },
+    "maps": {
+      "title": "Todas las capas y alturas que quieras",
+      "lead": "Añade las capas de dibujo que te hagan falta y ponlas a la altura que quieras: puentes, cuevas, tejados, torres. No hay un número fijo.",
+      "stack": "Un mapa separado en sus capas, una encima de otra",
+      "layers": {
+        "more": "Y las que añadas",
+        "treetops": "Copas",
+        "bridge": "Puente",
+        "objects": "Objetos",
+        "path": "Camino",
+        "ground": "Suelo"
+      },
+      "above": "por encima",
+      "height": "altura {h}",
+      "over": {
+        "title": "Por encima",
+        "height": "Altura 1",
+        "clip": "El personaje cruza el puente por encima"
+      },
+      "under": {
+        "title": "Por debajo",
+        "height": "Altura 0",
+        "clip": "El personaje pasa por debajo del puente"
+      },
+      "demo": "Prueba las alturas"
+    },
+    "monsters": {
+      "title": "Añade cualquier monstruo que quieras",
+      "lead": "Escribes su nombre, eliges su tipo y sus ataques, y le pones tu dibujo. En el estilo que más te guste.",
+      "form": "La base de datos de Kipukit en Godot: la lista de monstruos y la ficha de Chispito, de tipo fuego",
+      "styles": {
+        "cartoon": "Combate con estilo de dibujos animados: dos monstruos de colores y botones redondos",
+        "fantasy": "Combate de fantasía en píxeles: un esqueleto y un lobo de hueso, con marcos dorados",
+        "twoTone": "Combate en verde y negro, como en una consola antigua: un elefante y un caracol",
+        "silhouettes": "Combate de siluetas: un grifo y un guiverno, con una interfaz de líneas finas"
+      },
+      "demo": "Prueba la base de datos"
+    },
+    "battle": {
+      "title": "Combate moderno, ya listo",
+      "lead": "Combates por turnos, capturas y evoluciones. Elige una y mírala en un juego hecho con Kipukit.",
+      "choose": "Elige qué ver",
+      "battles": {
+        "name": "Combates",
+        "clip": "Un combate por turnos"
+      },
+      "captures": {
+        "name": "Capturas",
+        "clip": "La captura de un monstruo"
+      },
+      "evolutions": {
+        "name": "Evoluciones",
+        "clip": "La evolución de un monstruo"
+      }
+    },
+    "kipuscript": {
+      "title": "{name} da vida a tus mapas",
+      "lead": "Un lenguaje claro para contar qué dice y qué hace cada personaje. Se lee casi como el guion de la escena.",
+      "code": "Ejemplo de KipuScript",
+      "hear": "¿Oyes eso?",
+      "notice": "¿Lo has notado?",
+      "gift": "¡Toma, para el susto!",
+      "note": "{command} es un comando propio de este juego. Los tuyos se usan igual.",
+      "clip": "La misma escena en el juego: el personaje habla y el mapa tiembla",
+      "learn": "Aprender KipuScript",
+      "demo": "Mira cómo funcionan los eventos"
+    },
+    "pieces": {
+      "title": "Cambia las piezas que quieras",
+      "lead": "Kipukit es un sistema de engranajes: las pantallas, las evoluciones o el guardado son piezas. Tu pack puede poner otros botones, en otro sitio, y enseñar la vida con corazones.",
+      "choose": "Interfaz del combate",
+      "builtIn": "De serie",
+      "yours": "Con tu pack",
+      "guide": "Cómo se cambia una pantalla",
+      "builtInImage": "El combate con la interfaz de serie",
+      "yoursImage": "El mismo combate con la interfaz de un pack: botones en columna y vida en corazones",
+      "demo": "Mira cómo funcionan los packs"
+    },
+    "platforms": {
+      "title": "Gratis, de código abierto y multiplataforma",
+      "lead": "Exporta tu juego a cualquier plataforma compatible con Godot, con soporte oficial para Windows, Linux, Android y web. Sin comisiones y con todo a tu alcance para cambiarlo: tu juego, tus decisiones.",
+      "desktop": "Windows y Linux",
+      "desktopImage": "Un combate en un monitor",
+      "mobile": "Android",
+      "mobileImage": "Un mapa en un móvil",
+      "web": "Web",
+      "webImage": "Una captura en un navegador"
+    },
+    "closing": {
+      "title": "Próximamente, versión {version}",
+      "lead": "Será de código abierto. Por ahora el código no es público.",
+      "youtube": "Seguir en YouTube",
+      "github": "Ver GitHub"
+    },
+    "clip": {
+      "pause": "Pausar el clip",
+      "play": "Reproducir el clip"
+    }
+  },
+  "howItWorks": {
+    "title": "Cómo funciona Kipukit: pruébalo en el navegador",
+    "description": "Prueba Kipukit sin instalar nada: el editor de mapas, las alturas, los eventos, los packs y la base de datos, en demostraciones interactivas.",
+    "heading": "Cómo funciona Kipukit",
+    "lead": "Cada parte tiene su demostración interactiva. Pruébalas aquí mismo, sin instalar nada.",
+    "jump": "Demostraciones"
+  },
+  "comparison": {
+    "title": "Kipukit y Essentials en RPG Maker XP: comparativa",
+    "description": "Comparativa de Kipukit y Essentials en RPG Maker XP: capas de los mapas, datos del juego, eventos, añadidos y motor."
+  },
+  "demos": {
+    "title": "Prueba el editor",
     "lead": "Kipukit lleva al editor de Godot todo lo que necesita un RPG de criaturas: el mapa del mundo, los combates, las capturas y las partidas guardadas. Los mapas, los eventos y los datos del juego se editan ahí, y tu juego es un pack que guardas en git.",
-    "tryEditor": "Prueba el editor"
+    "nav": {
+      "editor": "Editor",
+      "heights": "Alturas",
+      "events": "Eventos",
+      "packs": "Packs",
+      "gears": "Engranajes",
+      "database": "Base de datos"
+    }
   },
   "editor": {
     "label": "Réplica interactiva de los editores de mapas y de eventos de Kipukit",
@@ -147,13 +274,13 @@
     "addField": "Añadir campo",
     "removeField": "Quitar {name}",
     "className": "Nombre de la clase",
-    "keyword": "Palabra clave del comando",
+    "keyword": "Nombre del comando",
     "fieldName": "Nombre del campo {n}",
     "fieldType": "Tipo del campo {n}",
     "fieldValue": "Valor por defecto del campo {n}",
     "form": "Formulario de la pieza, montado con sus campos exportados",
     "picker": "Piezas que ofrece la lista del editor",
-    "source": "Tercera línea del script del actor",
+    "source": "Última línea del script del actor",
     "suggestions": "Sugerencias",
     "inn": "Una noche aquí cuesta 20 monedas.",
     "happening": "Qué está pasando",
@@ -166,33 +293,33 @@
     },
     "status": {
       "move": "SapSiphonEffect extiende MoveEffect. El panel Database lo ofrece en los efectos de cualquier movimiento, junto a los que trae Kipukit, y monta su formulario con los campos exportados. Chance y Effect Target vienen de MoveEffect.",
-      "evo": "MoltHuskEffect extiende EvolutionEffect. Kipukit no trae ningún efecto de evolución de serie, así que la lista solo ofrece el tuyo. Item es un recurso, y el formulario le pone un selector.",
-      "event": "EventActionRest extiende EventAction y declara su palabra clave, rest. En el script de un actor, rest sale en las sugerencias junto a los comandos de serie.",
+      "evo": "MoltHuskEffect extiende EvolutionEffect. La lista lo ofrece junto a RemoveBagItemEffect, el efecto de evolución que trae Kipukit. Item es un recurso, y el formulario le pone un selector.",
+      "event": "EventActionRest extiende EventAction y declara su comando, rest. En el script de un actor, rest sale en las sugerencias junto a los comandos de serie.",
       "renamed": "El campo se llama ahora {name}, y su fila del formulario, {label}. El código que lo usa cambia con él.",
-      "renamedEvent": "El campo se llama ahora {name}, y el código que lo usa cambia con él. Una acción de evento no tiene formulario: su valor sale de la línea que escribes.",
+      "renamedEvent": "El campo se llama ahora {name}, y el código que lo usa cambia con él. Una acción de evento no tiene formulario: su valor sale de la llamada que escribes.",
       "typed": "{name} es ahora {type}, y el formulario le pone {control}.",
-      "typedEvent": "{name} es ahora {type}. Una acción de evento no tiene formulario: le da valor compile_event, con lo que lee de la línea.",
+      "typedEvent": "{name} es ahora {type}. Una acción de evento no tiene formulario: el script le da valor si event_signatures lo declara.",
       "skipped": "El formulario del panel no tiene control para {type}, así que {name} no sale en él. Ese campo se edita en el Inspector.",
       "value": "Cada pieza nueva empieza con {name} en {value}, y el formulario arranca ahí.",
-      "valueEvent": "Si la línea no trae número, {name} se queda en {value}.",
+      "valueEvent": "Si la llamada no trae número, {name} se queda en {value}.",
       "added": "Campo nuevo: el formulario gana una fila, {label}, con {control}. Cambia su tipo y verás cómo cambia el control.",
-      "addedEvent": "Campo nuevo, {name}. Solo tomará otro valor si compile_event lo lee de la línea.",
+      "addedEvent": "Campo nuevo, {name}. Un script solo podrá darle otro valor si event_signatures lo declara.",
       "removed": "Sin {name}, el formulario pierde su fila.",
       "removedEvent": "Sin {name}, la acción tiene un campo menos.",
       "edited": "Ese valor se guarda en el recurso que usa la pieza, no en el script.",
       "classRenamed": "La clase se llama ahora {name}. La lista la ordena por su nombre, con la etiqueta de su pack.",
-      "classEvent": "La clase se llama ahora {name}. Las sugerencias no cambian: el compilador busca la palabra clave, no el nombre de la clase.",
+      "classEvent": "La clase se llama ahora {name}. Las sugerencias no cambian: el compilador busca el nombre del comando, no el de la clase.",
       "classTaken": "Ya hay una clase {name} en el proyecto, así que vuelve el nombre anterior.",
       "badName": "{name} no vale como nombre en GDScript, así que vuelve el anterior.",
-      "keyword": "La palabra clave es ahora {keyword}: es lo que sale en las sugerencias y lo que escribes al principio de la línea.",
-      "noKeyword": "Sin palabra clave, la acción no se puede escribir en un script de eventos. Sale de las sugerencias.",
-      "reserved": "{keyword} es una palabra reservada del lenguaje: el comando no se registra y Godot avisa del error.",
-      "claimed": "{keyword} ya es de otro comando: Godot avisa del choque y solo uno de los dos se queda la palabra.",
-      "suggest": "Las sugerencias salen de las palabras clave de cada clase que extiende EventAction: las de serie y la tuya.",
-      "picked": "{keyword} entra en la línea. Escribe un número detrás y compile_event lo pondrá en {name}.",
-      "compiled": "compile_event lee la línea y pone {value} en {name}.",
-      "noArg": "Sin número detrás, {name} se queda en {value}, su valor por defecto.",
-      "unknown": "Ningún comando tiene la palabra clave {word}, así que el compilador da «unknown command»."
+      "keyword": "El comando se llama ahora {keyword}: es lo que sale en las sugerencias y lo que escribes en el script.",
+      "noKeyword": "Sin nombre, el comando no se puede escribir en un script. Sale de las sugerencias.",
+      "reserved": "{keyword} es una palabra del lenguaje, así que un script no puede usarla para llamar a tu comando. Elige otra.",
+      "claimed": "Kipukit ya trae un comando {keyword}. Los scripts de tu pack usan el tuyo, y los de otros packs siguen con el de serie.",
+      "suggest": "Las sugerencias salen de los comandos que declara cada clase que extiende EventAction: las de serie y la tuya.",
+      "picked": "{keyword} entra en la línea con sus paréntesis. Escribe un número dentro y llegará a {name}.",
+      "compiled": "El compilador lee la llamada y pone {value} en {name}.",
+      "noArg": "Sin número entre los paréntesis, {name} se queda en {value}, su valor por defecto.",
+      "unknown": "Ningún comando se llama {word}, así que el editor lo subraya como error."
     }
   },
   "packs": {
@@ -386,21 +513,19 @@
     "rows": [
       { "label": "Capas de tiles por mapa", "them": "3", "us": "Todas las que añadas, cada una a su altura" },
       { "label": "Datos del juego", "them": "Archivos PBS .txt que se editan a mano. Algunos tienen editor en el menú Debug del juego en marcha", "us": "Una pestaña Database en el editor de Godot: un formulario por entrada, avisos de datos rotos y el pack de cada entrada" },
-      { "label": "Mapas y eventos", "them": "Archivos binarios .rxdata", "us": "Archivos de texto: .tscn, .tres, .gd" },
+      { "label": "Mapas y eventos", "them": "Archivos binarios .rxdata", "us": "Archivos de texto: .tscn, .tres, .gd, .kps" },
       { "label": "Añadidos", "them": "Plugins que parchean los scripts de Ruby y pueden chocar entre sí", "us": "Packs que activas y comandos que Kipukit encuentra solo" },
       { "label": "Motor", "them": "RPG Maker XP, de pago y de código cerrado", "us": "Godot 4, gratis y de código abierto" }
     ]
   },
   "footer": {
-    "title": "Sigue a Kipukit de camino a la 1.0",
-    "text": "Todavía no hay ninguna versión publicada. La primera se abrirá en el editor estándar de Godot {godotVersion} y funcionará sin conexión.",
-    "lede": "RPG de criaturas, hechos en Godot.",
-    "onThisPage": "En esta página",
-    "project": "Proyecto",
+    "label": "Pie",
+    "tagline": "Kipukit, framework para Godot",
     "documentation": "Documentación",
-    "brandKit": "Kit de marca",
-    "licence": "Licencia MIT",
-    "tiles": "Tiles: Kenney (CC0).",
+    "howItWorks": "Cómo funciona",
+    "comparison": "Comparativa",
+    "brandKit": "Marca",
+    "credits": "Monstruos y personajes: Kenney, LuizMelo, Hexany Ives y Atari Boy (CC0). Siluetas: Lorc y Delapouite, game-icons.net (CC BY 3.0).",
     "godot": "Kipukit no está afiliado a la Godot Foundation ni cuenta con su respaldo.",
     "community": "Traducción de la comunidad. ¿Ves un error? Propón una corrección en GitHub."
   },
@@ -436,12 +561,12 @@
     "layers": "Layers",
     "actors": "Actors",
     "collision": "Collision",
-    "interactSource": "Interact Source",
-    "enterTileSource": "Enter Tile Source",
-    "loopSource": "Loop Source",
+    "states": "States",
+    "scriptFile": "Script File",
     "suggestCommand": "command",
     "suggestKeyword": "keyword",
-    "suggestFlag": "flag",
+    "suggestVariable": "variable",
+    "suggestActor": "actor",
     "noChanges": "no changes",
     "tabFileSystem": "FileSystem",
     "tabPacks": "Packs",

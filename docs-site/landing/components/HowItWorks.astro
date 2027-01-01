@@ -1,0 +1,64 @@
+---
+import { strings } from "../lib/i18n.mjs";
+import { howItWorks } from "../lib/pages.mjs";
+import Demos from "./Demos.astro";
+import Intro from "./Intro.astro";
+import Page from "./Page.astro";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const t = strings[locale];
+const kit = { "data-type": "software", "data-radius": "sharp", "data-ground": "sand", "data-buttons": "pill", "data-motion": true };
+---
+<Page locale={locale} path={howItWorks} title={t.howItWorks.title} description={t.howItWorks.description} htmlAttributes={kit}>
+  <Fragment slot="head">
+    <meta name="site-kind" content="software">
+    <meta name="page-type" content="software">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/system.css">
+    <link rel="stylesheet" href="/assets/ui/cards.css">
+    <link rel="stylesheet" href="/assets/motion/motion.css">
+    <link rel="stylesheet" href="/assets/layout/layout.css">
+    <style is:inline>
+:root {
+  --p-bg: #0e2a30; --p-surface: #193238; --p-ink: #f5efe3; --p-muted: #8fd3da;
+  --p-accent: #ff6b4a; --p-accent-ink: #0e2a30; --p-action: #ff6b4a; --p-action-ink: #0e2a30;
+  --p-inv-bg: #f5efe3; --p-inv-surface: #e3e0d5; --p-inv-ink: #12343a; --p-inv-muted: #2a6f78;
+  --p-inv-accent: #0e2a30; --p-inv-accent-ink: #f5efe3; --p-inv-action: #0e2a30; --p-inv-action-ink: #f5efe3;
+  --font-display: "Sora", system-ui, sans-serif;
+  --font-text: "Sora", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --display-weight: 800;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --ly-scale: 0.9;
+  --gut: clamp(20px, 5vw, 80px);
+  --container: calc(1280px - 2 * var(--gut));
+}
+html[data-ground="sand"] { --ground-bg: #f5efe3; --ground-surface: #fbf7ef; --ground-ink: #12343a; --ground-muted: #2a6f78; --ground-accent: #2a9ba8; }
+    </style>
+    <link rel="stylesheet" href="/assets/moments/liquid-type/moment.css">
+    <link rel="stylesheet" href="/css/kipukit.css">
+    <script is:inline>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+    <link rel="modulepreload" href="/assets/moments/moments.js">
+    <link rel="modulepreload" href="/assets/moments/lib.js">
+    <link rel="modulepreload" href="/assets/moments/liquid-type/moment.js">
+  </Fragment>
+  <Intro title={t.howItWorks.heading} lead={t.howItWorks.lead}>
+    <nav aria-label={t.howItWorks.jump}>
+      {Object.entries(t.demos.nav).map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+    </nav>
+  </Intro>
+  <Demos t={t} />
+</Page>
+
+<style>
+  nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+  nav a { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 20px; border-radius: 14px; background: var(--dark); color: var(--cream); font-weight: 700; font-size: 16px; line-height: 1.2; text-decoration: none; }
+  nav a:hover { background: #1b444c; }
+</style>

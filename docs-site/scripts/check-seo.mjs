@@ -3,6 +3,7 @@ import { access, readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { godotVersion, siteUrl, socialImage } from "../site.mjs";
+import { comparison, howItWorks, pages } from "../landing/lib/pages.mjs";
 import { link, meta, tags } from "./lib/html-tags.mjs";
 import { isLanguageCode, languageTag } from "./lib/language-code.mjs";
 import { children, child, parseXml } from "./lib/xml.mjs";
@@ -50,9 +51,10 @@ const locales = (await readdir(new URL("../landing/i18n/", import.meta.url)))
   .map((name) => name.slice(0, -5));
 const landings = Object.fromEntries(locales.map((locale) => [locale, locale === "en" ? "/" : `/${locale}/`]));
 assert.deepEqual((await sitemapLinks("sitemap-landing.xml", "urlset", "url")).sort(),
-  Object.values(landings).map((path) => siteUrl + path).sort());
+  Object.values(landings).flatMap((path) => pages.map((page) => siteUrl + path + page)).sort());
 
-for (const [locale, path] of Object.entries(landings)) {
+for (const [locale, home] of Object.entries(landings)) for (const page of pages) {
+  const path = home + page;
   const html = await read(path + "index.html");
   const canonical = siteUrl + path;
   assert.equal(tags(html, "html")[0].lang, languageTag(locale), path);
@@ -64,10 +66,21 @@ for (const [locale, path] of Object.entries(landings)) {
   checkSocialImage(html, path);
   const alternates = alternateLinks(html);
   assert.deepEqual(Object.fromEntries(alternates.map(({ hreflang, href }) => [hreflang, href])), {
-    ...Object.fromEntries(locales.map((code) => [languageTag(code), siteUrl + landings[code]])),
-    "x-default": `${siteUrl}/`,
+    ...Object.fromEntries(locales.map((code) => [languageTag(code), siteUrl + landings[code] + page])),
+    "x-default": `${siteUrl}/${page}`,
   });
 
+  const docsLocale = [locale, locale.split("_")[0]].find((code) => code !== "en" && latestFiles.includes(code));
+  const docsHref = docsLocale ? `/docs/latest/${docsLocale}/` : "/docs/latest/";
+  const docsLinks = tags(html, "a").filter(({ href }) => href?.startsWith("/docs/"));
+  assert.ok(docsLinks.every(({ href, hreflang }) => href.startsWith(docsHref) && hreflang === languageTag(docsLocale ?? "en")), path);
+  const guides = page === "" ? ["guides/custom_screens/", "guides/event_system/"] : [];
+  assert.deepEqual([...new Set(docsLinks.map(({ href }) => href))].sort(), ["", ...guides].map((guide) => docsHref + guide), path);
+  const pageLinks = tags(html, "a").map(({ href }) => href);
+  for (const other of [howItWorks, comparison]) assert.ok(pageLinks.includes(home + other), `${path} does not link to ${other}`);
+  assert.doesNotMatch(html, /\bMIT\b/, path);
+
+  if (page !== "") continue;
   const data = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1]);
   assert.equal(data["@context"], "https://schema.org", path);
   const [software, organization] = data["@graph"];
@@ -75,19 +88,13 @@ for (const [locale, path] of Object.entries(landings)) {
   assert.equal(software.applicationCategory, "DeveloperApplication", path);
   assert.equal(software.runtimePlatform, `Godot ${godotVersion}`, path);
   assert.equal(software.offers.price, 0, path);
-  assert.equal(software.license, "https://spdx.org/licenses/MIT.html", path);
+  assert.equal(software.license, undefined, path);
   assert.equal(software.url, canonical, path);
   assert.equal(software.image, socialImage.url, path);
   assert.equal(organization["@type"], "Organization", path);
   assert.equal(organization.logo, `${siteUrl}/brand/kipukit_logo.svg`, path);
   assert.deepEqual(organization.sameAs, ["https://github.com/kipukit"], path);
   assert.equal(software.publisher["@id"], organization["@id"], path);
-
-  const docsLocale = [locale, locale.split("_")[0]].find((code) => code !== "en" && latestFiles.includes(code));
-  const docsHref = docsLocale ? `/docs/latest/${docsLocale}/` : "/docs/latest/";
-  const docsLinks = tags(html, "a").filter(({ href }) => href?.startsWith("/docs/"));
-  assert.equal(docsLinks.length, 2, path);
-  assert.ok(docsLinks.every(({ href, hreflang }) => href === docsHref && hreflang === languageTag(docsLocale ?? "en")), path);
 }
 
 const { versions } = JSON.parse(await read("docs/versions.json"));

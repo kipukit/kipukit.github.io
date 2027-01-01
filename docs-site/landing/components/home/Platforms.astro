@@ -1,0 +1,34 @@
+---
+const { t } = Astro.props;
+---
+<section class="coral">
+  <div class="inner">
+    <h2>{t.title}</h2>
+    <p class="lead">{t.lead}</p>
+    <div class="devices">
+      <figure class="desktop"><div><img src="/art/home/battle_hearts.webp" alt={t.desktopImage} width="960" height="540" loading="lazy"></div><i></i><i></i><figcaption>{t.desktop}</figcaption></figure>
+      <figure class="phone"><div><img src="/art/home/bridge_under.webp" alt={t.mobileImage} width="960" height="540" loading="lazy"></div><figcaption>{t.mobile}</figcaption></figure>
+      <figure class="browser"><div><img src="/art/home/capture.webp" alt={t.webImage} width="960" height="540" loading="lazy"></div><figcaption>{t.web}</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  h2 { font-size: max(clamp(32px, 10vw, 36px), min(6.8vw, 88px)); }
+  .devices { display: grid; grid-template-columns: 42fr 29fr 29fr; gap: clamp(18px, 3vw, 44px); align-items: end; margin-top: clamp(40px, 5vw, 64px); }
+  figcaption { font-weight: 800; font-size: clamp(20px, 2.1vw, 30px); letter-spacing: -.02em; margin-top: 20px; text-align: center; }
+  .devices img { width: 100%; height: 100%; object-fit: cover; }
+  .desktop div { border: clamp(8px, 1.1vw, 16px) solid var(--dark); border-radius: 18px; overflow: hidden; aspect-ratio: 16/9; background: var(--dark); }
+  .desktop i { display: block; width: 22%; height: clamp(18px, 3vw, 40px); margin: 0 auto; background: var(--dark); }
+  .desktop i + i { width: 42%; height: 12px; border-radius: 8px 8px 0 0; }
+  .phone div { border: clamp(6px, .8vw, 11px) solid var(--dark); border-radius: 26px; overflow: hidden; aspect-ratio: 18.5/9; background: var(--dark); }
+  .phone img { border-radius: 14px; }
+  .browser div { border: clamp(5px, .6vw, 9px) solid var(--dark); border-radius: 16px; overflow: hidden; background: var(--dark); }
+  .browser div::before { content: ""; display: block; height: 34px; background: radial-gradient(circle at 18px 15px, var(--coral) 6px, transparent 6.5px), radial-gradient(circle at 38px 15px, var(--sky) 6px, transparent 6.5px), radial-gradient(circle at 58px 15px, var(--cream) 6px, transparent 6.5px), linear-gradient(var(--teal), var(--teal)) 82px 6px / calc(100% - 92px) 18px no-repeat; }
+  .browser img { height: auto; aspect-ratio: 4/3; border-radius: 6px; }
+  @media (max-width: 900px) {
+    .devices { grid-template-columns: 55fr 45fr; gap: 26px 14px; }
+    .desktop { grid-column: 1 / -1; }
+    figcaption { margin-top: 12px; }
+  }
+</style>

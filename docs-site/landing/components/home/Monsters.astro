@@ -1,0 +1,35 @@
+---
+const { t } = Astro.props;
+const styles = [
+  ["cartoon", t.styles.cartoon],
+  ["fantasy", t.styles.fantasy],
+  ["two_tone", t.styles.twoTone],
+  ["silhouettes", t.styles.silhouettes],
+];
+---
+<section class="cream" id="monsters">
+  <div class="inner">
+    <div class="columns">
+      <div>
+        <h2>{t.title}</h2>
+        <p class="lead">{t.lead}</p>
+        <slot />
+      </div>
+      <img class="form" src="/art/home/database.webp" alt={t.form} width="1000" height="430" loading="lazy">
+    </div>
+    <div class="styles">
+      {styles.map(([name, alt]) => <img src={`/art/home/style_${name}.webp`} alt={alt} width="1280" height="720" loading="lazy">)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .form { border-radius: var(--r); width: 100%; height: auto; }
+  .styles { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 56px; }
+  .styles img { width: 100%; height: auto; border-radius: var(--r); }
+  @media (max-width: 900px) {
+    .columns { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .styles { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 32px; }
+  }
+</style>

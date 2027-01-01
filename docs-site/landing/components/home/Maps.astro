@@ -1,0 +1,55 @@
+---
+import Clip from "./Clip.astro";
+
+const { t, clip } = Astro.props;
+const layers = ["ground", "path", "objects", "deck", "top"];
+const level = (h: number) => t.height.replace("{h}", String(h));
+---
+<section class="sky" id="maps">
+  <div class="inner">
+    <div class="head"><h2>{t.title}</h2><p class="lead">{t.lead}</p></div>
+    <div class="stack">
+      <div class="iso" role="img" aria-label={t.stack}>
+        {layers.map((layer, n) => <img style={`--n: ${n}`} src={`/art/home/layer_${layer}.webp`} alt="" width="640" height="416" loading="lazy">)}
+      </div>
+      <ul class="names">
+        <li class="more">{t.layers.more}</li>
+        <li>{t.layers.treetops}<small>{t.above}</small></li>
+        <li class="up">{t.layers.bridge}<small>{level(1)}</small></li>
+        <li>{t.layers.objects}<small>{level(0)}</small></li>
+        <li>{t.layers.path}<small>{level(0)}</small></li>
+        <li>{t.layers.ground}<small>{level(0)}</small></li>
+      </ul>
+    </div>
+    <div class="two">
+      <figure><Clip name="bridge_over" label={t.over.clip} t={clip} /><figcaption>{t.over.title}<small>{t.over.height}</small></figcaption></figure>
+      <figure><Clip name="bridge_under" label={t.under.clip} t={clip} /><figcaption class="under">{t.under.title}<small>{t.under.height}</small></figcaption></figure>
+    </div>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .stack { position: relative; height: clamp(330px, 46vw, 640px); margin: 0 0 clamp(28px, 4vw, 56px); }
+  .iso { position: absolute; left: 33%; top: 66%; width: clamp(250px, 46vw, 640px); aspect-ratio: 640/416; transform: translate(-50%, -50%) rotateX(56deg) rotateZ(-34deg); transform-style: preserve-3d; }
+  .iso img { --gap: clamp(30px, 5vw, 72px); position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; transform: translateZ(calc(var(--n) * var(--gap))); }
+  .iso img:not(:first-child) { background: rgba(245, 239, 227, .16); outline: 2px solid rgba(14, 42, 48, .45); }
+  .iso img:first-child { outline: 2px solid var(--dark); }
+  .names { position: absolute; right: 0; top: 50%; transform: translateY(-50%); list-style: none; padding: 0; display: grid; gap: 10px; width: 27%; }
+  .names li { background: var(--dark); color: var(--cream); border-radius: 12px; padding: 12px 18px; font-weight: 700; font-size: clamp(15px, 1.4vw, 19px); display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .names small { font-weight: 500; font-size: 14px; white-space: nowrap; }
+  .names .up { background: var(--coral); color: var(--dark); }
+  .names .more { background: none; color: var(--night); box-shadow: inset 0 0 0 2px var(--dark); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  figcaption { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; background: var(--dark); color: var(--cream); border-radius: 12px; padding: 10px 16px 11px; font-weight: 700; font-size: 18px; line-height: 1.2; }
+  figcaption.under { background: var(--coral); color: var(--dark); }
+  figcaption small { font-weight: 500; font-size: 14px; }
+  @media (max-width: 900px) {
+    .stack { height: auto; margin-bottom: 20px; }
+    .iso { position: relative; left: 50%; top: 0; width: 76%; margin: 38% 0 8%; transform: translateX(-50%) rotateX(56deg) rotateZ(-34deg); }
+    .iso img { --gap: 8.5vw; }
+    .names { position: static; transform: none; width: auto; gap: 6px; }
+    .names li { padding: 8px 16px; }
+    .two { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  }
+</style>

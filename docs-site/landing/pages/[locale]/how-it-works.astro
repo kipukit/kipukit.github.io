@@ -1,0 +1,9 @@
+---
+import HowItWorks from "../../components/HowItWorks.astro";
+import { defaultLocale, locales } from "../../lib/i18n.mjs";
+
+export function getStaticPaths() {
+  return locales.filter((locale) => locale !== defaultLocale).map((locale) => ({ params: { locale } }));
+}
+---
+<HowItWorks locale={Astro.params.locale} />

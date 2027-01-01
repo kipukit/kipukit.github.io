@@ -4,14 +4,20 @@ Kipukit website: a monster-taming RPG framework for Godot.
 
 The site is one GitHub Pages deployment with two parts:
 
-- the landing page at `/` (English), `/es/` (Spanish) and `/ca/` (Catalan): one Astro page rendered once per language from `docs-site/landing/`, plus static files tracked at the repository root;
+- the landing pages, in English at `/`, Spanish at `/es/` and Catalan at `/ca/`: the home page, `how-it-works/` (the interactive demos) and `comparison/`, rendered by Astro once per language from `docs-site/landing/`, plus static files tracked at the repository root;
 - the documentation at `/docs/`: an [Astro Starlight](https://starlight.astro.build) project in `docs-site/`, generated from the engine repository ([kipukit/kipukit](https://github.com/kipukit/kipukit), private) and built once per version.
 
 Generated content is never committed. `docs-site/src/content/docs`, `docs-site/src/generated`, `docs-site/public/images`, `docs-site/dist`, `docs-site/dist-landing` and `_site` are build outputs.
 
 ## Landing page
 
-The page is `docs-site/landing/components/Landing.astro`, built by its own Astro config (`docs-site/landing.config.mjs`, apart from Starlight) with Astro's i18n routing: English at `/`, every other language at `/<locale>/`. Its stylesheet, script, map tiles, brand files and design system files stay at the repository root and are copied as they are.
+The pages are `Home.astro`, `HowItWorks.astro` and `Comparison.astro` in `docs-site/landing/components/`, built by their own Astro config (`docs-site/landing.config.mjs`, apart from Starlight) with Astro's i18n routing: English at `/`, every other language at `/<locale>/`, with the same path for a page in every language. `Page.astro` gives them the head, the header and the footer. Images, clips, the font, brand files and the stylesheet, script and design system files of the demos stay at the repository root and are copied as they are, so a new file shows in a build once git tracks it.
+
+`landing/lib/pages.mjs` lists the pages, for the sitemap and `check-seo.mjs`, and where the old anchors of the home page (`#editor`, `#heights`, `#events`, `#database`, `#compare`) lead now.
+
+`videoUrl` and `youtubeUrl` in `docs-site/site.mjs` are the presentation video and the channel, empty until they are published. With a `videoUrl` (any YouTube address of the video) the hero shows "Watch the video" and a play button, which open it in a dialog; with a `youtubeUrl` the end of the page links to the channel.
+
+Only the how it works page loads the styles and scripts of the demos (`assets/`, `css/kipukit.css`, `js/editor.js`). The rules of `landing/styles/site.css` apply inside an element with the class `site`, so they do not reach the demos.
 
 To build and preview only the landing (no engine or Godot needed):
 
@@ -25,9 +31,9 @@ Then open <http://localhost:8000/>, <http://localhost:8000/es/> and <http://loca
 
 ### Languages
 
-Every word on the page comes from one JSON file per language in `docs-site/landing/i18n/` (`en.json`, `es.json`, `ca.json`): the title, description and social tags, the copy, the table, the aria labels, and the strings the working panels show (the demo button, the dialogue in the sample event script). The page embeds the panel strings as JSON and `js/editor.js` reads them from there. Code, KipuScript commands, flag names and GDScript stay in English in every language, and so do the labels that name editor UI (Map, Layers, Database, Species...) because the Kipukit editor plugins are English only; they are still in the files so they can follow when the plugins are translated.
+Every word on the page comes from one JSON file per language in `docs-site/landing/i18n/` (`en.json`, `es.json`, `ca.json`): the title, description and social tags, the copy, the table, the aria labels, and the strings the working panels show (the demo button, the dialogue in the sample event script). The how it works page embeds the panel strings as JSON and `js/editor.js` reads them from there. Code, KipuScript commands, flag names and GDScript stay in English in every language, and so do the labels that name editor UI (Map, Layers, Database, Species...) because the Kipukit editor plugins are English only; they are still in the files so they can follow when the plugins are translated.
 
-To add a language, copy `en.json` to `<code>.json` and translate it: the config reads the folder, so the page appears at `/<code>/` with its `lang`, `hreflang` alternates and a link in the language switcher, which lists every other language. The code is spelled as in the engine's guides folders: lowercase, two or three letters, then `_` and the region or script for a variant (`fr`, `pt_br`, `zh_hans`); `lang` and `hreflang` get the BCP 47 form (`pt-BR`). A docs page in `pt_br` links back to `/pt_br/`, or to `/pt/` when only that exists, or to `/`.
+To add a language, copy `en.json` to `<code>.json` and translate it: the config reads the folder, so the pages appear under `/<code>/` with its `lang`, `hreflang` alternates and a link in the language switcher, which lists every other language. The code is spelled as in the engine's guides folders: lowercase, two or three letters, then `_` and the region or script for a variant (`fr`, `pt_br`, `zh_hans`); `lang` and `hreflang` get the BCP 47 form (`pt-BR`). A docs page in `pt_br` links back to `/pt_br/`, or to `/pt/` when only that exists, or to `/`.
 
 Every language is laid over `en.json` key by key (`landing/lib/i18n.mjs`), so a string a language does not have yet shows in English. `npm test` checks the files: the languages in `maintained.mjs` have every key of `en.json` in the same order; any other language may miss keys (the test prints a warning listing them) but may not add keys. In every file the strings are not empty, keep the `{placeholders}` of `en.json`, have no em dash and no `<` or `>` (the page does not take HTML; `js/editor.js` escapes the strings anyway), and the demo lines fit in a KipuScript string. The Docs links open the latest docs directly in the landing's language when available, with English as the fallback.
 
@@ -37,18 +43,24 @@ Every language is laid over `en.json` key by key (`landing/lib/i18n.mjs`), so a 
 
 | Path | Contents |
 | --- | --- |
-| `docs-site/landing/components/Landing.astro` | The page, with the Godot editor mock-ups |
+| `docs-site/landing/components/Home.astro`, `components/home/` | The home page and its sections; `Clip.astro` is a clip with its pause button |
+| `docs-site/landing/components/HowItWorks.astro` | The demos page: the styles and scripts they need, and `Demos.astro` with the Godot editor mock-ups and the interactive explainers |
+| `docs-site/landing/components/Comparison.astro` | The comparison table |
+| `docs-site/landing/components/Page.astro`, `SiteHeader.astro`, `SiteFooter.astro`, `Intro.astro` | What the pages share |
+| `docs-site/landing/styles/site.css`, `docs-site/landing/scripts/home.js` | The shared styles, and the clips, battle picker, pack switch and video dialog of the home page |
 | `docs-site/landing/components/GearSystem.astro` | The interactive system of gears in the Packs section: switch two packs on and off and watch their gears mesh with the Kipukit core, cover a default gear or add new ones |
 | `docs-site/landing/components/HeightsExplainer.astro` | The interactive gorge after the Editor: a map with three heights (river, bridge, aqueduct) and a character on each, inside a world of seven maps that load and unload around the player with the engine's streaming rule |
 | `docs-site/landing/i18n/*.json` | The page's words, one file per language |
-| `docs-site/landing/pages/` | The routes: `/` and `/<locale>/` |
+| `docs-site/landing/pages/` | The routes: `/` and `/<locale>/`, and the same for `how-it-works/` and `comparison/` |
 | `docs-site/landing.config.mjs` | The landing's Astro config (base `/`, i18n, no HTML compression so the mock-ups keep their spaces) |
 | `docs-site/scripts/build-landing.sh` | Copies the root static files and builds the pages into `_site` (or the folder given) |
-| `css/kipukit.css` | The page's own styles, including the Godot editor look |
+| `css/kipukit.css` | The styles of the demos, including the Godot editor look |
 | `js/editor.js` | The working panels: map layers drawn on a canvas, the event script editor with suggestions, the live git diff, and the Packs and Database panels, each with an idle demo |
 | `art/tiles.png` | The 25 tiles the map uses, cropped from Kenney's Tiny Town (CC0) |
+| `art/home/` | The clips, their posters and the art of the home page: Kenney, LuizMelo, Hexany Ives and Atari Boy (CC0), Lorc and Delapouite from game-icons.net (CC BY 3.0) |
+| `fonts/` | Sora (SIL Open Font License, see `fonts/sora-ofl.txt`) |
 | `brand/` | Logo, lockup, animated logo, favicon and social preview from the brand kit |
-| `assets/` | The parts of the design system the page loads: tokens, layout, motion and one moment (MIT, see `assets/LICENSE`) |
+| `assets/` | The parts of the design system the demos load: tokens, layout, motion and one moment (MIT, see `assets/LICENSE`) |
 
 ## Documentation
 

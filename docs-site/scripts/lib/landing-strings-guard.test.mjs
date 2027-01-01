@@ -36,7 +36,7 @@ const copy = (change) => {
 
 for (const [what, change] of [
   ["an image tag", (d) => (d.ui.fieldName = "<img src=x onerror=alert(1)>")],
-  ["a script tag", (d) => (d.hero.title = "Hola <script>alert(1)</script>")],
+  ["a script tag", (d) => (d.home.hero.title = "Hola <script>alert(1)</script>")],
   ["a closing >", (d) => (d.ui.collision = "a > b")],
 ]) {
   test(`rejects a landing string with ${what}`, () => {

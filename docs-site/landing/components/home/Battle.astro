@@ -1,0 +1,38 @@
+---
+import Clip from "./Clip.astro";
+
+const { t, clip } = Astro.props;
+const options = [
+  { file: "battle", ...t.battles },
+  { file: "capture", ...t.captures },
+  { file: "evolution", ...t.evolutions },
+];
+---
+<section class="teal" id="battle">
+  <div class="inner columns">
+    <div class="side">
+      <div class="text"><h2>{t.title}</h2><p class="lead">{t.lead}</p></div>
+      <div class="pick" role="group" aria-label={t.choose}>
+        {options.map(({ file, name, clip: label }, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-show={file} data-label={label}>{name}</button>)}
+      </div>
+    </div>
+    <Clip id="battle-clip" name="battle" label={t.battles.clip} t={clip} />
+  </div>
+</section>
+
+<style>
+  .columns { display: grid; grid-template-columns: 4fr 8fr; gap: 56px; align-items: center; }
+  .pick { display: grid; gap: 10px; margin-top: 32px; }
+  .pick button { font: 700 20px/1.2 Sora, sans-serif; text-align: left; min-height: 64px; padding: 14px 22px; border-radius: 14px; border: 0; background: rgba(8, 27, 32, .08); color: var(--night); cursor: pointer; }
+  .pick button:hover { background: rgba(245, 239, 227, .2); }
+  .pick button[aria-pressed="true"] { background: var(--dark); color: var(--cream); }
+  @media (max-width: 900px) {
+    .columns { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .side { display: contents; }
+    .pick { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: -8px; }
+    .pick button { font-size: 15px; text-align: center; padding: 10px 4px; min-height: 52px; }
+  }
+  @media (max-width: 359px) {
+    .pick button { font-size: 13px; }
+  }
+</style>

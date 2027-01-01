@@ -5,3 +5,5 @@ export const socialImage = {
   width: 1280,
   height: 640,
 };
+export const videoUrl = "";
+export const youtubeUrl = "";
