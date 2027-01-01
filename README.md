@@ -15,7 +15,7 @@ The pages are `Home.astro`, `HowItWorks.astro` and `Comparison.astro` in `docs-s
 
 `landing/lib/pages.mjs` lists the pages, for the sitemap and `check-seo.mjs`, and where the old anchors of the home page (`#editor`, `#heights`, `#events`, `#database`, `#compare`) lead now.
 
-`videoUrls` and `youtubeUrl` in `docs-site/site.mjs` are the presentation video of each language and the channel. A language that is not in `videoUrls` uses the English video, and the other parameters of the address, such as the ones that turn on the subtitles, go to the embedded player. When a language gets its own video, change its line there and the `home.video` strings of its file, which say the video is in English. With a video (any YouTube address of it) the hero shows "Watch the video" and a play button, which open it in a dialog; with a `youtubeUrl` the end of the page links to the channel.
+`videoUrls` and `youtubeUrl` in `docs-site/site.mjs` are the presentation video of each language and the channel. A language that is not in `videoUrls` uses the English video. When the video of a page is in another language, as in Catalan, the `home.video` strings of its file say so. With a video (any YouTube address of it) the hero shows "Watch the video" and a play button, which open it in a dialog; with a `youtubeUrl` the end of the page links to the channel.
 
 Only the how it works page loads the styles and scripts of the demos (`assets/`, `css/kipukit.css`, `js/editor.js`). The rules of `landing/styles/site.css` apply inside an element with the class `site`, so they do not reach the demos.
 

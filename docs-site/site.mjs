@@ -5,11 +5,10 @@ export const socialImage = {
   width: 1280,
   height: 640,
 };
-const englishVideo = "https://www.youtube.com/watch?v=iNR5ZB7ij90";
-const spanishSubtitles = `${englishVideo}&cc_load_policy=1&cc_lang_pref=es`;
+const spanishVideo = "https://www.youtube.com/watch?v=vn9Kjj2jo-0";
 export const videoUrls = {
-  en: englishVideo,
-  es: spanishSubtitles,
-  ca: spanishSubtitles,
+  en: "https://www.youtube.com/watch?v=iNR5ZB7ij90",
+  es: spanishVideo,
+  ca: spanishVideo,
 };
 export const youtubeUrl = "https://www.youtube.com/@kipukit";
