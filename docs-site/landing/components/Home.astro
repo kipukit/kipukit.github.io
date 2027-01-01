@@ -1,0 +1,66 @@
+---
+import { getAbsoluteLocaleUrl } from "astro:i18n";
+import { godotVersion, siteUrl, socialImage } from "../../site.mjs";
+import { latestDocs } from "../lib/docs-link.mjs";
+import { defaultLocale, strings } from "../lib/i18n.mjs";
+import Battle from "./home/Battle.astro";
+import Closing from "./home/Closing.astro";
+import Hero from "./home/Hero.astro";
+import KipuScript from "./home/KipuScript.astro";
+import Maps from "./home/Maps.astro";
+import Monsters from "./home/Monsters.astro";
+import Pieces from "./home/Pieces.astro";
+import Platforms from "./home/Platforms.astro";
+import Page from "./Page.astro";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const { meta, home: t } = strings[locale];
+const home = getAbsoluteLocaleUrl(defaultLocale, "");
+const organizationId = `${home}#organization`;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${home}#software`,
+      name: "Kipukit",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Windows, macOS, Linux",
+      runtimePlatform: `Godot ${godotVersion}`,
+      offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+      url: getAbsoluteLocaleUrl(locale, ""),
+      image: socialImage.url,
+      publisher: { "@id": organizationId },
+    },
+    {
+      "@type": "Organization",
+      "@id": organizationId,
+      name: "Kipukit",
+      url: home,
+      logo: `${siteUrl}/brand/kipukit_logo.svg`,
+      sameAs: ["https://github.com/kipukit"],
+    },
+  ],
+};
+---
+<Page locale={locale} title={meta.title} description={meta.description}>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
+  <div class="site">
+    <Hero t={t} docs={latestDocs(locale)} />
+    <Maps t={t.maps} clip={t.clip} />
+    <Monsters t={t.monsters} />
+    <Battle t={t.battle} clip={t.clip} />
+    <KipuScript t={t.kipuscript} clip={t.clip} guide={latestDocs(locale, "guides/event_system/")} />
+    <Pieces t={t.pieces} guide={latestDocs(locale, "guides/custom_screens/")} />
+    <Platforms t={t.platforms} />
+    <Closing t={t.closing} />
+  </div>
+</Page>
+
+<script>
+  import "../scripts/home.js";
+</script>

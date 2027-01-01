@@ -1,0 +1,35 @@
+---
+import { latestDocs } from "../lib/docs-link.mjs";
+import { maintained, strings } from "../lib/i18n.mjs";
+
+interface Props {
+  locale: string;
+  path: string;
+}
+
+const { locale } = Astro.props;
+const t = strings[locale].footer;
+const docs = latestDocs(locale);
+---
+<footer class="site site-footer">
+  <div class="inner columns">
+    <span>{t.tagline}</span>
+    <nav aria-label={t.label}>
+      <a href={docs.href} hreflang={docs.hreflang}>{t.documentation}</a>
+      <a href="https://github.com/kipukit/brand">{t.brandKit}</a>
+    </nav>
+    <p>{t.credits} {t.godot}</p>
+    {!maintained.includes(locale) && <p><a href="https://github.com/kipukit/kipukit.github.io#translating">{t.community}</a></p>}
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding: clamp(64px, 8vw, 110px) 0 40px; background: var(--dark); color: var(--cream); font-size: 15px; }
+  .columns { display: grid; grid-template-columns: 1fr auto; gap: 24px 60px; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px 26px; }
+  nav a { padding: 11px 0; color: var(--cream); text-decoration: underline; }
+  p { grid-column: 1 / -1; font-size: 14px; }
+  @media (max-width: 900px) {
+    .columns { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

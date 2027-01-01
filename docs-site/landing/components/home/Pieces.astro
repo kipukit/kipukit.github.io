@@ -1,0 +1,39 @@
+---
+const { t, guide } = Astro.props;
+---
+<section class="sky" id="packs">
+  <div class="inner columns">
+    <div>
+      <h2>{t.title}</h2>
+      <p class="lead">{t.lead}</p>
+      <div class="switch" role="group" aria-label={t.choose}>
+        <button type="button" aria-pressed="true" data-pack="off">{t.builtIn}</button>
+        <button type="button" aria-pressed="false" data-pack="on">{t.yours}</button>
+      </div>
+      <div class="row"><a class="btn line" href={guide.href} hreflang={guide.hreflang}>{t.guide}</a><slot /></div>
+    </div>
+    <div class="swap" data-swap>
+      <div class="game"><img src="/art/home/battle.webp" alt={t.builtInImage} width="960" height="540" loading="lazy"></div>
+      <div class="game own" aria-hidden="true"><img src="/art/home/battle_pack.webp" alt={t.yoursImage} width="960" height="540" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .columns { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: center; }
+  .switch { display: inline-flex; background: rgba(14, 42, 48, .14); border-radius: 16px; padding: 6px; margin-top: 30px; }
+  .switch button { font: 700 17px/1 Sora, sans-serif; min-height: 50px; padding: 0 22px; border: 0; border-radius: 11px; background: none; color: inherit; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: var(--dark); color: var(--cream); }
+  .swap { position: relative; }
+  .swap .game { border: 8px solid var(--dark); }
+  .swap .own { position: absolute; inset: 0; clip-path: inset(0 0 0 100%); }
+  .swap.on .own { clip-path: inset(0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .swap .own { transition: clip-path .55s var(--out); }
+  }
+  @media (max-width: 900px) {
+    .columns { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .switch { display: flex; }
+    .switch button { flex: 1; padding: 0 8px; }
+  }
+</style>

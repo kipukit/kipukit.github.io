@@ -1,0 +1,18 @@
+---
+interface Props {
+  name: string;
+  label: string;
+  t: { pause: string; play: string };
+  id?: string;
+}
+
+const { name, label, t, id } = Astro.props;
+---
+<div class="game">
+  <video id={id} src={`/art/home/${name}.mp4`} poster={`/art/home/${name}.webp`} preload="none" width="960" height="540" muted loop playsinline aria-label={label} data-clip></video>
+  <button class="pause" type="button" aria-label={t.pause} data-pause={t.pause} data-play={t.play} hidden>
+    <svg class="hold" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M4 2h3.5v14H4zM10.500 2H14v14h-3.500z"/></svg>
+    <svg class="resume" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M4 2l12 7-12 7z"/></svg>
+  </button>
+  <slot />
+</div>

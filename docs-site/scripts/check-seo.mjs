@@ -75,7 +75,7 @@ for (const [locale, path] of Object.entries(landings)) {
   assert.equal(software.applicationCategory, "DeveloperApplication", path);
   assert.equal(software.runtimePlatform, `Godot ${godotVersion}`, path);
   assert.equal(software.offers.price, 0, path);
-  assert.equal(software.license, "https://spdx.org/licenses/MIT.html", path);
+  assert.equal(software.license, undefined, path);
   assert.equal(software.url, canonical, path);
   assert.equal(software.image, socialImage.url, path);
   assert.equal(organization["@type"], "Organization", path);
@@ -86,8 +86,8 @@ for (const [locale, path] of Object.entries(landings)) {
   const docsLocale = [locale, locale.split("_")[0]].find((code) => code !== "en" && latestFiles.includes(code));
   const docsHref = docsLocale ? `/docs/latest/${docsLocale}/` : "/docs/latest/";
   const docsLinks = tags(html, "a").filter(({ href }) => href?.startsWith("/docs/"));
-  assert.equal(docsLinks.length, 2, path);
-  assert.ok(docsLinks.every(({ href, hreflang }) => href === docsHref && hreflang === languageTag(docsLocale ?? "en")), path);
+  assert.ok(docsLinks.every(({ href, hreflang }) => href.startsWith(docsHref) && hreflang === languageTag(docsLocale ?? "en")), path);
+  assert.deepEqual([...new Set(docsLinks.map(({ href }) => href))].sort(), [docsHref, `${docsHref}guides/custom_screens/`, `${docsHref}guides/event_system/`], path);
 }
 
 const { versions } = JSON.parse(await read("docs/versions.json"));

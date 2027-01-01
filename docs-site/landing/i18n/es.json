@@ -4,30 +4,135 @@
     "og": "es_ES"
   },
   "meta": {
-    "title": "Kipukit: framework de RPG de criaturas para Godot",
-    "description": "Framework de código abierto para hacer RPG de criaturas con tiles en Godot 4. Trae scripts de eventos legibles, mapas por capas, packs de contenido y combates. Aún sin versión 1.0, con licencia MIT.",
-    "ogDescription": "Haz RPG de criaturas con tiles en Godot 4: scripts de eventos legibles, mapas por capas y packs de contenido."
+    "title": "Kipukit: framework para crear juegos de captura de monstruos en Godot",
+    "description": "Crea tu propio juego de captura de monstruos con Godot: mapas con varias alturas, combates, capturas y evoluciones, con piezas que puedes cambiar."
   },
   "nav": {
     "skip": "Saltar al contenido",
     "main": "Principal",
-    "editor": "Editor",
-    "heights": "Alturas",
-    "events": "Eventos",
+    "home": "Kipukit, inicio",
+    "maps": "Mapas",
+    "monsters": "Monstruos",
+    "battle": "Combate",
+    "kipuscript": "KipuScript",
     "packs": "Packs",
-    "database": "Base de datos",
-    "compare": "Comparativa",
-    "docs": "Docs",
-    "follow": "Síguelo en GitHub",
+    "docs": "Documentación",
     "language": "Idioma",
-    "menu": "Menú",
-    "quickActions": "Acciones rápidas"
+    "menu": "Menú"
   },
-  "hero": {
-    "kicker": "Gratis y de código abierto para Godot 4, aún sin 1.0",
-    "title": "Framework de RPG de criaturas para Godot",
+  "home": {
+    "hero": {
+      "note": "Gratis, para Godot 4. Próximamente, versión 1.0",
+      "title": "Tu framework para crear juegos de captura de monstruos",
+      "lead": "Pinta los mapas, inventa los monstruos y cambia las piezas que quieras, sin salir de Godot.",
+      "docs": "Leer la documentación",
+      "clip": "Un combate entre dos monstruos en un juego hecho con Kipukit"
+    },
+    "video": {
+      "watch": "Ver el vídeo",
+      "play": "Ver el vídeo de presentación, 1 minuto y 22 segundos",
+      "title": "Vídeo de presentación de Kipukit",
+      "close": "Cerrar"
+    },
+    "maps": {
+      "title": "Todas las capas y alturas que quieras",
+      "lead": "Añade las capas de dibujo que te hagan falta y ponlas a la altura que quieras: puentes, cuevas, tejados, torres. No hay un número fijo.",
+      "stack": "Un mapa separado en sus capas, una encima de otra",
+      "layers": {
+        "more": "Y las que añadas",
+        "treetops": "Copas",
+        "bridge": "Puente",
+        "objects": "Objetos",
+        "path": "Camino",
+        "ground": "Suelo"
+      },
+      "above": "por encima",
+      "height": "altura {h}",
+      "over": {
+        "title": "Por encima",
+        "height": "Altura 1",
+        "clip": "El personaje cruza el puente por encima"
+      },
+      "under": {
+        "title": "Por debajo",
+        "height": "Altura 0",
+        "clip": "El personaje pasa por debajo del puente"
+      }
+    },
+    "monsters": {
+      "title": "Añade cualquier monstruo que quieras",
+      "lead": "Escribes su nombre, eliges su tipo y sus ataques, y le pones tu dibujo. En el estilo que más te guste.",
+      "form": "La base de datos de Kipukit en Godot: la lista de monstruos y la ficha de Chispito, de tipo fuego",
+      "styles": "Monstruos en cinco estilos de dibujo distintos"
+    },
+    "battle": {
+      "title": "Combate moderno, ya listo",
+      "lead": "Combates por turnos, capturas y evoluciones. Elige una y mírala en un juego hecho con Kipukit.",
+      "choose": "Elige qué ver",
+      "battles": {
+        "name": "Combates",
+        "clip": "Un combate por turnos"
+      },
+      "captures": {
+        "name": "Capturas",
+        "clip": "La captura de un monstruo"
+      },
+      "evolutions": {
+        "name": "Evoluciones",
+        "clip": "La evolución de un monstruo"
+      }
+    },
+    "kipuscript": {
+      "title": "{name} da vida a tus mapas",
+      "lead": "Un lenguaje claro para contar qué dice y qué hace cada personaje. Se lee casi como el guion de la escena.",
+      "code": "Ejemplo de KipuScript",
+      "hear": "¿Oyes eso?",
+      "notice": "¿Lo has notado?",
+      "gift": "¡Toma, para el susto!",
+      "clip": "La misma escena en el juego: el personaje habla y el mapa tiembla",
+      "learn": "Aprender KipuScript"
+    },
+    "pieces": {
+      "title": "Cambia las piezas que quieras",
+      "lead": "Kipukit es un sistema de engranajes: las pantallas, las evoluciones o el guardado son piezas. Tu pack puede poner otros botones, en otro sitio, y enseñar la vida con corazones.",
+      "choose": "Interfaz del combate",
+      "builtIn": "De serie",
+      "yours": "Con tu pack",
+      "guide": "Cómo se cambia una pantalla",
+      "builtInImage": "El combate con la interfaz de serie",
+      "yoursImage": "El mismo combate con la interfaz de un pack: botones en columna y vida en corazones"
+    },
+    "platforms": {
+      "title": "Gratis y sin comisiones",
+      "lead": "Lo que ganes con tu juego es tuyo. Y funciona en ordenador, móvil y navegador desde el día 1.",
+      "desktop": "Windows y Linux",
+      "desktopImage": "Un combate en un monitor",
+      "mobile": "Android",
+      "mobileImage": "Un mapa en un móvil",
+      "web": "Web",
+      "webImage": "Una captura en un navegador"
+    },
+    "closing": {
+      "title": "Próximamente, versión {version}",
+      "lead": "Será de código abierto. Por ahora el código no es público.",
+      "youtube": "Seguir en YouTube",
+      "github": "Ver GitHub"
+    },
+    "clip": {
+      "pause": "Pausar el clip",
+      "play": "Reproducir el clip"
+    }
+  },
+  "demos": {
+    "title": "Prueba el editor",
     "lead": "Kipukit lleva al editor de Godot todo lo que necesita un RPG de criaturas: el mapa del mundo, los combates, las capturas y las partidas guardadas. Los mapas, los eventos y los datos del juego se editan ahí, y tu juego es un pack que guardas en git.",
-    "tryEditor": "Prueba el editor"
+    "nav": {
+      "editor": "Editor",
+      "heights": "Alturas",
+      "events": "Eventos",
+      "packs": "Packs",
+      "database": "Base de datos"
+    }
   },
   "editor": {
     "label": "Réplica interactiva de los editores de mapas y de eventos de Kipukit",
@@ -392,15 +497,11 @@
     ]
   },
   "footer": {
-    "title": "Sigue a Kipukit de camino a la 1.0",
-    "text": "Todavía no hay ninguna versión publicada. La primera se abrirá en el editor estándar de Godot {godotVersion} y funcionará sin conexión.",
-    "lede": "RPG de criaturas, hechos en Godot.",
-    "onThisPage": "En esta página",
-    "project": "Proyecto",
+    "label": "Pie",
+    "tagline": "Kipukit, framework para Godot",
     "documentation": "Documentación",
-    "brandKit": "Kit de marca",
-    "licence": "Licencia MIT",
-    "tiles": "Tiles: Kenney (CC0).",
+    "brandKit": "Marca",
+    "credits": "Monstruos y personajes: Kenney, LuizMelo, Hexany Ives y Atari Boy (CC0). Siluetas: Lorc y Delapouite, game-icons.net (CC BY 3.0).",
     "godot": "Kipukit no está afiliado a la Godot Foundation ni cuenta con su respaldo.",
     "community": "Traducción de la comunidad. ¿Ves un error? Propón una corrección en GitHub."
   },

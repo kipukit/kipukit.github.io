@@ -4,30 +4,135 @@
     "og": "ca_ES"
   },
   "meta": {
-    "title": "Kipukit: framework de RPG de criatures per a Godot",
-    "description": "Framework de codi obert per fer RPG de criatures amb tiles a Godot 4. Porta scripts d'esdeveniments llegibles, mapes per capes, packs de contingut i combats. Encara sense versió 1.0, amb llicència MIT.",
-    "ogDescription": "Fes RPG de criatures amb tiles a Godot 4: scripts d'esdeveniments llegibles, mapes per capes i packs de contingut."
+    "title": "Kipukit: framework per crear jocs de captura de monstres a Godot",
+    "description": "Crea el teu propi joc de captura de monstres amb Godot: mapes amb diverses alçades, combats, captures i evolucions, amb peces que pots canviar."
   },
   "nav": {
     "skip": "Salta al contingut",
     "main": "Principal",
-    "editor": "Editor",
-    "heights": "Alçades",
-    "events": "Esdeveniments",
+    "home": "Kipukit, inici",
+    "maps": "Mapes",
+    "monsters": "Monstres",
+    "battle": "Combat",
+    "kipuscript": "KipuScript",
     "packs": "Packs",
-    "database": "Base de dades",
-    "compare": "Comparativa",
-    "docs": "Docs",
-    "follow": "Segueix-lo a GitHub",
+    "docs": "Documentació",
     "language": "Idioma",
-    "menu": "Menú",
-    "quickActions": "Accions ràpides"
+    "menu": "Menú"
   },
-  "hero": {
-    "kicker": "Gratuït i de codi obert per a Godot 4, encara sense 1.0",
-    "title": "Framework de RPG de criatures per a Godot",
+  "home": {
+    "hero": {
+      "note": "Gratis, per a Godot 4. Properament, versió 1.0",
+      "title": "El teu framework per crear jocs de captura de monstres",
+      "lead": "Pinta els mapes, inventa els monstres i canvia les peces que vulguis, sense sortir de Godot.",
+      "docs": "Llegeix la documentació",
+      "clip": "Un combat entre dos monstres en un joc fet amb Kipukit"
+    },
+    "video": {
+      "watch": "Mira el vídeo",
+      "play": "Mira el vídeo de presentació, 1 minut i 22 segons",
+      "title": "Vídeo de presentació de Kipukit",
+      "close": "Tanca"
+    },
+    "maps": {
+      "title": "Totes les capes i alçades que vulguis",
+      "lead": "Afegeix les capes de dibuix que et calguin i posa-les a l'alçada que vulguis: ponts, coves, teulades, torres. No hi ha un nombre fix.",
+      "stack": "Un mapa separat en les seves capes, l'una damunt de l'altra",
+      "layers": {
+        "more": "I les que hi afegeixis",
+        "treetops": "Capçades",
+        "bridge": "Pont",
+        "objects": "Objectes",
+        "path": "Camí",
+        "ground": "Terra"
+      },
+      "above": "per sobre",
+      "height": "alçada {h}",
+      "over": {
+        "title": "Per sobre",
+        "height": "Alçada 1",
+        "clip": "El personatge travessa el pont per sobre"
+      },
+      "under": {
+        "title": "Per sota",
+        "height": "Alçada 0",
+        "clip": "El personatge passa per sota del pont"
+      }
+    },
+    "monsters": {
+      "title": "Afegeix qualsevol monstre que vulguis",
+      "lead": "N'escrius el nom, en tries el tipus i els atacs, i hi poses el teu dibuix. En l'estil que més t'agradi.",
+      "form": "La base de dades de Kipukit a Godot: la llista de monstres i la fitxa de Chispito, de tipus foc",
+      "styles": "Monstres en cinc estils de dibuix diferents"
+    },
+    "battle": {
+      "title": "Combat modern, ja a punt",
+      "lead": "Combats per torns, captures i evolucions. Tria'n una i mira-la en un joc fet amb Kipukit.",
+      "choose": "Tria què vols veure",
+      "battles": {
+        "name": "Combats",
+        "clip": "Un combat per torns"
+      },
+      "captures": {
+        "name": "Captures",
+        "clip": "La captura d'un monstre"
+      },
+      "evolutions": {
+        "name": "Evolucions",
+        "clip": "L'evolució d'un monstre"
+      }
+    },
+    "kipuscript": {
+      "title": "{name} dona vida als teus mapes",
+      "lead": "Un llenguatge clar per explicar què diu i què fa cada personatge. Es llegeix gairebé com el guió de l'escena.",
+      "code": "Exemple de KipuScript",
+      "hear": "Ho sents, això?",
+      "notice": "Ho has notat?",
+      "gift": "Té, per l'ensurt!",
+      "clip": "La mateixa escena al joc: el personatge parla i el mapa tremola",
+      "learn": "Aprèn KipuScript"
+    },
+    "pieces": {
+      "title": "Canvia les peces que vulguis",
+      "lead": "Kipukit és un sistema d'engranatges: les pantalles, les evolucions o el desament són peces. El teu pack pot posar altres botons, en un altre lloc, i mostrar la vida amb cors.",
+      "choose": "Interfície del combat",
+      "builtIn": "De sèrie",
+      "yours": "Amb el teu pack",
+      "guide": "Com es canvia una pantalla",
+      "builtInImage": "El combat amb la interfície de sèrie",
+      "yoursImage": "El mateix combat amb la interfície d'un pack: botons en columna i vida en cors"
+    },
+    "platforms": {
+      "title": "Gratis i sense comissions",
+      "lead": "El que guanyis amb el teu joc és teu. I funciona a l'ordinador, al mòbil i al navegador des del dia 1.",
+      "desktop": "Windows i Linux",
+      "desktopImage": "Un combat en un monitor",
+      "mobile": "Android",
+      "mobileImage": "Un mapa en un mòbil",
+      "web": "Web",
+      "webImage": "Una captura en un navegador"
+    },
+    "closing": {
+      "title": "Properament, versió {version}",
+      "lead": "Serà de codi obert. De moment el codi no és públic.",
+      "youtube": "Segueix-nos a YouTube",
+      "github": "Ves a GitHub"
+    },
+    "clip": {
+      "pause": "Posa el clip en pausa",
+      "play": "Reprodueix el clip"
+    }
+  },
+  "demos": {
+    "title": "Prova l'editor",
     "lead": "Kipukit porta a l'editor de Godot tot el que necessita un RPG de criatures: el mapa del món, els combats, les captures i les partides desades. Els mapes, els esdeveniments i les dades del joc s'editen allà, i el teu joc és un pack que guardes a git.",
-    "tryEditor": "Prova l'editor"
+    "nav": {
+      "editor": "Editor",
+      "heights": "Alçades",
+      "events": "Esdeveniments",
+      "packs": "Packs",
+      "database": "Base de dades"
+    }
   },
   "editor": {
     "label": "Rèplica interactiva dels editors de mapes i d'esdeveniments de Kipukit",
@@ -392,15 +497,11 @@
     ]
   },
   "footer": {
-    "title": "Segueix Kipukit de camí a la 1.0",
-    "text": "Encara no hi ha cap versió publicada. La primera s'obrirà a l'editor estàndard de Godot {godotVersion} i funcionarà sense connexió.",
-    "lede": "RPG de criatures, fets amb Godot.",
-    "onThisPage": "En aquesta pàgina",
-    "project": "Projecte",
-    "documentation": "Documentació (en anglès)",
-    "brandKit": "Kit de marca",
-    "licence": "Llicència MIT",
-    "tiles": "Tiles: Kenney (CC0).",
+    "label": "Peu",
+    "tagline": "Kipukit, framework per a Godot",
+    "documentation": "Documentació",
+    "brandKit": "Marca",
+    "credits": "Monstres i personatges: Kenney, LuizMelo, Hexany Ives i Atari Boy (CC0). Siluetes: Lorc i Delapouite, game-icons.net (CC BY 3.0).",
     "godot": "Kipukit no està afiliat a la Godot Foundation ni té el seu suport.",
     "community": "Traducció de la comunitat. Hi veus un error? Proposa'n una correcció a GitHub."
   },

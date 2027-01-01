@@ -1,0 +1,156 @@
+---
+import DatabaseExplainer from "./DatabaseExplainer.astro";
+import GearSystem from "./GearSystem.astro";
+import HeightsExplainer from "./HeightsExplainer.astro";
+import PiecesExplainer from "./PiecesExplainer.astro";
+
+const { t } = Astro.props;
+const scriptStrings = JSON.stringify({ ...t.demo, ...t.ui }).replace(/</g, "\\u003c");
+---
+  <section class="section kk-sec" id="editor" aria-labelledby="editor-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <h2 id="editor-h" class="span-5">{t.demos.title}</h2>
+        <p class="span-6 start-7 t-lead">{t.demos.lead}</p>
+      </div>
+      <div class="gd kk-ed" data-kk-editor data-tiles="/art/tiles.png" role="group" aria-label={t.editor.label}>
+        <div class="kk-topbar">
+          <span class="gd-tab is-on" aria-hidden="true">{t.ui.tab2d}</span><span class="gd-tab" aria-hidden="true">{t.ui.tabScript}</span><span class="gd-tab kk-hide-sm" aria-hidden="true">{t.ui.tabDatabase}</span><span class="gd-tab kk-hide-sm" aria-hidden="true">{t.ui.tabWorld}</span>
+          <span class="kk-grow"></span>
+          <button type="button" class="kk-demo" data-demo aria-pressed="false">{t.demo.pause}</button>
+        </div>
+        <div class="kk-ed__cols">
+          <div class="kk-ed__scene">
+            <div class="gd-tabs" aria-hidden="true"><span class="gd-tab is-on">{t.ui.tabScene}</span><span class="gd-tab">{t.ui.tabImport}</span></div>
+            <div class="gd-tree" aria-label={t.editor.sceneTree}>
+              <span><i class="gd-ico gd-ico--node"></i>forest_clearing<small>Map</small></span>
+              <span style="--d: 1"><i class="gd-ico gd-ico--node"></i>TileLayers</span>
+              <span style="--d: 2"><i class="gd-ico gd-ico--layer"></i>Ground</span>
+              <span style="--d: 2"><i class="gd-ico gd-ico--layer"></i>Path</span>
+              <span style="--d: 2"><i class="gd-ico gd-ico--layer"></i>River</span>
+              <span style="--d: 2" class="is-on"><i class="gd-ico gd-ico--layer"></i>Bridge</span>
+              <span style="--d: 2"><i class="gd-ico gd-ico--layer"></i>Trees</span>
+              <span style="--d: 2"><i class="gd-ico gd-ico--layer"></i>House</span>
+              <span style="--d: 1"><i class="gd-ico gd-ico--node"></i>Actors</span>
+              <span style="--d: 2"><i class="gd-ico gd-ico--actor"></i>Ranger</span>
+              <span style="--d: 2"><i class="gd-ico gd-ico--actor"></i>Fisher</span>
+            </div>
+          </div>
+          <div class="kk-ed__view" data-view>
+            <canvas role="img" aria-label={t.editor.map}></canvas>
+          </div>
+          <div class="kk-ed__dock">
+            <div class="kk-tabs" role="tablist" aria-label={t.editor.dock} data-dock-tabs>
+              <button type="button" role="tab" id="kk-tab-map" aria-controls="kk-map" aria-selected="true">{t.ui.tabMap}</button>
+              <button type="button" role="tab" id="kk-tab-insp" aria-controls="kk-insp" aria-selected="false" tabindex="-1">{t.ui.tabInspector}</button>
+            </div>
+            <div class="kk-panel" id="kk-map" role="tabpanel" aria-labelledby="kk-tab-map">
+              <div class="gd-head"><span>{t.ui.layers}</span><span class="gd-muted">forest_clearing</span></div>
+              <div class="kk-layers" data-layers></div>
+              <div class="gd-head"><span>{t.ui.actors}</span></div>
+              <div class="gd-list"><span class="is-on">Ranger<span class="gd-push gd-muted">x 10   y 6</span></span><span>Fisher<span class="gd-push gd-muted">x 12   y 9</span></span></div>
+            </div>
+            <div class="kk-panel" id="kk-insp" role="tabpanel" aria-labelledby="kk-tab-insp" hidden>
+              <span class="gd-class">ScriptedBehaviour</span>
+              <label class="gd-section" for="kk-src">{t.ui.interactSource}</label>
+              <div class="kk-script" data-script>
+                <pre class="gd-code" data-code aria-hidden="true"></pre>
+                <textarea id="kk-src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+                <div class="gd-pop" data-pop role="listbox" aria-label={t.editor.suggestions} hidden></div>
+              </div>
+              <span class="gd-section is-closed">{t.ui.enterTileSource}</span>
+              <span class="gd-section is-closed">{t.ui.loopSource}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid kk-notes">
+        {t.notes.map((note) => <div class="span-4"><p class="kk-note">{note.title}</p><p>{note.text}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section kk-sec" id="heights" aria-labelledby="heights-h">
+    <div class="wrap">
+      <HeightsExplainer t={t.heights} />
+    </div>
+  </section>
+
+  <section class="section kk-sec" id="events" aria-labelledby="events-h">
+    <div class="wrap">
+      <PiecesExplainer events={t.events} t={t.pieces} />
+    </div>
+  </section>
+
+  <section class="section kk-sec" id="packs" aria-labelledby="packs-h">
+    <div class="wrap">
+      <div class="grid grid--top kk-packs-head">
+        <div class="span-5" data-moment="liquid-type"><h2 id="packs-h" class="mo-lt__type kk-big">{t.packs.title}</h2></div>
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead">{t.packs.lead}</p>
+          <p>{t.packs.updates}</p>
+        </div>
+      </div>
+      <div class="gd kk-pd" data-kk-packs role="group" aria-label={t.packs.label}>
+        <div class="kk-topbar">
+          <span class="gd-tab" aria-hidden="true">{t.ui.tab2d}</span><span class="gd-tab" aria-hidden="true">{t.ui.tabScript}</span><span class="gd-tab is-on" aria-hidden="true">{t.ui.tabDatabase}</span><span class="gd-tab kk-hide-sm" aria-hidden="true">{t.ui.tabWorld}</span>
+          <span class="kk-grow"></span>
+          <button type="button" class="kk-demo" data-demo aria-pressed="false">{t.demo.pause}</button>
+        </div>
+        <div class="kk-pd__cols">
+          <div class="kk-pd__packs">
+            <div class="gd-tabs" aria-hidden="true"><span class="gd-tab">{t.ui.tabFileSystem}</span><span class="gd-tab is-on">{t.ui.tabPacks}</span></div>
+            <div class="gd-body">
+              <div class="gd-row"><span class="gd-grow">{t.ui.contentPacks}</span><span class="gd-muted">{t.ui.workspace}</span></div>
+              <div class="gd-pack"><button type="button" class="kk-check" role="checkbox" aria-checked="true" aria-disabled="true" aria-label={t.packs.corePack}>Core</button><span class="gd-muted">id: core   engine: unspecified</span><span class="kk-req">{t.ui.required}</span></div>
+              <div class="gd-pack"><button type="button" class="kk-check" role="checkbox" aria-checked="true" data-pack="my_game">My Game</button><span class="gd-muted">id: my_game   deps: core</span><span>{t.ui.writable}</span></div>
+              <div class="gd-pack"><button type="button" class="kk-check" role="checkbox" aria-checked="true" data-pack="underground">Underground</button><span class="gd-muted">id: underground   deps: core</span><span>{t.ui.locked}</span></div>
+            </div>
+          </div>
+          <div class="kk-pd__db">
+            <div class="gd-tabs" aria-hidden="true"><span class="gd-tab is-on">{t.ui.tabSpecies}</span><span class="gd-tab">{t.ui.tabMoves}</span><span class="gd-tab">{t.ui.tabItems}</span><span class="gd-tab kk-hide-sm">{t.ui.tabTypeChart}</span></div>
+            <div class="gd-body">
+              <div class="gd-row"><span class="gd-field gd-field--ph gd-grow">{t.ui.search}</span><span class="gd-muted" data-count></span></div>
+              <div class="kk-db">
+                <div class="kk-db__list" data-species aria-label={t.packs.speciesList}></div>
+                <div class="gd-form kk-db__form" data-form aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <GearSystem t={t.gears} />
+    </div>
+  </section>
+
+  <section class="section kk-sec" id="database" aria-labelledby="database-h">
+    <div class="wrap">
+      <DatabaseExplainer t={t.database} />
+    </div>
+  </section>
+
+  <section class="section kk-sec ground-inverse" id="compare" aria-labelledby="compare-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <h2 id="compare-h">{t.compare.title}</h2>
+          <p class="t-lead">{t.compare.lead}</p>
+        </div>
+        <div class="span-7">
+          <table class="kk-vs">
+            <thead><tr><th scope="col"></th><th scope="col">{t.compare.them}</th><th scope="col">Kipukit</th></tr></thead>
+            <tbody>
+              {t.compare.rows.map((row) => <tr><th scope="row">{row.label}</th><td>{row.them}</td><td class="is-us">{row.us}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<script is:inline type="application/json" id="kk-strings" set:html={scriptStrings}></script>
+<script is:inline type="module" src="/assets/system.js"></script>
+<script is:inline type="module" src="/assets/motion/motion.js"></script>
+<script is:inline type="module" src="/assets/layout/layout.js"></script>
+<script is:inline type="module" src="/js/editor.js"></script>

@@ -4,30 +4,135 @@
     "og": "en_US"
   },
   "meta": {
-    "title": "Kipukit: monster-taming RPG framework for Godot",
-    "description": "Open-source framework for making tile-based monster-taming RPGs in Godot 4, with readable event scripts, layered maps, content packs and battles built in. Pre-1.0, MIT licensed.",
-    "ogDescription": "Make tile-based monster-taming RPGs in Godot 4 with readable event scripts, layered maps and content packs."
+    "title": "Kipukit: framework for making monster-taming games in Godot",
+    "description": "Make your own monster-taming game with Godot: maps with several heights, battles, captures and evolutions, built from pieces you can swap."
   },
   "nav": {
     "skip": "Skip to content",
     "main": "Main",
-    "editor": "Editor",
-    "heights": "Heights",
-    "events": "Events",
+    "home": "Kipukit, home",
+    "maps": "Maps",
+    "monsters": "Monsters",
+    "battle": "Battles",
+    "kipuscript": "KipuScript",
     "packs": "Packs",
-    "database": "Database",
-    "compare": "Compare",
-    "docs": "Docs",
-    "follow": "Follow on GitHub",
+    "docs": "Documentation",
     "language": "Language",
-    "menu": "Menu",
-    "quickActions": "Quick actions"
+    "menu": "Menu"
   },
-  "hero": {
-    "kicker": "Free and open source for Godot 4, pre-1.0",
-    "title": "Monster-taming RPG framework for Godot",
+  "home": {
+    "hero": {
+      "note": "Free, for Godot 4. Coming soon, version 1.0",
+      "title": "Your framework for making monster-taming games",
+      "lead": "Paint the maps, invent the monsters and swap any pieces you like, without leaving Godot.",
+      "docs": "Read the documentation",
+      "clip": "A battle between two monsters in a game made with Kipukit"
+    },
+    "video": {
+      "watch": "Watch the video",
+      "play": "Watch the introduction video, 1 minute and 22 seconds",
+      "title": "Kipukit introduction video",
+      "close": "Close"
+    },
+    "maps": {
+      "title": "All the layers and heights you want",
+      "lead": "Add as many drawing layers as you need and put each one at the height you want: bridges, caves, roofs, towers. There is no fixed number.",
+      "stack": "A map split into its layers, one above another",
+      "layers": {
+        "more": "And any you add",
+        "treetops": "Treetops",
+        "bridge": "Bridge",
+        "objects": "Objects",
+        "path": "Path",
+        "ground": "Ground"
+      },
+      "above": "on top",
+      "height": "height {h}",
+      "over": {
+        "title": "Over",
+        "height": "Height 1",
+        "clip": "The character walks over the bridge"
+      },
+      "under": {
+        "title": "Under",
+        "height": "Height 0",
+        "clip": "The character walks under the bridge"
+      }
+    },
+    "monsters": {
+      "title": "Add any monster you want",
+      "lead": "Type its name, choose its type and its moves, and give it your own art. In whatever style you like best.",
+      "form": "The Kipukit database in Godot: the list of monsters and the entry for Chispito, a fire type",
+      "styles": "Monsters in five different art styles"
+    },
+    "battle": {
+      "title": "Modern battles, ready to go",
+      "lead": "Turn-based battles, captures and evolutions. Pick one and watch it in a game made with Kipukit.",
+      "choose": "Choose what to watch",
+      "battles": {
+        "name": "Battles",
+        "clip": "A turn-based battle"
+      },
+      "captures": {
+        "name": "Captures",
+        "clip": "A monster being captured"
+      },
+      "evolutions": {
+        "name": "Evolutions",
+        "clip": "A monster evolving"
+      }
+    },
+    "kipuscript": {
+      "title": "{name} brings your maps to life",
+      "lead": "A clear language for what each character says and does. It reads almost like the script of the scene.",
+      "code": "KipuScript example",
+      "hear": "Do you hear that?",
+      "notice": "Did you feel it?",
+      "gift": "Here, for the scare!",
+      "clip": "The same scene in the game: the character talks and the map shakes",
+      "learn": "Learn KipuScript"
+    },
+    "pieces": {
+      "title": "Swap any pieces you want",
+      "lead": "Kipukit is a system of gears: screens, evolutions and saving are all pieces. Your pack can bring other buttons, put them somewhere else and show health as hearts.",
+      "choose": "Battle interface",
+      "builtIn": "Built in",
+      "yours": "With your pack",
+      "guide": "How to change a screen",
+      "builtInImage": "The battle with the built-in interface",
+      "yoursImage": "The same battle with the interface of a pack: buttons in a column and health as hearts"
+    },
+    "platforms": {
+      "title": "Free, with no royalties",
+      "lead": "What you earn with your game is yours. And it runs on desktop, mobile and the web from day 1.",
+      "desktop": "Windows and Linux",
+      "desktopImage": "A battle on a monitor",
+      "mobile": "Android",
+      "mobileImage": "A map on a phone",
+      "web": "Web",
+      "webImage": "A capture in a browser"
+    },
+    "closing": {
+      "title": "Coming soon, version {version}",
+      "lead": "It will be open source. For now, the code is not public.",
+      "youtube": "Follow on YouTube",
+      "github": "See GitHub"
+    },
+    "clip": {
+      "pause": "Pause the clip",
+      "play": "Play the clip"
+    }
+  },
+  "demos": {
+    "title": "Try the editor",
     "lead": "Kipukit brings the overworld, battles, catching and saves of a monster-taming RPG into the Godot editor. Maps, events and game data are all edited there, and your game is a pack you keep in git.",
-    "tryEditor": "Try the editor"
+    "nav": {
+      "editor": "Editor",
+      "heights": "Heights",
+      "events": "Events",
+      "packs": "Packs",
+      "database": "Database"
+    }
   },
   "editor": {
     "label": "A working copy of the Kipukit map and event editors",
@@ -392,15 +497,11 @@
     ]
   },
   "footer": {
-    "title": "Follow Kipukit on the way to 1.0",
-    "text": "There is no release yet. The first one will open in the standard Godot {godotVersion} editor and work offline.",
-    "lede": "Monster-taming RPGs, made in Godot.",
-    "onThisPage": "On this page",
-    "project": "Project",
+    "label": "Footer",
+    "tagline": "Kipukit, framework for Godot",
     "documentation": "Documentation",
-    "brandKit": "Brand kit",
-    "licence": "MIT licence",
-    "tiles": "Tiles: Kenney (CC0).",
+    "brandKit": "Brand",
+    "credits": "Monsters and characters: Kenney, LuizMelo, Hexany Ives and Atari Boy (CC0). Silhouettes: Lorc and Delapouite, game-icons.net (CC BY 3.0).",
     "godot": "Kipukit is not affiliated with or endorsed by the Godot Foundation.",
     "community": "Community translation. Spotted a mistake? Suggest a fix on GitHub."
   },

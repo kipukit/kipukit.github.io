@@ -1,0 +1,57 @@
+---
+import { getAbsoluteLocaleUrl } from "astro:i18n";
+import { languageTag } from "../../scripts/lib/language-code.mjs";
+import { socialImage } from "../../site.mjs";
+import { defaultLocale, locales, strings } from "../lib/i18n.mjs";
+import SiteFooter from "./SiteFooter.astro";
+import SiteHeader from "./SiteHeader.astro";
+import "../styles/site.css";
+
+interface Props {
+  locale: string;
+  path?: string;
+  title: string;
+  description: string;
+  htmlAttributes?: Record<string, string | boolean>;
+}
+
+const { locale, path = "", title, description, htmlAttributes = {} } = Astro.props;
+const canonical = getAbsoluteLocaleUrl(locale, path);
+---
+<!doctype html>
+<html lang={languageTag(locale)} {...htmlAttributes}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content={description}>
+<meta property="og:type" content="website">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}>
+<meta property="og:site_name" content="Kipukit">
+<meta property="og:locale" content={strings[locale].locale.og}>
+{locales.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={strings[l].locale.og}>)}
+<meta property="og:image" content={socialImage.url}>
+<meta property="og:image:width" content={socialImage.width}>
+<meta property="og:image:height" content={socialImage.height}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content={socialImage.url}>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/brand/kipukit_logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0e2a30">
+<link rel="canonical" href={canonical}>
+{locales.map((l) => <link rel="alternate" hreflang={languageTag(l)} href={getAbsoluteLocaleUrl(l, path)}>)}
+<link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl(defaultLocale, path)}>
+<link rel="preload" href="/fonts/sora.woff" as="font" type="font/woff" crossorigin>
+<style is:inline>@font-face { font-family: Sora; src: url("/fonts/sora.woff") format("woff"); font-weight: 100 800; font-display: swap; }</style>
+<slot name="head" />
+</head>
+<body>
+<SiteHeader locale={locale} path={path} />
+<main id="top" tabindex="-1">
+<slot />
+</main>
+<SiteFooter locale={locale} path={path} />
+</body>
+</html>
