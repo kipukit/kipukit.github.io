@@ -5,5 +5,10 @@ export const socialImage = {
   width: 1280,
   height: 640,
 };
-export const videoUrl = "";
-export const youtubeUrl = "";
+const spanishVideo = { url: "https://www.youtube.com/watch?v=vn9Kjj2jo-0", thumbnail: "/art/home/video_es.webp" };
+export const videos = {
+  en: { url: "https://www.youtube.com/watch?v=iNR5ZB7ij90", thumbnail: "/art/home/video_en.webp" },
+  es: spanishVideo,
+  ca: spanishVideo,
+};
+export const youtubeUrl = "https://www.youtube.com/@kipukit";

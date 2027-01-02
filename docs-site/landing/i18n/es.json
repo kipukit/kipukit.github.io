@@ -25,14 +25,13 @@
       "note": "Gratis, para Godot 4. Próximamente, versión 1.0",
       "title": "Tu framework para crear juegos de captura de monstruos",
       "lead": "Pinta los mapas, inventa los monstruos y cambia las piezas que quieras, sin salir de Godot.",
-      "docs": "Leer la documentación",
-      "clip": "Un combate entre dos monstruos en un juego hecho con Kipukit"
+      "docs": "Leer la documentación"
     },
     "video": {
       "watch": "Ver el vídeo",
       "play": "Ver el vídeo de presentación, 1 minuto y 22 segundos",
       "title": "Vídeo de presentación de Kipukit",
-      "close": "Cerrar"
+      "thumbnail": "Portada del vídeo: «Crea tu juego de monstruos», con el logo de Kipukit y un grupo de monstruos"
     },
     "maps": {
       "title": "Todas las capas y alturas que quieras",

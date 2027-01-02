@@ -25,14 +25,13 @@
       "note": "Free, for Godot 4. Coming soon, version 1.0",
       "title": "Your framework for games about taming monsters",
       "lead": "Paint the maps, invent the monsters and swap any pieces you like, without leaving Godot.",
-      "docs": "Read the documentation",
-      "clip": "A battle between two monsters in a game made with Kipukit"
+      "docs": "Read the documentation"
     },
     "video": {
       "watch": "Watch the video",
       "play": "Watch the introduction video, 1 minute and 22 seconds",
       "title": "Kipukit introduction video",
-      "close": "Close"
+      "thumbnail": "The video cover: “Make your monster game”, with the Kipukit logo and a group of monsters"
     },
     "maps": {
       "title": "All the layers and heights you want",
