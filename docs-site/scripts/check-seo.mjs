@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
-import { godotVersion, siteUrl, socialImage } from "../site.mjs";
+import { godotVersion, siteUrl, socialImage, twitterUrl } from "../site.mjs";
 import { comparison, howItWorks, pages } from "../landing/lib/pages.mjs";
 import { link, meta, tags } from "./lib/html-tags.mjs";
 import { isLanguageCode, languageTag } from "./lib/language-code.mjs";
@@ -93,7 +93,7 @@ for (const [locale, home] of Object.entries(landings)) for (const page of pages)
   assert.equal(software.image, socialImage.url, path);
   assert.equal(organization["@type"], "Organization", path);
   assert.equal(organization.logo, `${siteUrl}/brand/kipukit_logo.svg`, path);
-  assert.deepEqual(organization.sameAs, ["https://github.com/kipukit"], path);
+  assert.deepEqual(organization.sameAs, ["https://github.com/kipukit", twitterUrl], path);
   assert.equal(software.publisher["@id"], organization["@id"], path);
 }
 

@@ -1,5 +1,5 @@
 ---
-import { youtubeUrl } from "../../../site.mjs";
+import { twitterUrl, youtubeUrl } from "../../../site.mjs";
 import { around } from "../../lib/title.mjs";
 
 const { t } = Astro.props;
@@ -11,6 +11,7 @@ const title = around(t.title, "version");
     <p class="lead">{t.lead}</p>
     <div class="row">
       {youtubeUrl && <a class="btn hot" href={youtubeUrl}>{t.youtube}</a>}
+      <a class="btn hot" href={twitterUrl}>{t.twitter}</a>
       <a class:list={["btn", youtubeUrl ? "line" : "hot"]} href="https://github.com/kipukit">{t.github}</a>
     </div>
   </div>
