@@ -1,6 +1,6 @@
 ---
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
-import { godotVersion, siteUrl, socialImage } from "../../site.mjs";
+import { godotVersion, siteUrl, socialImage, twitterUrl } from "../../site.mjs";
 import { latestDocs } from "../lib/docs-link.mjs";
 import { defaultLocale, strings } from "../lib/i18n.mjs";
 import { howItWorks, movedAnchors } from "../lib/pages.mjs";
@@ -45,7 +45,7 @@ const structuredData = {
       name: "Kipukit",
       url: home,
       logo: `${siteUrl}/brand/kipukit_logo.svg`,
-      sameAs: ["https://github.com/kipukit"],
+      sameAs: ["https://github.com/kipukit", twitterUrl],
     },
   ],
 };

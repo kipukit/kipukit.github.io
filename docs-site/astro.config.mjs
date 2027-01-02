@@ -5,7 +5,7 @@ import { defineConfig } from "astro/config";
 import { codeBreaks } from "./scripts/lib/code-breaks.mjs";
 import { eventGrammar } from "./scripts/lib/event-grammar.mjs";
 import { renderedSafety } from "./scripts/lib/safety.mjs";
-import { siteUrl, socialImage } from "./site.mjs";
+import { siteUrl, socialImage, twitterUrl } from "./site.mjs";
 
 const enginePublic = process.env.ENGINE_PUBLIC === "true";
 const version = process.env.DOCS_VERSION || "dev";
@@ -47,7 +47,10 @@ export default defineConfig({
       ],
       ...i18n,
       routeMiddleware: "./src/routeData.ts",
-      social: [{ icon: "github", label: "GitHub", href: enginePublic ? "https://github.com/kipukit/kipukit" : "https://github.com/kipukit" }],
+      social: [
+        { icon: "github", label: "GitHub", href: enginePublic ? "https://github.com/kipukit/kipukit" : "https://github.com/kipukit" },
+        { icon: "twitter", label: "Twitter", href: twitterUrl },
+      ],
       customCss: ["./src/styles/theme.css"],
       expressiveCode: { shiki: { langs: [eventGrammar(readGenerated("event-keywords.json", null))] } },
       components: {
