@@ -1,8 +1,10 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { kofiUrl } from "../../site.mjs";
 import { latestDocs } from "../lib/docs-link.mjs";
 import { maintained, strings } from "../lib/i18n.mjs";
 import { comparison, howItWorks } from "../lib/pages.mjs";
+import { around } from "../lib/title.mjs";
 
 interface Props {
   locale: string;
@@ -12,6 +14,7 @@ interface Props {
 const { locale, path } = Astro.props;
 const t = strings[locale].footer;
 const docs = latestDocs(locale);
+const support = around(t.support, "kofi");
 const links = [[howItWorks, t.howItWorks], [comparison, t.comparison]];
 ---
 <footer class="site site-footer">
@@ -22,6 +25,7 @@ const links = [[howItWorks, t.howItWorks], [comparison, t.comparison]];
       {links.map(([page, label]) => <a href={getRelativeLocaleUrl(locale, page)} aria-current={page === path ? "page" : undefined}>{label}</a>)}
       <a href="https://github.com/kipukit/brand">{t.brandKit}</a>
     </nav>
+    <p>{support.before}<a href={kofiUrl}>Ko-fi</a>{support.after}</p>
     <p>{t.credits} {t.godot}</p>
     {!maintained.includes(locale) && <p><a href="https://github.com/kipukit/kipukit.github.io#translating">{t.community}</a></p>}
   </div>
