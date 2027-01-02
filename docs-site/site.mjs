@@ -13,3 +13,4 @@ export const videos = {
 };
 export const youtubeUrl = "https://www.youtube.com/@kipukit";
 export const twitterUrl = "https://x.com/kipukit_dev";
+export const kofiUrl = "https://ko-fi.com/christt105";
