@@ -1,9 +1,8 @@
 ---
-import { videoUrls } from "../../../site.mjs";
-import Clip from "./Clip.astro";
+import { videos } from "../../../site.mjs";
 
 const { t, locale, docs } = Astro.props;
-const videoUrl = videoUrls[locale] ?? videoUrls.en;
+const video = videos[locale] ?? videos.en;
 ---
 <section class="hero coral">
   <div class="inner columns">
@@ -12,51 +11,44 @@ const videoUrl = videoUrls[locale] ?? videoUrls.en;
       <h1>{t.hero.title}</h1>
       <p class="lead">{t.hero.lead}</p>
       <div class="row">
-        {videoUrl && <a class="btn" href={videoUrl} data-video>{t.video.watch}</a>}
-        <a class:list={["btn", { line: videoUrl }]} href={docs.href} hreflang={docs.hreflang}>{t.hero.docs}</a>
+        <a class="btn" href={video.url} data-video>{t.video.watch}</a>
+        <a class="btn line" href={docs.href} hreflang={docs.hreflang}>{t.hero.docs}</a>
       </div>
     </div>
     <div class="stage">
       <img class="s2" src="/art/home/ghost.svg" alt="" width="512" height="512">
       <img class="s1" src="/art/home/wyvern.svg" alt="" width="512" height="512">
-      <Clip name="battle_hearts" label={t.hero.clip} t={t.clip}>
-        {videoUrl && <a class="play" href={videoUrl} data-video aria-label={t.video.play}><svg width="38" height="38" viewBox="0 0 38 38" fill="currentColor" aria-hidden="true"><path d="M11 5.5v27a2 2 0 0 0 3 1.7l22-13.5a2 2 0 0 0 0-3.4L14 3.8a2 2 0 0 0-3 1.7z"/></svg></a>}
-      </Clip>
       <img class="m1" src="/art/home/bokazo.webp" alt="" width="214" height="240">
       <img class="m2" src="/art/home/fresones.webp" alt="" width="203" height="240">
       <img class="m3" src="/art/home/chispito.webp" alt="" width="211" height="240">
+      <div class="game" data-player data-title={t.video.title}>
+        <img src={video.thumbnail} alt={t.video.thumbnail} width="1280" height="720" fetchpriority="high">
+        <a class="play" href={video.url} data-video aria-label={t.video.play}><span><svg width="38" height="38" viewBox="0 0 38 38" fill="currentColor" aria-hidden="true"><path d="M11 5.5v27a2 2 0 0 0 3 1.7l22-13.5a2 2 0 0 0 0-3.4L14 3.8a2 2 0 0 0-3 1.7z"/></svg></span></a>
+      </div>
     </div>
   </div>
-  {videoUrl && (
-    <dialog data-video-dialog aria-label={t.video.title}>
-      <div class="player" data-player data-title={t.video.title}></div>
-      <button class="btn" type="button" data-close autofocus>{t.video.close}</button>
-    </dialog>
-  )}
 </section>
 
 <style>
   .hero { padding: 0; }
   .columns { display: grid; grid-template-columns: 6fr 7fr; gap: 56px; align-items: center; min-height: min(calc(100svh - 64px), 860px); padding-top: 40px; padding-bottom: 40px; }
   .note { font-weight: 600; font-size: 16px; margin-bottom: 18px; }
-  .stage { position: relative; padding: 9% 0 13%; }
-  .stage :global(.game) { border: 8px solid var(--dark); }
-  .stage :global(.pause) { top: 4px; right: 4px; }
-  .stage > img { position: absolute; width: auto; transition: transform .25s; }
+  .stage { position: relative; padding: 17% 0 5%; }
+  .game { border: 8px solid var(--dark); scroll-margin: 16px; }
+  .game :global(iframe) { display: block; width: 100%; height: 100%; border: 0; }
+  .stage > img { position: absolute; height: auto; transition: transform .25s; }
   .stage:hover > :is(.m1, .m3) { transform: translateY(-8px); }
   .stage:hover > .m2 { transform: translateY(-4px); }
-  .stage > .m1 { height: 40%; left: -6%; bottom: 0; }
-  .stage > .m2 { height: 32%; left: 21%; bottom: -1%; }
-  .stage > .m3 { height: 37%; right: -3%; bottom: 0; }
-  .stage > .s1 { height: 30%; right: 3%; top: -6%; }
-  .stage > .s2 { height: 20%; left: 5%; top: -4%; }
-  .play { position: absolute; inset: 0; margin: auto; width: 92px; height: 92px; border-radius: 50%; background: var(--cream); color: var(--dark); display: grid; place-items: center; transition: transform .15s; }
-  .play:hover { transform: scale(1.06); }
-  dialog { width: min(1100px, 100vw - 32px); max-width: none; margin: auto; padding: 16px; border: 0; border-radius: var(--r); background: var(--night); text-align: right; }
-  dialog::backdrop { background: rgba(8, 27, 32, .8); }
-  .player { aspect-ratio: 16/9; margin-bottom: 12px; }
-  .player :global(iframe) { width: 100%; height: 100%; border: 0; border-radius: 12px; }
-  dialog .btn { background: var(--cream); color: var(--dark); }
+  .stage > .s2 { width: 15%; left: 4%; top: 5%; }
+  .stage > .m1 { width: 20%; left: 21%; top: 3%; }
+  .stage > .m2 { width: 16%; left: 42%; top: 7%; }
+  .stage > .m3 { width: 19%; left: 58%; top: 2%; }
+  .stage > .s1 { width: 19%; left: 78%; top: 1%; }
+  .play { position: absolute; inset: 0; }
+  .play:focus-visible { outline-color: var(--dark); outline-offset: -8px; }
+  /* Off centre: the middle of the thumbnail is its title. */
+  .play span { position: absolute; left: 50%; top: 76%; width: clamp(64px, 16%, 92px); aspect-ratio: 1; border-radius: 50%; background: var(--cream); color: var(--dark); display: grid; place-items: center; transform: translate(-50%, -50%); transition: transform .15s; }
+  .play:hover span { transform: translate(-50%, -50%) scale(1.06); }
   @media (prefers-reduced-motion: no-preference) {
     .text > * { animation: up .6s var(--out) both; }
     .text > :nth-child(2) { animation-delay: .06s; }
@@ -70,11 +62,5 @@ const videoUrl = videoUrls[locale] ?? videoUrls.en;
   @keyframes pop { from { opacity: 0; transform: translateY(50px) scale(.9); } }
   @media (max-width: 900px) {
     .columns { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-top: 30px; padding-bottom: 26px; align-content: center; }
-    .stage { padding: 12.5% 0 14%; }
-    .play { width: 72px; height: 72px; }
-    .stage > .s1 { top: 0; height: auto; width: 19%; }
-    .stage > .s2 { top: 0; height: auto; left: 2%; width: 15%; }
-    .stage > .m1 { left: -2%; }
-    .stage > .m3 { right: -2%; }
   }
 </style>

@@ -15,7 +15,7 @@ The pages are `Home.astro`, `HowItWorks.astro` and `Comparison.astro` in `docs-s
 
 `landing/lib/pages.mjs` lists the pages, for the sitemap and `check-seo.mjs`, and where the old anchors of the home page (`#editor`, `#heights`, `#events`, `#database`, `#compare`) lead now.
 
-`videoUrls` and `youtubeUrl` in `docs-site/site.mjs` are the presentation video of each language and the channel. A language that is not in `videoUrls` uses the English video. When the video of a page is in another language, as in Catalan, the `home.video` strings of its file say so. With a video (any YouTube address of it) the hero shows "Watch the video" and a play button, which open it in a dialog; with a `youtubeUrl` the end of the page links to the channel.
+`videos` and `youtubeUrl` in `docs-site/site.mjs` are the presentation video of each language, with its thumbnail (`art/home/video_<language>.webp`), and the channel. A language that is not in `videos` uses the English video. When the video of a page is in another language, as in Catalan, the `home.video` strings of its file say so. The frame of the hero shows the thumbnail; "Watch the video" and the play button (any YouTube address works) play the video inside it, and nothing loads from YouTube before that click. The play button sits below the centre so that it does not cover the title of the thumbnails: check it when one changes. With a `youtubeUrl` the end of the page links to the channel.
 
 Only the how it works page loads the styles and scripts of the demos (`assets/`, `css/kipukit.css`, `js/editor.js`). The rules of `landing/styles/site.css` apply inside an element with the class `site`, so they do not reach the demos.
 
@@ -47,7 +47,7 @@ Every language is laid over `en.json` key by key (`landing/lib/i18n.mjs`), so a 
 | `docs-site/landing/components/HowItWorks.astro` | The demos page: the styles and scripts they need, and `Demos.astro` with the Godot editor mock-ups and the interactive explainers |
 | `docs-site/landing/components/Comparison.astro` | The comparison table |
 | `docs-site/landing/components/Page.astro`, `SiteHeader.astro`, `SiteFooter.astro`, `Intro.astro` | What the pages share |
-| `docs-site/landing/styles/site.css`, `docs-site/landing/scripts/home.js` | The shared styles, and the clips, battle picker, pack switch and video dialog of the home page |
+| `docs-site/landing/styles/site.css`, `docs-site/landing/scripts/home.js` | The shared styles, and the clips, battle picker, pack switch and video player of the home page |
 | `docs-site/landing/components/GearSystem.astro` | The interactive system of gears in the Packs section: switch two packs on and off and watch their gears mesh with the Kipukit core, cover a default gear or add new ones |
 | `docs-site/landing/components/HeightsExplainer.astro` | The interactive gorge after the Editor: a map with three heights (river, bridge, aqueduct) and a character on each, inside a world of seven maps that load and unload around the player with the engine's streaming rule |
 | `docs-site/landing/i18n/*.json` | The page's words, one file per language |
@@ -57,7 +57,7 @@ Every language is laid over `en.json` key by key (`landing/lib/i18n.mjs`), so a 
 | `css/kipukit.css` | The styles of the demos, including the Godot editor look |
 | `js/editor.js` | The working panels: map layers drawn on a canvas, the event script editor with suggestions, the live git diff, and the Packs and Database panels, each with an idle demo |
 | `art/tiles.png` | The 25 tiles the map uses, cropped from Kenney's Tiny Town (CC0) |
-| `art/home/` | The clips, their posters and the art of the home page: Kenney, LuizMelo, Hexany Ives and Atari Boy (CC0), Lorc and Delapouite from game-icons.net (CC BY 3.0) |
+| `art/home/` | The clips, their posters, the video thumbnails and the art of the home page: Kenney, LuizMelo, Hexany Ives and Atari Boy (CC0), Lorc and Delapouite from game-icons.net (CC BY 3.0) |
 | `fonts/` | Sora (SIL Open Font License, see `fonts/sora-ofl.txt`) |
 | `brand/` | Logo, lockup, animated logo, favicon and social preview from the brand kit |
 | `assets/` | The parts of the design system the demos load: tokens, layout, motion and one moment (MIT, see `assets/LICENSE`) |

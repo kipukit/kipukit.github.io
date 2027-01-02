@@ -25,14 +25,13 @@
       "note": "Gratis, per a Godot 4. Properament, versió 1.0",
       "title": "El teu framework per crear jocs de captura de monstres",
       "lead": "Pinta els mapes, inventa els monstres i canvia les peces que vulguis, sense sortir de Godot.",
-      "docs": "Llegeix la documentació",
-      "clip": "Un combat entre dos monstres en un joc fet amb Kipukit"
+      "docs": "Llegeix la documentació"
     },
     "video": {
       "watch": "Mira el vídeo (en castellà)",
       "play": "Mira el vídeo de presentació, en castellà, 1 minut i 22 segons",
       "title": "Vídeo de presentació de Kipukit",
-      "close": "Tanca"
+      "thumbnail": "Portada del vídeo: «Crea tu juego de monstruos», amb el logotip de Kipukit i un grup de monstres"
     },
     "maps": {
       "title": "Totes les capes i alçades que vulguis",

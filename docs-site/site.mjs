@@ -5,9 +5,9 @@ export const socialImage = {
   width: 1280,
   height: 640,
 };
-const spanishVideo = "https://www.youtube.com/watch?v=vn9Kjj2jo-0";
-export const videoUrls = {
-  en: "https://www.youtube.com/watch?v=iNR5ZB7ij90",
+const spanishVideo = { url: "https://www.youtube.com/watch?v=vn9Kjj2jo-0", thumbnail: "/art/home/video_es.webp" };
+export const videos = {
+  en: { url: "https://www.youtube.com/watch?v=iNR5ZB7ij90", thumbnail: "/art/home/video_en.webp" },
   es: spanishVideo,
   ca: spanishVideo,
 };
